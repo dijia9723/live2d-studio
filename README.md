@@ -1,379 +1,381 @@
 # Live2D Studio
 
-基于 **Wails 3 + Go / Gin + Eino + React / TypeScript** 的桌面 AI 伙伴工作室，参考 Open-LLM-VTuber 重写。
+**English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-[功能](#功能) · [快速开始](#快速开始) · [使用指南](#使用指南) · [项目结构](#项目结构) · [配置与数据](#配置与数据) · [常见问题](#常见问题)
+A desktop AI companion studio built with **Wails 3 + Go / Gin + Eino + React / TypeScript**, rewritten with reference to Open-LLM-VTuber.
 
-![工作台](docs/screenshots/studio.png)
+[Features](#features) · [Quick start](#quick-start) · [Guide](#guide) · [Project structure](#project-structure) · [Configuration & data](#configuration-and-data) · [FAQ](#faq)
 
-当前版本已实现可运行的核心流程：Live2D 展示、角色人设、带上下文的流式对话、agentcore ADK 工具调用、语音输入与朗读、图片输入、会话持久化，以及透明桌宠窗口。原项目的完整功能覆盖情况见 [实现说明](docs/实现说明.md)，产品需求见 [项目需求](docs/项目需求.md)。
+![Workbench](docs/screenshots/studio.png)
 
-## 产品官网
+The current version implements a runnable core flow: Live2D display, character persona, context-aware streaming chat, agentcore ADK tool calls, voice input and speech, image input, session persistence, and a transparent desktop pet window. See the [implementation notes](docs/实现说明.md) for coverage of the original project's features, and the [product requirements](docs/项目需求.md) for the requirement document.
 
-[MIMIKU · Live2D 创作者委托平台](https://syhappy.top/)
+## Product website
 
-[MIMIKU](https://syhappy.top/) 是我们的产品官网，也是一个面向 Live2D 创作的委托撮合平台：在这里可以浏览角色立绘、Live2D 模型与视觉设计作品，按风格、档期和预算筛选入驻的画师、模型师与视觉设计师，直接与作者沟通报价并完成委托交付。Live2D Studio 负责在本机预览、配置和驱动模型，官网则帮助你找到合适的创作者与定制服务。
+[MIMIKU · Live2D creator commission platform](https://syhappy.top/)
 
-## 目录
+[MIMIKU](https://syhappy.top/) is our product website and a commission marketplace for Live2D creation: browse character illustrations, Live2D models and visual design work, filter artists, riggers and visual designers by style, availability and budget, discuss quotes directly with creators and complete commissions. Live2D Studio previews, configures and drives models on your machine, while the website helps you find suitable creators and customization services.
 
-- [功能](#功能)
-  - [编码模式](#编码模式)
-  - [编码插件](#编码插件)
-- [快速开始](#快速开始)
-  - [下载发行版](#下载发行版)
-  - [从源码构建](#从源码构建)
-  - [开发与测试](#开发与测试)
-- [使用指南](#使用指南)
-  - [抖音直播模式](#抖音直播模式)
-  - [本地 Ollama 模型](#本地-ollama-模型)
-  - [角色记忆与工具](#角色记忆与工具)
-  - [舞台管理](#舞台管理)
-  - [画布标题与计数](#画布标题与计数)
-  - [一起看与截图](#一起看与截图)
-  - [本地 TTS](#本地-tts)
-- [项目结构](#项目结构)
-- [配置与数据](#配置与数据)
-- [Docker（浏览器版，可选）](#docker浏览器版可选)
-- [接口与测试](#接口与测试)
-- [常见问题](#常见问题)
-- [第三方资源](#第三方资源)
+## Table of contents
 
-## 功能
+- [Features](#features)
+  - [Coding mode](#coding-mode)
+  - [Coding plugins](#coding-plugins)
+- [Quick start](#quick-start)
+  - [Download release](#download-release)
+  - [Build from source](#build-from-source)
+  - [Development and testing](#development-and-testing)
+- [Guide](#guide)
+  - [Douyin live mode](#douyin-live-mode)
+  - [Local Ollama models](#local-ollama-models)
+  - [Character memory and tools](#character-memory-and-tools)
+  - [Stage management](#stage-management)
+  - [Canvas titles and counters](#canvas-titles-and-counters)
+  - [Watch together and screenshots](#watch-together-and-screenshots)
+  - [Local TTS](#local-tts)
+- [Project structure](#project-structure)
+- [Configuration and data](#configuration-and-data)
+- [Docker (browser version, optional)](#docker-browser-version-optional)
+- [API and tests](#api-and-tests)
+- [FAQ](#faq)
+- [Third-party resources](#third-party-resources)
 
-| 功能 | 当前行为 |
+## Features
+
+| Feature | Current behavior |
 | --- | --- |
-| Live2D 舞台 | 内置 Mao / Shizuku；鼠标跟随、摄像头动作跟随、点击动作、表情、缩放和背景切换 |
-| 舞台设置 | 与 AI 对话在右侧切换；角色、背景、特效、组件、模板五个分类，切换时保留对话与舞台状态 |
-| 画布比例与模板 | 自适应及 9:16、16:9、1:1、4:3、3:4、21:9 固定比例；可隐藏周围按钮，保存并恢复本机舞台模板 |
-| 自由画布组件 | 自由插入标题和 HTML / CSS 组件，拖动、缩放、层级、显隐与锁定；一个组件可绑定多个共享计数 |
-| 计数数据 | 手动增减、自定义步长、自动累加、暂停、重置；计数和布局保存在当前设备 |
-| 背景素材 | 本机图片 / GIF / MP4 / WebM / HTML 导入、应用、删除；支持背景压暗、图片与视频适配、视频静音循环和暂停 |
-| 叠加特效 | 樱花、星光、萤火、光晕、飘雪，可组合及调强度；另支持图片 / 视频自定义叠加层与混合模式 |
-| 角色管理 | ZIP / 文件夹导入 Cubism 模型；角色配置、语音、动作命名与记忆管理；模型工作台统一管理人设、语音、动作表情、记忆与舞台 |
-| 文字对话 | OpenAI Chat Completions 兼容接口，SSE 流式输出、Markdown、停止生成 |
-| 编码模式 | Pi 编码会话、只读计划、项目文件编辑、Git 变更 |
-| 本地 Ollama | 自动读取已安装模型，按名称搜索、一键选择，显示规模 / 量化 / 大小；保存后用于连接测试和流式聊天 |
-| 智能体 | 可选 agentcore ADK 工具循环，支持指定时区查时、角色表情、四则运算、角色记忆检索 / 保存，以及修改当前角色的名称、介绍与人设。工具执行状态随回复保存 |
-| 角色记忆 | 按角色添加、编辑和删除偏好与事实，新会话可继续参考 |
-| 会话记录 | Gorm + 纯 Go SQLite；自动标题、重命名、搜索、刷新恢复、删除、Markdown 导出 |
-| 图片输入 | PNG / JPEG / WebP 附件，需连接支持视觉的模型 |
-| 一起看 | Windows 框选区域或选择窗口，本地 OCR 跟踪文字和页面变化，按需为当前对话提供上下文或裁图 |
-| 语音输入 | 系统 Web Speech 或兼容 `/audio/transcriptions` 的 API，识别后填入输入框 |
-| 语音输出 | 本地 TTS、系统朗读或兼容 `/audio/speech` 的 API，支持打断和角色嘴型动画 |
-| 桌面窗口 | Wails 3 主窗口、置顶、透明桌宠；按住模型或透明区域拖动，右键打开聊天、切换朗读或关闭桌宠 |
+| Live2D stage | Built-in Mao / Shizuku; mouse tracking, camera motion tracking, click actions, expressions, zoom and background switching |
+| Stage settings | Switches with AI chat on the right; five categories—character, background, effects, widgets, templates—conversation and stage state are preserved when switching |
+| Canvas ratio and templates | Adaptive plus fixed ratios 9:16, 16:9, 1:1, 4:3, 3:4, 21:9; hide surrounding buttons; save and restore local stage templates |
+| Free canvas widgets | Insert titles and HTML / CSS widgets, drag, resize, layer, show/hide and lock; one widget can bind multiple shared counters |
+| Counter data | Manual increment/decrement, custom step, auto accumulation, pause, reset; counters and layout saved on the current device |
+| Background assets | Import, apply and delete local images / GIF / MP4 / WebM / HTML; background dimming, image and video fit, video mute/loop and pause |
+| Overlay effects | Sakura, starlight, fireflies, glow, snow—combinable with adjustable intensity; custom image / video overlays with blend modes |
+| Character management | Import Cubism models via ZIP / folder; character config, voice, motion naming and memory; model workbench for persona, voice, motions and expressions, memory and stage |
+| Text chat | OpenAI Chat Completions compatible API, SSE streaming, Markdown, stop generation |
+| Coding mode | Pi coding session, read-only planning, project file editing, Git changes |
+| Local Ollama | Auto-detects installed models, search by name, one-click select, shows parameter size / quantization / file size; used for connection test and streaming chat after saving |
+| Agent | Optional agentcore ADK tool loop: time lookup by timezone, character expressions, arithmetic, character memory search / save, and updating the current character's name, introduction and persona. Tool execution status is saved with replies |
+| Character memory | Add, edit and delete preferences and facts per character; new sessions can reference them |
+| Session history | Gorm + pure-Go SQLite; auto titles, rename, search, refresh restore, delete, Markdown export |
+| Image input | PNG / JPEG / WebP attachments; requires a vision-capable model |
+| Watch together | Windows region selection or window picking; local OCR tracks text and page changes, providing context or cropped screenshots on demand |
+| Voice input | System Web Speech or an API compatible with `/audio/transcriptions`; the result fills the input box |
+| Voice output | Local TTS, system speech or an API compatible with `/audio/speech`; supports interruption and character mouth animation |
+| Desktop window | Wails 3 main window, always on top, transparent desktop pet; drag by the model or transparent area, right-click to open chat, toggle speech or close the pet |
 
-浏览器语音可用性取决于浏览器、WebView 和系统。API 语音模式会请求麦克风权限；权限由用户自行授予。嘴型当前使用播放状态驱动的动画，不是音素或音频能量级别的精确口型。
+Browser speech availability depends on the browser, WebView and system. API voice mode requests microphone permission, which the user grants. Mouth animation is currently driven by playback state, not precise phoneme- or audio-energy-based lip sync.
 
-### 编码模式
+### Coding mode
 
-在「工作台」顶部点击「编码模式」，打开本地项目目录并新建会话。桌面客户端会打开独立编码窗口，工作台、桌宠和编码窗口一次只显示一个。点击「返回工作台」或关闭编码窗口可切回。浏览器版在当前标签页切换界面。左侧是项目和会话，中间显示 Pi 的回复和文件操作，右侧可查看与保存 UTF-8 文本文件以及审阅 Git 变更。计划模式可以浏览和读取项目文件，编码模式可以在项目内创建或修改文件。编码会话与 Live2D 聊天分开保存。会话顶部可使用全局默认模型，或从「设置 → 语言模型」已配置的服务中为当前会话指定模型。
+Click **Coding mode** at the top of the **Workbench** to open a local project directory and start a new session. The desktop client opens a separate coding window; only one of the workbench, desktop pet and coding window is shown at a time. Click **Back to workbench** or close the coding window to switch back. In the browser version the interface switches within the current tab. The left side shows projects and sessions, the center shows Pi's replies and file operations, and the right side lets you view and save UTF-8 text files and review Git changes. Plan mode can browse and read project files; coding mode can create or modify files inside the project. Coding sessions are stored separately from Live2D chats. At the top of a session you can use the global default model, or pick a model for the current session from services configured in **Settings → Language models**.
 
-左侧可按会话名称筛选、重命名、归档和恢复会话，也可以复制对话及 Pi 上下文来创建独立分支。在提问框输入 `@` 或点击引用按钮，可搜索并插入项目文件路径。右侧可搜索并打开文件，还能预览 Markdown 的当前编辑内容。
+On the left you can filter sessions by name, rename, archive and restore them, and fork a conversation together with its Pi context into an independent branch. Type `@` in the prompt box or click the reference button to search and insert project file paths. On the right you can search and open files and preview the current edited content of Markdown.
 
-右侧「终端」在所选项目目录启动交互式 Shell。会话顶部可创建 Goal、填写验收条件并批准开始。Goal 支持暂停、恢复和查看每轮进展。子 Agent 与工作会话使用独立的 Pi 上下文，可以并行调查代码，桌面用户可显式允许工作会话修改项目内文件。创建工作会话时可指定模型。未指定时沿用角色已配置的模型或父会话的模型设置。
+The **Terminal** on the right starts an interactive shell in the selected project directory. At the top of a session you can create a Goal, fill in acceptance criteria and approve it to start. Goals support pause, resume and per-round progress. Sub-agents and work sessions use separate Pi contexts and can investigate code in parallel; desktop users can explicitly allow work sessions to modify files inside the project. A model can be specified when creating a work session; otherwise the character's configured model or the parent session's model settings apply.
 
-Pi 会读取项目目录的 `AGENTS.override.md`、`AGENTS.md`、`CLAUDE.md` 或 `.claude/CLAUDE.md`，按目录逐层取第一份非空文件。通用编码指令可放在应用数据目录的 `coding-sessions/AGENTS.md`。
+Pi reads `AGENTS.override.md`, `AGENTS.md`, `CLAUDE.md` or `.claude/CLAUDE.md` from the project directory, taking the first non-empty file layer by layer down the directory tree. General coding instructions can be placed in `coding-sessions/AGENTS.md` in the app data directory.
 
-Pi 运行时需要 Node.js 22.19 或更高版本。直接运行源码时，在仓库根目录执行以下命令安装锁定版本依赖，然后在编码模式中重新检查运行时。
+The Pi runtime requires Node.js 22.19 or later. When running from source, install the pinned dependencies in the repository root with the command below, then re-check the runtime in coding mode.
 
 ```powershell
 npm --prefix server/pi-runtime ci --ignore-scripts
 ```
 
-默认 Windows 构建会把 Pi 依赖安装到程序同级的 `pi-runtime`。使用 `-SkipInstall` 构建后，可以在发行目录运行 `npm --prefix pi-runtime ci --ignore-scripts` 补装依赖。支持通过 `pi_runtime_dir` 或 `STUDIO_PI_RUNTIME_DIR` 指定运行时目录。工作台沿用 [PI-Desktop](https://github.com/vastsa/PI-Desktop) 的项目、会话和工作面板工作流，使用 Pi SDK 与 Go 宿主。
+The default Windows build installs Pi dependencies into `pi-runtime` next to the program. After building with `-SkipInstall`, run `npm --prefix pi-runtime ci --ignore-scripts` in the distribution directory to install them. The runtime directory can be set via `pi_runtime_dir` or `STUDIO_PI_RUNTIME_DIR`. The workbench follows the project, session and work-panel workflow of [PI-Desktop](https://github.com/vastsa/PI-Desktop), using the Pi SDK with a Go host.
 
-#### 编码插件
+#### Coding plugins
 
-在编码模式顶部打开「插件中心」，可以管理随应用提供的三个插件，也可以搜索官方市场或导入本地 `.piplug`。从市场安装时会校验包的大小、SHA-256、插件 ID 和版本。第三方插件安装后需在插件中心查看能力并手动启用。包和启用状态保存在应用数据目录的 `pi-plugins/`。
+Open the **Plugin center** at the top of coding mode to manage the three bundled plugins, search the official marketplace or import a local `.piplug`. Marketplace installs validate package size, SHA-256, plugin ID and version. Third-party plugins must be reviewed in the plugin center and enabled manually after installation. Packages and enable state are stored in `pi-plugins/` in the app data directory.
 
-- **文件管理器**提供项目内的新建、移动、删除文件或空目录、自动刷新、行号引用，以及 Markdown、JSON、CSV、图片、音视频、PDF、Excel 和 SQLite 预览。SQLite 读取数据库文件的只读快照，Excel 显示工作表中的已保存值和公式缓存。
-- **浏览器**在右侧面板提供网页预览、地址历史和刷新。拒绝被嵌入的网页可用系统浏览器打开。调试模式使用独立 Edge／Chromium 配置，提供页面截图和只读无障碍树。
-- **官方增强**提供会话标题、提示词润色、后续消息建议和个人／项目编码记忆。模型润色标题、改写草稿、建议和 Agent 读取或写入记忆可分别开启。
+- **File manager** provides creating, moving and deleting files or empty directories within the project, auto refresh, line-number references, and previews for Markdown, JSON, CSV, images, audio/video, PDF, Excel and SQLite. SQLite reads a read-only snapshot of the database file; Excel shows saved values and formula caches in worksheets.
+- **Browser** provides web preview, address history and refresh in the right panel. Pages that refuse embedding can be opened in the system browser. Debug mode uses a separate Edge/Chromium profile and offers page screenshots and a read-only accessibility tree.
+- **Official enhancements** provide session titles, prompt polishing, follow-up message suggestions and personal/project coding memory. Model-polished titles, draft rewriting, suggestions, and agent reading or writing of memory can each be toggled separately.
 
-插件详情会列出支持的能力。启用主题插件后，在编码工作台顶部切换配色。Skills 和 HTTP MCP 沿用插件清单。使用本地 stdio MCP 时，在桌面插件详情检查命令、参数及环境变量关联，再授权启动。更新或重装插件后需要重新授权。
+Plugin details list supported capabilities. After enabling a theme plugin, switch color schemes at the top of the coding workbench. Skills and HTTP MCP follow the plugin manifest. For local stdio MCP, review the command, arguments and environment variable bindings in the desktop plugin details, then authorize startup. Re-authorize after updating or reinstalling a plugin.
 
-在桌面客户端启用第三方 JavaScript 时，可单独授权宿主运行。已授权插件的命令、设置和面板可从编码模式顶部打开，工作面板视图在右侧切换。宿主提供独立的 JavaScript 执行进程、插件数据存储、Agent 工具、后台服务和插件间消息。插件可按声明的权限读取当前会话和项目文件。
+When third-party JavaScript is enabled in the desktop client, you can separately authorize the host to run it. Commands, settings and panels of authorized plugins can be opened from the top of coding mode, and work panel views switch on the right. The host provides a separate JavaScript execution process, plugin data storage, agent tools, background services and inter-plugin messaging. Plugins can read the current session and project files according to their declared permissions.
 
-本地 `.piplug` 可声明 `agentExtensions` 贡献点，经桌面客户端单独授权后，在交互式编码会话中加载可信 Pi 扩展。更新或重装需要重新授权。依赖 Electron 专属接口、通用插件 CDP 或其他尚未实现的宿主接口的市场插件仍需适配。
+Local `.piplug` packages can declare the `agentExtensions` contribution point; after separate authorization in the desktop client, trusted Pi extensions load in interactive coding sessions. Updates or reinstalls require re-authorization. Marketplace plugins that depend on Electron-only APIs, generic plugin CDP or other unimplemented host interfaces still need adaptation.
 
-## 快速开始
+## Quick start
 
-### 下载发行版
+### Download release
 
-从 [GitHub Releases](https://github.com/dijia9723/live2d-studio/releases) 下载 Windows x64 ZIP，解压整个目录后打开 `Live2DStudio.exe`。运行需要 Windows WebView2 Runtime。发行包随附 Mao 和 Shizuku，首次启动时自动导入。
+Download the Windows x64 ZIP from [GitHub Releases](https://github.com/dijia9723/live2d-studio/releases), extract the whole directory and run `Live2DStudio.exe`. Windows WebView2 Runtime is required. The release ships with Mao and Shizuku, imported automatically on first launch.
 
-使用 AI 对话时，可在 **设置 → 语言模型** 自行配置服务。云端服务需要填入自己的密钥，本地 Ollama 可从已安装的模型中选择。
+To use AI chat, configure a service in **Settings → Language models**. Cloud services require your own API key; for local Ollama, pick from installed models.
 
-### 从源码构建
+### Build from source
 
-需要 Go 1.26.4+、Node.js 22.19+、npm，以及 Windows WebView2 Runtime。本项目固定 Wails v3.1.0，普通构建不需要额外安装 Wails CLI。
+Requires Go 1.26.4+, Node.js 22.19+, npm and Windows WebView2 Runtime. The project pins Wails v3.1.0, so a normal build does not need the Wails CLI.
 
-在项目根目录运行：
+Run in the project root:
 
 ```powershell
-# 安装前端和 Pi 依赖、构建界面、生成 Windows 桌面程序
+# Install frontend and Pi dependencies, build the UI, generate the Windows desktop app
 .\scripts\build.ps1
 
-# 打开桌面程序
+# Launch the desktop app
 .\bin\Live2DStudio.exe
 ```
 
-已经安装依赖时可使用 `.\scripts\build.ps1 -SkipInstall`。程序内嵌前端和 Cubism Core。编码模式运行 Pi 时需要本机有 Node.js。源码构建时，可将样本的 `runtime/` 分别放入 `server/data/assets/mao_pro/` 和 `server/data/assets/shizuku/`，构建脚本会复制到输出目录。样本下载和授权见 [第三方说明](THIRD_PARTY.md)。
+Once dependencies are installed you can use `.\scripts\build.ps1 -SkipInstall`. The program embeds the frontend and Cubism Core. Coding mode needs Node.js on the machine to run Pi. When building from source you can place the sample `runtime/` into `server/data/assets/mao_pro/` and `server/data/assets/shizuku/`; the build script copies them to the output directory. See the [third-party notes](THIRD_PARTY.md) for sample downloads and licenses.
 
-### 开发与测试
+### Development and testing
 
 ```powershell
-# 一条命令启动桌面开发：Vite 热更新 + Wails 桌面窗口（需要 wails3 CLI）
+# Start desktop development in one command: Vite HMR + Wails desktop window (needs the wails3 CLI)
 wails3 dev
 
-# 同一桌面开发流程的 PowerShell 入口
+# PowerShell entry for the same desktop dev flow
 .\scripts\dev.ps1
 
-# 只用浏览器调试前端：先启动无窗口后端，再启动 Vite（5173）
+# Debug the frontend in a browser only: start the headless backend, then Vite (5173)
 go run -tags headless . -headless
 cd frontend; npm run dev
 
-# 构建独立的无窗口服务
+# Build the standalone headless service
 .\scripts\build.ps1 -Target server
 .\bin\studio-server.exe -headless
-# 浏览器打开 http://127.0.0.1:12393
+# Open http://127.0.0.1:12393 in a browser
 
-# 后端集成测试与静态检查
+# Backend integration tests and static checks
 cd server
 go test -tags headless ./...
 go vet -tags headless ./...
 
-# 前端类型检查与生产构建
+# Frontend type check and production build
 cd ../frontend
 npm run check
 npm test
 npm run build
 ```
 
-`wails3 dev` 的桌面窗口直接使用 Vite 开发资源，前端修改可热更新，不依赖 `dist`。也可以在浏览器中打开 Vite 地址（默认 `http://localhost:9245`）。开发窗口的 API、角色模型及场景素材仍由本次启动的 Go 服务提供。
+The `wails3 dev` desktop window serves Vite development assets directly, so frontend changes hot-reload without depending on `dist`. You can also open the Vite address in a browser (default `http://localhost:9245`). The dev window's API, character models and scene assets are still provided by the Go service started for this run.
 
-发布版将 `server/internal/webui/dist` 内嵌进可执行文件；修改前端后，需重新运行 `.\scripts\build.ps1` 更新发布版。
+Release builds embed `server/internal/webui/dist` into the executable; after changing the frontend, re-run `.\scripts\build.ps1` to update the release.
 
-`server/agentcore` 作为本地 Go 模块接入，根模块与 `server` 均通过 `replace` 引用该目录，构建时需保留它。
+`server/agentcore` is consumed as a local Go module; both the root module and `server` reference it via `replace`, so it must be kept when building.
 
-## 使用指南
+## Guide
 
-### 抖音直播模式
+### Douyin live mode
 
-在工作台左侧舞台选择出镜角色，打开右侧 **直播模式 → 抖音配置**，填入抖音直播间数字 ID 或 `https://live.douyin.com/<ID>`，再点击 **开始监听**。切到顶部的 **直播消息** 标签，即可查看和筛选弹幕、礼物、点赞、进场和关注。直播间未开播时，应用会按设置的周期检查开播状态。
+Select the appearing character on the left stage of the workbench, open **Live mode → Douyin config** on the right, enter the numeric Douyin live room ID or `https://live.douyin.com/<ID>`, then click **Start listening**. Switch to the **Live messages** tab at the top to view and filter comments, gifts, likes, entries and follows. When the room is offline, the app checks the live status at the configured interval.
 
-默认可以逐条把消息交给 AI。打开 **自动回应** 后，工作台会按间隔把符合设置的事件合成一轮，优先回应提问弹幕和礼物。点击 **暂停 AI** 可继续接收消息，同时暂停生成和朗读。观众也能用弹幕指挥动作，例如「眨个眼」「比个心」「点个头」，角色会直接播放对应动作并由 AI 顺口接一句；没有对应动作时会如实说明。**直播配置** 可独立设置提示词、温度、开播轮询、自动回复间隔、每轮事件上限、回复长度及各事件的接收和自动回应开关。配置会保存在本机。AI 使用设置中当前启用的语言模型，字幕、朗读和动作都使用工作台舞台。切换右侧面板时仍可继续自动回应。更换出镜角色后，切回该场直播的角色即可恢复回应。
+By default each message can be handed to the AI individually. After enabling **Auto reply**, the workbench batches events matching the settings at an interval into one round, prioritizing question comments and gifts. Click **Pause AI** to keep receiving messages while pausing generation and speech. Viewers can also command motions through comments, e.g. "blink", "make a heart", "nod"; the character plays the matching motion directly and the AI adds a line, and if no matching motion exists it says so honestly. **Live config** independently sets the prompt, temperature, live polling, auto-reply interval, per-round event limit, reply length and the receive/auto-reply switches for each event type. The config is saved locally. AI uses the currently enabled language model in settings; subtitles, speech and motions all use the workbench stage. Auto replies continue while switching right panels. After changing the character, switch back to that session's character to resume replies.
 
-检测到开播后，收到的互动和 AI 回复会按场写入本地数据库。下播或停止监听后，可在 **直播记录** 中查看互动统计和礼物排行。点击 **生成 AI 复盘** 会用当前语言模型分析统计、弹幕样本和主播回复，生成的复盘随直播记录保存。
+Once a live stream is detected, received interactions and AI replies are written to the local database per session. After the stream ends or listening stops, view interaction stats and gift rankings in **Live records**. Click **Generate AI review** to analyze stats, comment samples and streamer replies with the current language model; the review is saved with the live record.
 
-直播事件通过 [douyinLive](https://github.com/jwwsjlm/douyinLive/tree/v2.0.25) 读取，实际接收类型取决于抖音直播间和上游接口。
+Live events are read via [douyinLive](https://github.com/jwwsjlm/douyinLive/tree/v2.0.25); the actual event types depend on the Douyin live room and the upstream API.
 
-### 本地 Ollama 模型
+### Local Ollama models
 
-模型服务 Tab（OpenAI、DeepSeek、Ollama、LM Studio）每次切换都会从后端读取该服务的配置。各服务分别保存地址、模型、参数、工具开关和密钥；没有保存过的服务才使用后端初始值。点击 **保存设置** 后启用当前服务。旧版数据库中的当前配置会保留并归入对应服务；未保存的表单编辑在当前页面按服务保留，刷新后重新读取数据库。读取失败时显示重试入口，不用默认值代替已存数据。
+The model service tabs (OpenAI, DeepSeek, Ollama, LM Studio) read that service's config from the backend every time you switch. Each service stores its own address, model, parameters, tool switch and key; only services that were never saved use backend initial values. Click **Save settings** to enable the current service. Current config from older databases is preserved and grouped into the matching service; unsaved form edits are kept per service on the current page and re-read from the database after refresh. When reading fails, a retry entry is shown instead of replacing saved data with defaults.
 
-先安装并启动 [Ollama](https://ollama.com/)，用 `ollama pull 模型名称` 下载适合本机的对话模型。进入 **设置 → 语言模型 → Ollama**，服务地址默认 `http://127.0.0.1:11434`，页面会自动读取已安装模型。可搜索模型，查看参数规模、量化方式和文件大小，点击模型后选择 **保存并测试连接**。也可以手动填写完整模型名称（包含标签）。
+First install and start [Ollama](https://ollama.com/), then download a chat model suitable for your machine with `ollama pull <model>`. Go to **Settings → Language models → Ollama**; the service address defaults to `http://127.0.0.1:11434` and the page automatically lists installed models. You can search models, see parameter size, quantization and file size, click a model and choose **Save and test connection**. You can also type the full model name (including tag) manually.
 
-根地址、以 `/v1` 或 `/api` 结尾的地址均支持；修改地址后重新读取，刷新按钮可获取新安装的模型。读取列表不会覆盖已保存设置。未启动服务、空模型列表和错误地址会给出对应提示；应用不负责安装 Ollama 或自动下载模型。
+Root addresses, and addresses ending in `/v1` or `/api`, are supported; after changing the address, read again, and the refresh button fetches newly installed models. Reading the list does not overwrite saved settings. A service that is not running, an empty model list and an invalid address each produce a corresponding message; the app does not install Ollama or download models automatically.
 
-模型发现使用 Ollama 原生 [`/api/tags`](https://docs.ollama.com/api/tags)，聊天通过其 [OpenAI 兼容接口](https://docs.ollama.com/api/openai-compatibility) 接入现有 agentcore 流式链路。本地请求使用占位凭据，不向 Ollama 转发已保存的云端密钥。工具调用、图片识别及回复速度由所选模型和本机资源决定。
+Model discovery uses Ollama's native [`/api/tags`](https://docs.ollama.com/api/tags), and chat connects to the existing agentcore streaming pipeline through its [OpenAI-compatible API](https://docs.ollama.com/api/openai-compatibility). Local requests use placeholder credentials and do not forward saved cloud keys to Ollama. Tool calls, image recognition and reply speed depend on the chosen model and local resources.
 
-### 角色记忆与工具
+### Character memory and tools
 
-点击角色卡片或工作台聊天标题旁的记忆入口，可以管理该角色的记忆。在自己发送的消息下点击 **存为记忆**，可以编辑预填内容，再确认保存。每个角色可保存 100 条，每条最多 300 字。新回复会参考最近更新的 8 条。
+Click a character card or the memory entry next to the workbench chat title to manage that character's memories. Under your own messages, click **Save as memory** to edit the prefilled content and confirm. Each character can store up to 100 memories, 300 characters each. New replies reference the 8 most recently updated.
 
-在 **设置 → 智能体** 打开 **启用智能体工具** 并保存后，角色还可以通过关键词检索较早的记忆、按时区查询时间、调节表情和计算四则运算。调用状态显示在助手消息旁，并随会话保存。
+After enabling **Enable agent tools** in **Settings → Agent** and saving, the character can also search older memories by keyword, look up time by timezone, adjust expressions and do arithmetic. Call status is shown next to assistant messages and saved with the conversation.
 
-智能体通过 `get_character_actions` 读取当前模型实际存在的动作和原生表情，使用 `play_motion` 播放指定 / 随机动作，或使用 `set_model_expression` 切换模型原生表情。可以说“你有哪些动作？”“随机做个动作”或“切换 exp_01 表情”。内置 Mao 可读到 7 个动作和 8 个原生表情，Shizuku 可读到 4 个动作；导入模型使用同一读取流程。缺失文件会计入不可用数量。工具只确认请求已发送，实际播放或加载失败会在舞台显示；工作台和桌宠均支持。
+The agent reads the motions and native expressions that actually exist in the current model via `get_character_actions`, plays a specified / random motion with `play_motion`, or switches native model expressions with `set_model_expression`. You can say "what motions do you have?", "do a random motion" or "switch to exp_01". The built-in Mao exposes 7 motions and 8 native expressions, Shizuku exposes 4 motions; imported models use the same discovery flow. Missing files count as unavailable. Tools only confirm the request was sent; actual playback or loading failures are shown on the stage. Both the workbench and the desktop pet are supported.
 
-在 **角色 → 对应角色卡片 → 模型工作台 → 动作** 中点击「重命名动作与表情」，可分别命名动作、原生表情与情绪预设，在弹窗内预览效果，留空或点击“恢复默认命名”后保存即可恢复。配置按角色存入 SQLite，舞台列表、播放反馈与智能体查询同步使用新名称，底层资源 ID 不变。
+In **Character → character card → Model workbench → Motions**, click "Rename motions and expressions" to name motions, native expressions and emotion presets separately, preview effects in the dialog, and save with fields left empty or after clicking "Restore default names" to revert. Config is stored per character in SQLite; stage lists, playback feedback and agent queries use the new names, while underlying asset IDs stay unchanged.
 
-Mao 与 Shizuku 的模型资源不再打包进二进制，源文件放在数据目录的 `assets/`（开发环境为 `server/data/assets`，构建时复制到 `bin/data/assets`）。首次启动会通过统一的 ZIP 校验 / 导入流程写入 `<data_dir>/models/<资源 UUID>/`，由 `/models/` 提供模型文件；升级时只迁移旧模型路径，保留原有角色 ID、人设、命名、会话与记忆，后续启动不会重复导入。未放置初始模型时会跳过导入。前端 public 中只保留模型授权说明。
+Mao and Shizuku model assets are no longer bundled into the binary; source files live in the data directory's `assets/` (development: `server/data/assets`, copied to `bin/data/assets` during build). On first launch they are written to `<data_dir>/models/<asset UUID>/` through the unified ZIP validation / import flow and served by `/models/`; upgrades only migrate old model paths while preserving character IDs, personas, names, sessions and memories, and later launches do not re-import. If no initial models are placed, import is skipped. Only the model license note remains in frontend public.
 
-也可以直接说“把你的名字改成星璃”“把自我介绍改成喜欢星空的陪伴伙伴”或“把人设改得更幽默，保留其它设定”。`update_character` 工具可一次修改名称、介绍和人设中的一项或多项，只作用于当前会话的角色。成功后会持久化到角色资料，界面立即同步，后续对话自动使用新设定；未修改的字段保留，模型文件不受影响。名称最多 100 字节、介绍最多 200 个字符、人设最多 24000 字节。
+You can also say "change your name to Xingli", "change your introduction to 'a companion who loves the starry sky'", or "make the persona more humorous while keeping other settings". The `update_character` tool can change one or more of name, introduction and persona in one call, affecting only the current session's character. On success it persists to the character profile, the UI updates immediately, and later conversations use the new settings; unchanged fields are kept and model files are unaffected. Names are limited to 100 bytes, introductions to 200 characters and personas to 24000 bytes.
 
-![对话工具保存后的角色资料（协议模拟验证）](docs/screenshots/character-tools.jpg)
+![Character profile after saving via tool calls (protocol-simulation verification)](docs/screenshots/character-tools.jpg)
 
-同一工作台窗口里，切换页面或会话会保留各自的未发送草稿。刷新后会重新打开上次选中的会话。会话中的当前输入会完整发送，近期历史会按文字和图片的传输大小择取，原始消息保存在本机。
+In the same workbench window, switching pages or sessions preserves each unsent draft. After a refresh, the last selected session reopens. The current input in a session is sent in full, recent history is selected by text and image transfer size, and raw messages are saved locally.
 
-### 舞台管理
+### Stage management
 
-在工作台画布上方点 **摄像头跟随**，或在右侧 **摄像头 → 开启摄像头** 授权。右侧显示实时镜像预览，切换到对话或舞台设置时跟随保持开启。建议单人入镜，让脸和双肩可见；角色会镜像跟随转头、歪头、眨眼、张嘴和上半身转动/侧倾。实际效果取决于角色绑定的参数，不包含手指或四肢跟踪；聊天朗读时仍优先使用原有口型同步。短暂跟丢时保持平滑，持续未检测到人物则渐退回鼠标控制。手动关闭或离开工作台会释放摄像头。网页需要通过 HTTPS 或 localhost 打开。识别在本机运行，不采集麦克风，不录制或上传画面。
+Click **Camera tracking** above the workbench canvas, or authorize in **Camera → Enable camera** on the right. The right side shows a live mirrored preview, and tracking stays on when switching to chat or stage settings. One person in frame is recommended, with face and both shoulders visible; the character mirrors head turns, tilts, blinks, mouth opening and upper-body rotation/lean. Results depend on the parameters bound in the model; fingers and limbs are not tracked; existing lip sync still takes priority while chat speech plays. Brief tracking loss stays smooth, and sustained absence fades back to mouse control. Turning it off manually or leaving the workbench releases the camera. Web pages must be served over HTTPS or localhost. Recognition runs locally; no microphone capture, no recording or uploading of frames.
 
-在工作台切换到 **舞台设置**：
+In the workbench, switch to **Stage settings**:
 
-- **表情与动作**：切换情绪、播放或随机播放动作、设置模型原生表情，或重置角色视图。
-- **背景**：点击或拖入素材；图片最大 15MB，视频最大 150MB。支持 PNG、JPEG、WebP、GIF、MP4、WebM，视频编码需被当前 WebView 支持。可调整铺满 / 完整显示、压暗程度，视频默认静音循环。
-- **HTML 自定义背景**：导入单个 UTF-8 `.html` / `.htm` 文件（最大 5MB），会立即应用到舞台并随画布调整大小。可使用内联 CSS（含动画）、内联 SVG、`data:` 图片和字体；不运行 JavaScript、不加载外部或同目录文件。可直接导入 [HTML 背景示例](docs/stage-background-example.html)。
-- **特效**：可同时开启多个氛围特效并调整强度，或导入自己的图片 / GIF / 视频作为叠加层。透明素材适合“正常”，黑底粒子视频适合“滤色”。素材与背景共用本机素材库。
-- **组件**：新增标题与 HTML 计数卡片，配置共享计数数据、模板变量、位置和大小。也可以从画布右上角的 **＋** 直接插入。
-- **模板**：为当前舞台命名保存，支持应用、更新、重命名、删除及撤销最近一次应用 / 删除。最多保存 20 个本机模板。
+- **Expressions and motions**: switch emotions, play or randomly play motions, set native model expressions, or reset the character view.
+- **Background**: click or drag in assets; images up to 15MB, videos up to 150MB. Supports PNG, JPEG, WebP, GIF, MP4, WebM; video codecs must be supported by the current WebView. Adjust cover / contain and dimming; videos are muted and looped by default.
+- **Custom HTML background**: import a single UTF-8 `.html` / `.htm` file (max 5MB); it is applied to the stage immediately and resizes with the canvas. Inline CSS (with animations), inline SVG, `data:` images and fonts are allowed; JavaScript is not executed, and external or sibling files are not loaded. You can import the [HTML background example](docs/stage-background-example.html) directly.
+- **Effects**: enable multiple ambient effects at once with adjustable intensity, or import your own image / GIF / video as an overlay. Transparent assets suit "Normal", black-background particle videos suit "Screen". Assets share the local media library with backgrounds.
+- **Widgets**: add titles and HTML counter cards, configuring shared counter data, template variables, position and size. You can also insert directly from **＋** at the top right of the canvas.
+- **Templates**: save the current stage with a name; apply, update, rename, delete and undo the last apply/delete. Up to 20 local templates.
 
-画布上方可选择 **自适应、9:16、16:9、1:1、4:3、3:4、21:9**。固定比例会在可用区域内等比显示；小画布中的标题和 HTML 内容同步缩放。点击 **隐藏按钮** 可隐藏角色选择、插入、编辑、缩放和底部入口；点击 **显示按钮** 或在非输入状态按 **H** 恢复。比例与显示偏好自动保留。
+Above the canvas you can choose **Adaptive, 9:16, 16:9, 1:1, 4:3, 3:4, 21:9**. Fixed ratios display proportionally within the available area; titles and HTML content scale with smaller canvases. Click **Hide buttons** to hide character selection, insert, edit, zoom and bottom entries; click **Show buttons** or press **H** when not typing to restore. Ratio and visibility preferences are saved automatically.
 
-通过画布上方的 **模板** 或 **舞台设置 → 模板** 保存布置。模板包含画布比例、按钮显示、背景及铺放方式、视频播放开关、特效、叠加层、角色缩放，以及所有标题 / HTML 布局、变量绑定和计数配置。自动计数应用后从保存时的数值开始继续累加，不计算模板闲置期间的时间。模板引用本机素材；素材删除后应用会跳过缺失素材并提示。
+Save a layout via **Templates** above the canvas or **Stage settings → Templates**. A template includes canvas ratio, button visibility, background and fitting, video playback switch, effects, overlays, character zoom, and all title / HTML layouts, variable bindings and counter configs. After applying, auto counters continue from the saved value without counting idle time. Templates reference local assets; if an asset is deleted, applying skips it and shows a notice.
 
-![固定比例画布与舞台模板](docs/screenshots/stage-templates.jpg)
+![Fixed-ratio canvas and stage templates](docs/screenshots/stage-templates.jpg)
 
-画布从下到上依次为背景、Live2D 角色、氛围特效、自定义叠加层、标题 / HTML 组件、操作控件。特效不拦截角色点击。背景选择与特效配置保存在当前客户端；素材文件保存在数据目录的 `scene-media/`。
+The canvas stacks from bottom to top: background, Live2D character, ambient effects, custom overlays, title / HTML widgets, controls. Effects do not block character clicks. Background selection and effect config are saved on the current client; asset files are stored in `scene-media/` in the data directory.
 
-切回 **AI 对话** 时，舞台效果继续运行，对话输入与正在生成的回复均保留。
+Switching back to **AI chat** keeps stage effects running and preserves the chat input and any in-flight reply.
 
-### 画布输出到 OBS 与抖音直播伴侣
+### Canvas output to OBS and Douyin Live Companion
 
-1. 安装支持 `libx264` 和 AAC 的 [FFmpeg](https://ffmpeg.org/download.html) 及 [MediaMTX](https://github.com/bluenviron/mediamtx/releases)（验证版本 v1.21.4），把可执行文件放到 Studio 程序同目录或加入 PATH。也可用 `STUDIO_FFMPEG_PATH` 和 `STUDIO_MEDIAMTX_PATH` 指定路径。Studio 会启动和停止本次输出所需的进程。
-2. 用桌面版 Chrome 或 Edge 打开本机工作台，在画布上方点 **画布输出 → 开始输出**。选当前 Live2D Studio 标签页，并勾选「分享标签页音频」。需要本人说话时，先勾选 **同时混入麦克风**。输出包含角色、背景、特效、组件和直播字幕，画布操作按钮在输出期间自动隐藏。
-3. **OBS** 添加「媒体源」，取消「本地文件」，输入 `rtsp://127.0.0.1:8554/stage`。如果需要填写 FFmpeg 选项，可设 `rtsp_transport=tcp`。音频随媒体源进入 OBS 混音器。
-4. **抖音直播伴侣** 如果当前版本支持网页素材，可填「网页播放器」地址 `http://127.0.0.1:8888/stage/?muted=false`，并检查播放器音量。也可通过 OBS 虚拟摄像头送入画面，并在直播伴侣中单独添加 OBS 监听使用的音频设备。
+1. Install [FFmpeg](https://ffmpeg.org/download.html) with `libx264` and AAC and [MediaMTX](https://github.com/bluenviron/mediamtx/releases) (tested with v1.21.4); put the executables next to the Studio program or on PATH. You can also set `STUDIO_FFMPEG_PATH` and `STUDIO_MEDIAMTX_PATH`. Studio starts and stops the processes needed for this output.
+2. Open the local workbench in desktop Chrome or Edge, then click **Canvas output → Start output** above the canvas. Choose the current Live2D Studio tab and check "Share tab audio". To include your own voice, check **Mix in microphone** first. The output includes character, background, effects, widgets and live subtitles; canvas controls hide automatically during output.
+3. **OBS**: add a "Media source", uncheck "Local file", and enter `rtsp://127.0.0.1:8554/stage`. If FFmpeg options are required, set `rtsp_transport=tcp`. Audio enters the OBS mixer with the media source.
+4. **Douyin Live Companion**: if the current version supports web assets, use the "Web player" address `http://127.0.0.1:8888/stage/?muted=false` and check the player volume. You can also route through the OBS virtual camera and add the audio device that OBS monitors separately in Live Companion.
 
-画布输出面板也提供 `rtmp://127.0.0.1:1935/stage` 和 `http://127.0.0.1:8888/stage/index.m3u8`。三种协议均输出 H.264 视频与 AAC 音频，只在本机回环地址监听。关闭标签页、停止浏览器共享或点击 **停止输出** 后，来源地址即停止供流。系统朗读能否被采集取决于浏览器的语音输出路径；如果系统语音未进入标签页音频，可在 Studio 中改用本地 TTS 或语音 API。
+The canvas output panel also offers `rtmp://127.0.0.1:1935/stage` and `http://127.0.0.1:8888/stage/index.m3u8`. All three protocols output H.264 video and AAC audio and listen only on the local loopback address. After closing the tab, stopping browser sharing or clicking **Stop output**, the source stops serving. Whether system speech can be captured depends on the browser's audio output path; if system speech does not reach tab audio, switch to local TTS or a speech API in Studio.
 
-### 画布标题与计数
+### Canvas titles and counters
 
-在 **舞台设置 → 组件** 添加标题或计数组件。开启“编辑布局”后可拖动元素、拖动右下角调整大小，或用方向键微调，Shift 加方向键加速。完成后点击 **完成**，组件会穿透鼠标，不影响角色互动。右侧可以设置字号、颜色、对齐、不透明度、位置、尺寸、图层、显隐与锁定，也可以复制元素、撤销最近一次元素删除。
+Add title or counter widgets in **Stage settings → Widgets**. Enable "Edit layout" to drag elements, drag the bottom-right corner to resize, or nudge with the arrow keys, Shift + arrows to move faster. Click **Done** when finished; widgets pass mouse events through and do not interfere with character interaction. On the right you can set font size, color, alignment, opacity, position, size, layer, visibility and lock, and duplicate elements or undo the last element deletion.
 
-在 **计数数据** 新建计数，选择手动或自动累加，设置当前值、步长、重置值和累加间隔。自动累加启动后按实际经过时间计算，刷新和关闭页面后仍会续算，暂停后停止。数据保存在当前客户端，不调用外部接口。
+Under **Counter data**, create a counter, choose manual or auto accumulation, and set the current value, step, reset value and accumulation interval. Auto accumulation runs on actual elapsed time, continues after a refresh or closing the page, and stops on pause. Data is saved on the current client; no external API is called.
 
-HTML 组件可直接粘贴 HTML / CSS 或导入 `.html` 文件，也可以套用单计数、双计数示例。每个组件可绑定多个变量，同一计数可被多个组件共享；绑定处填变量名并选择对应的计数数据。例如将 `count` 绑定为点赞数、`second` 绑定为陪伴秒数后：
+HTML widgets accept pasted HTML / CSS or an imported `.html` file, and you can apply the single-counter or dual-counter examples. Each widget can bind multiple variables, and the same counter can be shared by multiple widgets; fill in a variable name at the binding and select the corresponding counter. For example, after binding `count` to likes and `second` to companionship seconds:
 
 ```html
-<div>点赞：{{count}} · 陪伴：{{second}} 秒</div>
+<div>Likes: {{count}} · Together: {{second}} s</div>
 ```
 
-`{{count.label}}` 显示计数名称，`{{count.raw}}` 显示不含千分位的数值，可以用于 CSS 属性。未绑定变量显示为 `—`。HTML 样式独立于工作台，支持 CSS 动画，不执行脚本；计数变化只更新绑定节点，不刷新整个组件。可直接导入 [双计数组件示例](docs/counter-widget.html) 并绑定 `count`、`second`。
+`{{count.label}}` shows the counter name, and `{{count.raw}}` shows the value without thousands separators, usable in CSS properties. Unbound variables show `—`. HTML styles are independent of the workbench, CSS animations are supported, scripts are not executed; counter changes update only bound nodes without re-rendering the whole widget. You can import the [dual-counter widget example](docs/counter-widget.html) directly and bind `count` and `second`.
 
-![画布标题与多计数组件](docs/screenshots/canvas-widgets.jpg)
+![Canvas titles and multi-counter widgets](docs/screenshots/canvas-widgets.jpg)
 
-### 一起看与截图
+### Watch together and screenshots
 
-在 Windows 工作台点击截图时，工作台会先隐藏。框选后点截图工具栏的眼睛图标，桌宠会接手「一起看」和当前对话。在工作台的「一起看」菜单选择观看窗口时，也会先切到桌宠，由桌宠打开系统窗口选择器。观看时可以直接问「这个页面报了什么错」，也可以暂停或结束观看。右击桌宠选择「打开工作台」可以回到当前会话。OCR 在本机运行，空闲观看不发起模型请求。「设置 → 观看模型」可选配快速理解和支持图片的视觉模型。
+On Windows, when you click screenshot in the workbench, the workbench hides first. After selecting a region, click the eye icon on the screenshot toolbar; the desktop pet then takes over "Watch together" and the current conversation. Choosing a window to watch from the workbench "Watch together" menu also switches to the desktop pet first, which opens the system window picker. While watching you can ask directly "what error does this page report", or pause or end watching. Right-click the desktop pet and choose "Open workbench" to return to the current conversation. OCR runs locally; idle watching sends no model requests. **Settings → Watch model** lets you optionally configure a fast-understanding vision model that supports images.
 
-### 本地 TTS
+### Local TTS
 
-在 **角色 → 对应角色卡片 → 模型工作台 → 语音** 中，将朗读方式设为「本地 TTS」即可选择低配 AISHELL-3、中配 Fanchen-C 或高配 Kokoro。调整音色和语速后可直接试听、下载 WAV，再保存为该角色的朗读配置。角色语音也支持系统音色和语音 API。麦克风识别方式和 API 连接在「设置 → 语音交互」中配置。
+In **Character → character card → Model workbench → Voice**, set the speech method to "Local TTS" to choose the low-tier AISHELL-3, mid-tier Fanchen-C or high-tier Kokoro. Adjust voice and speed, preview directly, download the WAV, then save as the character's speech config. Character voice also supports system voices and speech APIs. Microphone recognition and API connections are configured in "Settings → Voice interaction".
 
-需要 Python 3.10–3.14、PowerShell 7 和 `tar`。在项目根目录运行以下命令安装推理环境和模型，然后在工作台点击「刷新模型」。
+Requires Python 3.10–3.14, PowerShell 7 and `tar`. Run the following in the project root to install the inference environment and models, then click "Refresh models" in the workbench.
 
 ```powershell
 pwsh -File scripts/install-tts.ps1
 ```
 
-只装单档时可传入 `-Tier low`、`-Tier medium` 或 `-Tier high`，三档模型下载量约为 32、119 和 350 MB。源码运行时默认读取 `server/tts-models/`，发布版读取 `configs/` 同级的 `tts-models/`。可用 `-Destination` 安装到指定位置，再通过 `tts_dir` 或 `STUDIO_TTS_DIR` 指向该目录。模型和虚拟环境由 Git 忽略，安装完成后使用 CPU 离线合成。模型来源见 [Sherpa-ONNX 模型发布页](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models)。
+To install a single tier, pass `-Tier low`, `-Tier medium` or `-Tier high`; the three tiers download roughly 32, 119 and 350 MB. Running from source reads `server/tts-models/` by default; releases read `tts-models/` next to `configs/`. Use `-Destination` to install elsewhere and point to it via `tts_dir` or `STUDIO_TTS_DIR`. Models and virtual environments are Git-ignored; synthesis runs offline on CPU after installation. Model sources: [Sherpa-ONNX model releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models).
 
-- `GET /api/v1/speech/tts/models` 返回模型、音色范围和安装状态。
-- `POST /api/v1/speech/tts/synthesize` 使用请求中的模型参数并返回 WAV。例如 `{"text":"欢迎来到直播间。","model":"aishell3","speaker":33,"speed":1}`。每次最多 1000 字，语速为 0.5–2 倍。
-- `POST /api/v1/speech/synthesize` 接收 `text` 和 `character_id`，按角色配置返回本地 WAV 或外部服务 MP3。系统语音由客户端播放。
+- `GET /api/v1/speech/tts/models` returns models, voice ranges and installation status.
+- `POST /api/v1/speech/tts/synthesize` synthesizes with the model parameters in the request and returns WAV. For example `{"text":"Welcome to the stream.","model":"aishell3","speaker":33,"speed":1}`. Up to 1000 characters per call, speed 0.5–2×.
+- `POST /api/v1/speech/synthesize` accepts `text` and `character_id` and returns local WAV or external-service MP3 according to the character config. System speech is played by the client.
 
-## 项目结构
+## Project structure
 
-遵循 [项目标准格式](docs/项目标准格式.md) 的前后端拆分和模块化组织。唯一程序入口为根目录 `main.go`（调用 `server/app`）；原生桌面与 headless 启动使用构建标签隔离，`wails3 dev` 读取根目录 `Taskfile.yml` 与 `build/config.yml`。
+The frontend/backend split and modular organization follow the [project standard format](docs/项目标准格式.md). The only entry point is `main.go` in the root directory (calling `server/app`); native desktop and headless startup are isolated by build tags, and `wails3 dev` reads `Taskfile.yml` and `build/config.yml` in the root directory.
 
 ```text
 live2d-studio/
-├── main.go                    唯一入口，调用 server/app
-├── go.mod / go.sum            根模块，通过 replace 引用 server 与 agentcore
-├── Taskfile.yml               wails3 dev 的编译、Vite 与启动任务
-├── build/config.yml           wails3 dev 的文件监视与执行配置
-├── Dockerfile                 浏览器版（headless）镜像
-├── docker-compose.yml         容器编排（仅发布到宿主机回环地址）
-├── frontend/                  React 19 + Vite + TypeScript 前端
-│   ├── public/                favicon、Cubism Core 与模型授权说明
+├── main.go                    Single entry point, calls server/app
+├── go.mod / go.sum            Root module, references server and agentcore via replace
+├── Taskfile.yml               wails3 dev build, Vite and launch tasks
+├── build/config.yml           wails3 dev file watching and execution config
+├── Dockerfile                 Browser (headless) image
+├── docker-compose.yml         Container orchestration (publishes only on host loopback)
+├── frontend/                  React 19 + Vite + TypeScript frontend
+│   ├── public/                favicon, Cubism Core and model license notes
 │   ├── src/
-│   │   ├── api/               axios / fetch 封装与 SSE 流式请求
-│   │   ├── assets/            全局样式与页面级 CSS
-│   │   ├── components/        按功能域分目录（stage、canvas、coding 等）与 ui/ 基础组件
-│   │   ├── hooks/             对话、语音、摄像头、直播与快捷键等 Hooks
-│   │   ├── layouts/           页面布局壳
-│   │   ├── lib/               通用工具
-│   │   ├── pages/             路由页面，每页一个目录
-│   │   ├── router/            react-router 路由表
-│   │   ├── store/             Zustand 状态与草稿持久化
-│   │   ├── types/             与后端接口对应的 TS 类型
-│   │   └── utils/             Live2D 参数适配、SSE 解码、格式化等
-│   ├── tests/                 前端单元测试
+│   │   ├── api/               axios / fetch wrappers and SSE streaming requests
+│   │   ├── assets/            Global styles and page-level CSS
+│   │   ├── components/        Organized by domain (stage, canvas, coding, etc.) plus ui/ primitives
+│   │   ├── hooks/             Chat, voice, camera, live and shortcut hooks
+│   │   ├── layouts/           Page layout shells
+│   │   ├── lib/               Shared utilities
+│   │   ├── pages/             Route pages, one directory per page
+│   │   ├── router/            react-router route table
+│   │   ├── store/             Zustand state and draft persistence
+│   │   ├── types/             TS types matching backend APIs
+│   │   └── utils/             Live2D parameter adaptation, SSE decoding, formatting, etc.
+│   ├── tests/                 Frontend unit tests
 │   ├── package.json
 │   └── vite.config.ts
-├── server/                    Go 后端（module: server）
-│   ├── app/                   启动装配：Gin 服务 + Wails 桌面窗口；headless 用构建标签隔离
-│   ├── agentcore/             本地 Go 模块：ADK 智能体、记忆、工具与模型适配
-│   ├── configs/               YAML 配置模板（config.example.yaml）
-│   ├── docs/                  OpenAPI 接口定义
+├── server/                    Go backend (module: server)
+│   ├── app/                   Startup wiring: Gin server + Wails desktop window; headless isolated by build tags
+│   ├── agentcore/             Local Go module: ADK agent, memory, tools and model adapters
+│   ├── configs/               YAML config templates (config.example.yaml)
+│   ├── docs/                  OpenAPI definitions
 │   ├── internal/
-│   │   ├── bootstrap/         数据库、迁移、服务实例、中间件与路由装配
-│   │   ├── config/            配置结构、默认值、环境变量覆盖与校验
-│   │   ├── middleware/        Host / Origin 与本机客户端标识校验
-│   │   ├── migrate/           Gorm 自动迁移
-│   │   ├── model/             Gorm 数据模型，一表一个文件
-│   │   ├── modules/           业务模块（agent、character、coding、livemode 等）
-│   │   ├── pkg/               统一响应等内部工具
-│   │   ├── router/            Module 接口与 /api/v1 分组
-│   │   ├── tests/             接口集成测试
-│   │   ├── tts/               本地 TTS 模型发现与推理调用
-│   │   └── webui/             go:embed 打包前端产物
+│   │   ├── bootstrap/         Database, migrations, service instances, middleware and route wiring
+│   │   ├── config/            Config structs, defaults, env overrides and validation
+│   │   ├── middleware/        Host / Origin and local client identifier checks
+│   │   ├── migrate/           Gorm auto migration
+│   │   ├── model/             Gorm data models, one file per table
+│   │   ├── modules/           Business modules (agent, character, coding, livemode, etc.)
+│   │   ├── pkg/               Internal helpers such as unified responses
+│   │   ├── router/            Module interface and /api/v1 groups
+│   │   ├── tests/             API integration tests
+│   │   ├── tts/               Local TTS model discovery and inference calls
+│   │   └── webui/             go:embed bundled frontend assets
 │   └── go.mod
-├── scripts/                   build.ps1、dev.ps1、install-tts.ps1
-├── docs/                      需求、实现说明、标准格式与截图
-└── bin/                       构建产物与分发的 configs/
+├── scripts/                   build.ps1, dev.ps1, install-tts.ps1
+├── docs/                      Requirements, implementation notes, standard format and screenshots
+└── bin/                       Build output and distributed configs/
 ```
 
-桌面单用户场景使用 SQLite，不依赖 MySQL、Redis、租户或用户登录。`service` 直接操作 Gorm 模型，无 repository 层。
+The desktop single-user scenario uses SQLite and does not depend on MySQL, Redis, tenants or user login. `service` operates Gorm models directly, with no repository layer.
 
-## 配置与数据
+## Configuration and data
 
-可按需复制 `server/configs/config.example.yaml` 为 `server/configs/config.yaml`，自定义监听地址、端口和数据目录。本地配置、数据库和模型库 `models/` 均已加入 Git 忽略规则。
+You can copy `server/configs/config.example.yaml` to `server/configs/config.yaml` as needed to customize the listen address, port and data directory. Local config, the database and the `models/` model library are all ignored by Git.
 
-桌面版可在 **设置 → 数据存储** 选择目录，重启应用后生效。原目录保留已有数据，选回原目录即可继续使用。如需把已有数据转到新目录，可退出应用后复制整个数据目录，再切换到副本。界面选择保存在配置文件旁的 `config.yaml.data-dir.json`，优先于 YAML 的 `data_dir`，`STUDIO_DATA_DIR` 仍有最高优先级。
+On desktop you can choose a directory in **Settings → Data storage**; it takes effect after restarting the app. The old directory keeps its existing data; select it again to continue using it. To move existing data to a new directory, quit the app, copy the whole data directory, then switch to the copy. The UI selection is stored in `config.yaml.data-dir.json` next to the config file, takes precedence over `data_dir` in YAML, and `STUDIO_DATA_DIR` still has the highest priority.
 
-- 默认监听 `127.0.0.1:12393`；`port: 0` 可使用随机空闲端口。
-- 使用 `go run` 从源码运行时，数据默认为 `server/data/studio.db`；模型导入到 `server/data/models/`。
-- 独立分发时，保留 `bin/configs/`，数据默认放在可执行文件旁的 `data/`。
-- 打包程序优先读取可执行文件旁的 `configs/`，从不同工作目录启动使用同一份数据；显式 `-config` 可指定配置文件。
-- YAML 作为初始值，界面设置保存到 SQLite。优先级：环境变量 > 已保存设置 > YAML > 默认值。
-- 支持 `STUDIO_HOST`、`STUDIO_PORT`、`STUDIO_DATA_DIR`、`STUDIO_LLM_PROVIDER`（`openai` / `ollama`）、`STUDIO_LLM_BASE_URL`、`STUDIO_LLM_API_KEY`、`STUDIO_LLM_MODEL`、`STUDIO_SPEECH_API_KEY`。
-- 密钥仅保存在本地配置或数据库，接口不回传密钥。设置页留空保留原密钥，勾选“清除”可删除；本地文件采用操作系统账户权限保护，当前未接入系统凭据库。
-- 本地 API 限制 Host、Origin，并要求写操作携带客户端标识。应用面向本机使用。
+- Listens on `127.0.0.1:12393` by default; `port: 0` picks a random free port.
+- When running from source with `go run`, data defaults to `server/data/studio.db`; models are imported to `server/data/models/`.
+- Standalone distributions keep `bin/configs/` and store data in `data/` next to the executable by default.
+- Packaged programs prefer `configs/` next to the executable and use the same data from any working directory; `-config` explicitly selects a config file.
+- YAML acts as initial values; UI settings are saved to SQLite. Priority: environment variables > saved settings > YAML > defaults.
+- Supports `STUDIO_HOST`, `STUDIO_PORT`, `STUDIO_DATA_DIR`, `STUDIO_LLM_PROVIDER` (`openai` / `ollama`), `STUDIO_LLM_BASE_URL`, `STUDIO_LLM_API_KEY`, `STUDIO_LLM_MODEL`, `STUDIO_SPEECH_API_KEY`.
+- Keys are stored only in local config or the database and are never returned by the API. Leaving a field empty in settings keeps the existing key; check "Clear" to delete it. Local files are protected by OS account permissions; no system credential store is integrated yet.
+- The local API restricts Host and Origin, and write operations must carry a client identifier. The app is intended for local use.
 
-备份时先退出应用，再备份整个数据目录。使用云端模型时，当前输入、选定上下文、图片及参与回复的角色记忆会发送到配置的模型服务。
+To back up, quit the app first, then back up the entire data directory. When using cloud models, the current input, selected context, images and the character memories involved in a reply are sent to the configured model service.
 
-## Docker（浏览器版，可选）
+## Docker (browser version, optional)
 
 ```powershell
 docker compose up --build -d
 ```
 
-打开 `http://127.0.0.1:12393`。容器使用 `headless` 构建与 SQLite 卷，并仅将端口发布到宿主机回环地址。容器内的 `localhost` 指容器自身；连接宿主机模型可使用 Docker Desktop 的 `host.docker.internal`。桌宠和原生窗口控制仅桌面版可用。Docker 配置已提供，尚未在 Docker 引擎中实测。
+Open `http://127.0.0.1:12393`. The container uses the `headless` build and a SQLite volume, and publishes the port only to the host loopback address. Inside the container, `localhost` refers to the container itself; use Docker Desktop's `host.docker.internal` to reach host models. The desktop pet and native window controls are available in the desktop version only. The Docker setup is provided but has not been tested against a Docker engine.
 
-## 接口与测试
+## API and tests
 
-接口前缀 `/api/v1`，普通返回 `{ code, message, data }`，写操作带 `X-Studio-Client: 1`。详见 [OpenAPI](server/docs/openapi.yaml)。
+The API prefix is `/api/v1`; regular responses are `{ code, message, data }`, and write operations carry `X-Studio-Client: 1`. See [OpenAPI](server/docs/openapi.yaml).
 
-后端集成测试使用真实 Gin / Gorm / Eino 和本地 HTTP 模型服务器，覆盖流式回复、工具调用、GPT-5 参数适配、失败原因持久化、桌面流传输、配置路径、素材上传 / 删除 / 类型 / 大小及视频 Range。前端测试覆盖 SSE 分块解码、两种 Live2D 参数命名、实际模型动作和表情枚举。
+Backend integration tests use real Gin / Gorm / Eino and a local HTTP model server, covering streaming replies, tool calls, GPT-5 parameter adaptation, failure reason persistence, desktop stream transport, config paths, asset upload/delete/type/size and video Range. Frontend tests cover SSE chunk decoding, both Live2D parameter naming schemes, and enumeration of actual model motions and expressions.
 
-“保存并测试连接”走与聊天相同的 agentcore ADK 流式链路。GPT-5 / o 系列自动适配生成参数；发生错误时，消息旁显示认证、参数、模型、限流、网络等脱敏原因，可直接重新发送。麦克风与语音 API 需在对应环境验证。
+"Save and test connection" uses the same agentcore ADK streaming path as chat. GPT-5 / o series generation parameters are adapted automatically; on errors, the message shows a desensitized reason such as auth, parameters, model, rate limit or network, and you can resend directly. Microphone and speech APIs need to be verified in the corresponding environment.
 
-## 常见问题
+## FAQ
 
-**启动后没有窗口或白屏**
-安装 Windows WebView2 Runtime 后重新打开。源码构建请确认前端已构建，并查看控制台日志中的端口与错误信息。
+**No window or a blank screen after launch**
+Install Windows WebView2 Runtime and reopen. When building from source, make sure the frontend is built and check the port and error messages in the console log.
 
-**端口 12393 被占用**
-修改 `config.yaml` 的 `port`，或设为 `0` 使用随机空闲端口；也可通过 `STUDIO_PORT` 覆盖。
+**Port 12393 is in use**
+Change `port` in `config.yaml`, or set it to `0` to use a random free port; you can also override it with `STUDIO_PORT`.
 
-**编码模式提示运行时未就绪**
-安装 Node.js 22.19 或更高版本，在仓库根目录运行 `npm --prefix server/pi-runtime ci --ignore-scripts`，然后在编码模式中重新检查运行时。发行版可在程序同级目录补装 `pi-runtime`。
+**Coding mode says the runtime is not ready**
+Install Node.js 22.19 or later, run `npm --prefix server/pi-runtime ci --ignore-scripts` in the repository root, then re-check the runtime in coding mode. For releases, install `pi-runtime` next to the program.
 
-**本地 TTS 不可用**
-确认已安装 Python 3.10–3.14、PowerShell 7 与 `tar`，并执行 `pwsh -File scripts/install-tts.ps1`。发布版模型目录应与 `configs/` 同级，或通过 `tts_dir` / `STUDIO_TTS_DIR` 指定。
+**Local TTS is unavailable**
+Confirm that Python 3.10–3.14, PowerShell 7 and `tar` are installed, then run `pwsh -File scripts/install-tts.ps1`. For releases the model directory should be next to `configs/`, or point to it via `tts_dir` / `STUDIO_TTS_DIR`.
 
-**导入的 Live2D 模型没有出现**
-确认 ZIP 内包含 `.model3.json` 及其引用的纹理、动作文件，导入后在角色列表刷新；缺失文件会被跳过并在舞台提示。
+**An imported Live2D model does not appear**
+Make sure the ZIP contains the `.model3.json` file and the textures and motion files it references, then refresh the character list after importing; missing files are skipped and reported on the stage.
 
-**云端模型调用失败**
-检查服务地址、模型名称与密钥，并留意消息旁的错误原因（认证、参数、限流或网络）。本地 Ollama 需先启动服务并拉取模型。
+**Cloud model calls fail**
+Check the service address, model name and key, and note the error reason next to the message (auth, parameters, rate limit or network). For local Ollama, start the service and pull the model first.
 
-**如何备份数据**
-退出应用后备份整个数据目录（默认 `server/data/` 或发行版旁的 `data/`），其中包含数据库、模型、素材与插件状态。
+**How do I back up data**
+Quit the app, then back up the entire data directory (default `server/data/` or `data/` next to a release), which contains the database, models, assets and plugin state.
 
-## 第三方资源
+## Third-party resources
 
-参考项目、Live2D 样本模型与 Cubism Core 的来源及许可见 [第三方说明](THIRD_PARTY.md)。模型与 Cubism Core 的许可证独立于应用代码；分发时保留相应说明。
+Sources and licenses of reference projects, Live2D sample models and Cubism Core are documented in the [third-party notes](THIRD_PARTY.md). Licenses for the models and Cubism Core are independent of the app code; keep the corresponding notices when distributing.
