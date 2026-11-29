@@ -123,6 +123,52 @@
   margin-top: 8px;
 }
 
+.shell-meta {
+  display: grid;
+  gap: 0;
+  margin: 18px 0 0;
+  border-top: 1px solid #eee4f5;
+}
+
+.shell-meta > div {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #f4edf9;
+}
+
+.shell-meta dt {
+  flex: none;
+  width: 64px;
+  font-size: 11px;
+  color: #9a86ab;
+}
+
+.shell-meta dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.shell-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #8a63a8;
+  overflow-wrap: anywhere;
+}
+
+.shell-meta a:hover {
+  color: #5f3d7d;
+  text-decoration: underline;
+}
+
+.shell-meta a svg {
+  flex: none;
+}
+
 .shell-dialog .dialog-error {
   color: #9e2d49;
 }

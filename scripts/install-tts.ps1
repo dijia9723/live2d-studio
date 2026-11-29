@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateSet('low', 'medium', 'high', 'all')]
     [string]$Tier = 'all',

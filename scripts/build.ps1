@@ -1,4 +1,4 @@
-param(
+﻿param(
   [ValidateSet('desktop','server')][string]$Target = 'desktop',
   [switch]$SkipInstall,
   [string]$OutputDirectory

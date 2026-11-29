@@ -5,8 +5,12 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
   ArrowUpRight,
+  Bug,
   CircleHelp,
+  Download,
   Flower2,
+  Github,
+  Globe,
   LayoutGrid,
   Settings2,
   Users,
@@ -69,8 +73,62 @@ export default function StudioLayout() {
             </button>
             <DialogTitle>关于 Live2D Studio</DialogTitle>
             <DialogDescription>
-              在设置中连接 OpenAI 兼容模型服务，即可与角色对话。图片输入需要模型支持视觉。
+              开源桌面 AI 伙伴工作室。在设置中连接 OpenAI 兼容模型服务，即可与角色对话；图片输入需要模型支持视觉。
             </DialogDescription>
+            <dl className="shell-meta">
+              <div>
+                <dt>项目地址</dt>
+                <dd>
+                  <a
+                    href="https://github.com/dijia9723/live2d-studio"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Github size={13} aria-hidden="true" />
+                    github.com/dijia9723/live2d-studio
+                    <ArrowUpRight size={12} aria-hidden="true" />
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>官网地址</dt>
+                <dd>
+                  <a href="https://syhappy.top/" target="_blank" rel="noreferrer">
+                    <Globe size={13} aria-hidden="true" />
+                    MIMIKU · Live2D 创作者委托平台
+                    <ArrowUpRight size={12} aria-hidden="true" />
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>下载更新</dt>
+                <dd>
+                  <a
+                    href="https://github.com/dijia9723/live2d-studio/releases"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Download size={13} aria-hidden="true" />
+                    GitHub Releases
+                    <ArrowUpRight size={12} aria-hidden="true" />
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>问题反馈</dt>
+                <dd>
+                  <a
+                    href="https://github.com/dijia9723/live2d-studio/issues"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Bug size={13} aria-hidden="true" />
+                    GitHub Issues
+                    <ArrowUpRight size={12} aria-hidden="true" />
+                  </a>
+                </dd>
+              </div>
+            </dl>
             <p>
               This content uses sample data owned and copyrighted by Live2D Inc. The sample data
               are utilized in accordance with terms and conditions set by Live2D Inc. This content
