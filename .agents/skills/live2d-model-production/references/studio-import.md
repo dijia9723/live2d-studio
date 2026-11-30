@@ -1,4 +1,4 @@
-﻿# Live2D Studio 打包与验收
+﻿fang'dao# Live2D Studio 打包与验收
 
 ## 运行时包
 

@@ -32,18 +32,22 @@ export default function StudioLayout() {
     <SharedLive2DStageProvider>
       <div className="app-shell">
         <aside className="app-sidebar" aria-label="工作台导航">
-          <NavLink to="/" className="app-brand" aria-label="Live2D Studio 首页">
+          <NavLink to="/" className="app-brand" aria-label="Live2D Studio 首页" title="Live2D Studio">
             <span className="app-brand-icon">
               <Flower2 size={24} strokeWidth={1.8} />
-            </span>
-            <span className="app-brand-name">
-              Live2D <strong>Studio</strong>
             </span>
           </NavLink>
           <nav className="shell-nav" aria-label="主导航">
             {navigation.map(({ path, label, Icon }) => (
-              <NavLink key={path} to={path} end={path === '/'} className="shell-nav-link">
-                <Icon size={17} /> <span>{label}</span>
+              <NavLink
+                key={path}
+                to={path}
+                end={path === '/'}
+                className="shell-nav-link"
+                aria-label={label}
+                title={label}
+              >
+                <Icon size={18} />
               </NavLink>
             ))}
           </nav>
@@ -54,7 +58,7 @@ export default function StudioLayout() {
             title="帮助与关于"
             onClick={() => setHelpOpen(true)}
           >
-            <CircleHelp size={17} aria-hidden="true" /> <span>帮助与关于</span>
+            <CircleHelp size={18} aria-hidden="true" />
           </button>
         </aside>
 
