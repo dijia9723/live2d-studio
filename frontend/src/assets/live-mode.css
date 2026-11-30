@@ -20,7 +20,7 @@
   padding: 3px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #f7f3fb;
+  background: #1e1c2a;
 }
 
 .live-view-tabs > button {
@@ -38,8 +38,8 @@
 }
 
 .live-view-tabs > button[aria-selected='true'] {
-  background: #fff;
-  box-shadow: 0 1px 4px #5737841f;
+  background: #17171c;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
   color: var(--purple);
   font-weight: 650;
 }
@@ -109,25 +109,25 @@
   align-items: center;
   min-height: 32px;
   padding: 5px 10px;
-  border: 1px solid #e2d8f0;
+  border: 1px solid #3a3652;
   border-radius: 10px;
-  color: #63418e;
-  background: #f4edfc;
+  color: #c7c0ff;
+  background: #2a2743;
   font-weight: 650;
 }
 .live-connection[data-phase='live'] {
-  color: #1c6848;
-  background: #eaf7eb;
+  color: #7ee0b0;
+  background: #20302a;
   border-color: #cfe6d5;
 }
 .live-connection[data-phase='retrying'] {
-  color: #91611e;
-  background: #fff5e8;
+  color: #e0be80;
+  background: #383022;
   border-color: #f1dcc3;
 }
 .live-connection[data-phase='stopped'] {
   color: var(--muted);
-  background: #f5f2f8;
+  background: #1e1c2a;
 }
 .live-meta {
   margin-left: auto;
@@ -137,9 +137,9 @@
 .live-mode-switch {
   gap: 2px;
   padding: 3px;
-  border: 1px solid #e3daed;
+  border: 1px solid #3a3652;
   border-radius: 10px;
-  background: #fff;
+  background: #17171c;
 }
 .live-mode-switch button,
 .live-filters button {
@@ -152,15 +152,15 @@
 }
 .live-mode-switch button[aria-pressed='true'],
 .live-filters button[aria-pressed='true'] {
-  background: #ece1fb;
-  color: #59359c;
+  background: #2a2743;
+  color: #c7c0ff;
   font-weight: 650;
 }
 .live-card {
   min-width: 0;
-  border: 1px solid #e7deef;
+  border: 1px solid #3a3652;
   border-radius: 12px;
-  background: #fff;
+  background: #17171c;
 }
 .live-session-list {
   display: grid;
@@ -182,7 +182,7 @@
 }
 .live-session-list button[aria-pressed='true'] {
   color: var(--purple);
-  background: #f3eafa;
+  background: #2a2743;
 }
 .live-session-list small,
 .live-history-meta,
@@ -220,7 +220,7 @@
 .live-history-stats > div {
   padding: 6px 8px;
   border-radius: 8px;
-  background: #f7f3fb;
+  background: #1e1c2a;
 }
 .live-history-stats dd {
   margin: 0;
@@ -239,10 +239,10 @@
   max-width: min(84%, 36rem);
   margin-inline: auto;
   padding: 8px 12px;
-  border: 1px solid #e5d9ef;
+  border: 1px solid #3a3652;
   border-radius: 10px;
-  background: #fffafc;
-  color: #47346a;
+  background: #3a2029;
+  color: #c7c0ff;
   overflow-wrap: anywhere;
   font-size: 13px;
   pointer-events: none;
@@ -297,7 +297,7 @@
   gap: 8px;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid #eee8f4;
+  border-bottom: 1px solid #3a3652;
 }
 .live-events li:last-child,
 .live-replies li:last-child {
@@ -305,7 +305,7 @@
 }
 .live-events strong {
   display: block;
-  color: #453459;
+  color: #c7c0ff;
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -325,24 +325,24 @@
   height: 31px;
   place-items: center;
   border-radius: 9px;
-  color: #6844a1;
-  background: #f0e8fc;
+  color: #a99fff;
+  background: #2a2743;
 }
 .live-event-icon[data-kind='gift'] {
-  color: #a14c2c;
-  background: #fff0df;
+  color: #ff8fa8;
+  background: #383022;
 }
 .live-event-icon[data-kind='like'] {
-  color: #a33e72;
-  background: #fbeaf2;
+  color: #ff8fa8;
+  background: #3a2029;
 }
 .live-event-icon[data-kind='enter'] {
-  color: #386f83;
-  background: #e6f4f8;
+  color: #82c8eb;
+  background: #1e2c3a;
 }
 .live-event-icon[data-kind='follow'] {
-  color: #347654;
-  background: #e8f6ee;
+  color: #7ee0b0;
+  background: #20302a;
 }
 .live-empty {
   margin: auto;
@@ -363,10 +363,10 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
 .live-replies li svg {
-  color: #438864;
+  color: #7ee0b0;
 }
 .live-replies li[data-error='true'] svg {
-  color: #ac3f5b;
+  color: #ff8fa8;
 }
 .live-alert,
 .live-loading {
@@ -377,8 +377,8 @@
 .live-alert {
   padding: 9px 12px;
   border-radius: 9px;
-  background: #fbedf0;
-  color: #97374d;
+  background: #3a2029;
+  color: #ff8fa8;
 }
 .live-loading {
   padding: 15px;
@@ -402,7 +402,7 @@
   display: grid;
   gap: 5px;
   min-width: 0;
-  color: #594769;
+  color: #c8c8cf;
   font-size: 12px;
 }
 .live-room-field {
@@ -413,10 +413,10 @@
   width: 100%;
   min-height: 32px;
   padding: 6px 8px;
-  border: 1px solid #e1d8ec;
+  border: 1px solid #3a3652;
   border-radius: 8px;
-  background: #fbf9fd;
-  color: #332745;
+  background: #1e1c2a;
+  color: #c7c0ff;
   font-size: 13px;
 }
 .live-prompt textarea {
@@ -431,7 +431,7 @@
 .live-event-options table {
   border-collapse: collapse;
   font-size: 12px;
-  color: #5e4b72;
+  color: #9a9aa4;
 }
 .live-event-options :is(th, td) {
   padding: 4px 12px 4px 0;
@@ -447,12 +447,12 @@
   text-align: center;
 }
 .live-event-options input {
-  accent-color: #7049ad;
+  accent-color: #574aa8;
 }
 .live-output-options {
   display: grid;
   gap: 7px;
-  color: #594769;
+  color: #c8c8cf;
 }
 .live-output-options label {
   display: flex;

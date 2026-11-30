@@ -62,9 +62,6 @@ export default function StageTemplateManager() {
           当前：{aspect === 'auto' ? '自适应' : aspect} · {widgets.length} 个组件 ·{' '}
           {counters.length} 个计数
         </p>
-        <p>
-          包含比例、按钮显示、背景、特效、叠加、模型位置与缩放及组件布局。自动计数从保存时的数值继续。
-        </p>
       </form>
       <div className="stage-template-list-heading">
         <span>
@@ -80,9 +77,6 @@ export default function StageTemplateManager() {
           </button>
         )}
       </div>
-      <p className="stage-template-hint">
-        应用会替换当前舞台及组件，可撤销最近一次应用。模板和引用素材保存在本机。
-      </p>
       {!s.templates.length && (
         <div className="stage-template-empty">还没有模板，给当前舞台取个名字吧。</div>
       )}

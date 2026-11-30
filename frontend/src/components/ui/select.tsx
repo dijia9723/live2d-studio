@@ -30,7 +30,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        'flex w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-white px-3 text-[12px] text-[#7c688b] shadow-xs outline-none transition-[color,box-shadow]',
+        'flex w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-[#1d1d23] px-3 text-[12px] text-foreground shadow-xs outline-none transition-[color,box-shadow]',
         size === 'sm' ? 'h-8' : 'h-9',
         'data-[placeholder]:text-muted-foreground/70',
         '[&>span]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4',
@@ -43,7 +43,7 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon className="size-3.5 text-[#b3a4bf]" />
+        <ChevronDownIcon className="size-3.5 text-[#858590]" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )

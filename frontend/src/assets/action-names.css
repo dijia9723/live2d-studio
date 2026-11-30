@@ -8,9 +8,9 @@
   padding: 24px;
   border: 1px solid var(--border);
   border-radius: 20px;
-  background: var(--surface, #fff);
+  background: var(--surface, #17171c);
   color: var(--ink);
-  box-shadow: 0 24px 80px #25163724;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.14);
 }
 .action-names-heading {
   display: flex;
@@ -36,7 +36,7 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #f3eafa;
+  background: #2a2743;
   color: var(--purple);
 }
 .action-names-description {
@@ -64,7 +64,7 @@
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: radial-gradient(ellipse at 50% 30%, #efe4fc, #faf8fd);
+  background: radial-gradient(ellipse at 50% 30%, #2a2743, #1e1c2a);
 }
 .action-names-preview-stage {
   position: relative;
@@ -75,7 +75,7 @@
   margin: 0;
   padding: 10px 12px;
   color: var(--muted);
-  background: #ffffffa6;
+  background: rgba(23, 23, 28, 0.651);
   font-size: 11px;
   line-height: 1.7;
   overflow-wrap: anywhere;
@@ -88,7 +88,7 @@
   gap: 6px;
   padding: 4px;
   border-radius: 11px;
-  background: #f6f3f9;
+  background: #1e1c2a;
 }
 .action-names-categories button {
   flex: 1;
@@ -104,7 +104,7 @@
 }
 .action-names-categories button[aria-pressed='true'] {
   color: var(--purple);
-  background: #fff;
+  background: #17171c;
   box-shadow: 0 1px 5px #2612340b;
 }
 .action-names-categories span {
@@ -171,16 +171,16 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 9px 11px;
-  background: #fff;
+  background: #17171c;
   color: var(--ink);
   font-size: 13px;
 }
 .action-name-row > input:focus {
-  outline: 2px solid #c4a7df66;
-  border-color: #bea0d7;
+  outline: 2px solid rgba(85, 78, 128, 0.4);
+  border-color: #554e80;
 }
 .action-name-row > input::placeholder {
-  color: #aaa2b3;
+  color: #858590;
 }
 .action-names-empty {
   display: flex;
@@ -192,8 +192,8 @@
   font-size: 13px;
 }
 .action-names-error {
-  color: #a6344a;
-  background: #fff2f5;
+  color: #ff8fa8;
+  background: #3a2029;
   border-radius: 8px;
   padding: 9px 12px;
   font-size: 12px;

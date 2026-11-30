@@ -7,7 +7,7 @@
   margin-top: 13px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: white;
+  background: #17171c;
   flex-shrink: 0;
 }
 .stage-control-row {
@@ -32,10 +32,10 @@
   width: 100%;
   min-width: 0;
   padding: 5px 6px;
-  background: #faf8fc;
+  background: #1e1c2a;
   border: 1px solid var(--border);
   border-radius: 6px;
-  color: #76628a;
+  color: #9a9aa4;
   font-size: 10px;
 }
 .motion-controls {
@@ -57,7 +57,7 @@
   padding: 5px 3px;
 }
 .stage-tool:hover:not(:disabled) {
-  background: #f2edf8;
+  background: #2a2743;
   border-radius: 5px;
 }
 .stage-interaction-hint {
@@ -66,7 +66,7 @@
 }
 .stage-feedback {
   font-size: 10px;
-  color: #897396;
+  color: #9a9aa4;
   padding: 7px 3px 0;
   min-height: 20px;
 }
@@ -74,9 +74,9 @@
   padding-top: 10px;
 }
 .message-error {
-  background: #fff6f3;
-  border: 1px solid #f0ded7;
-  color: #9a6257;
+  background: #3a2029;
+  border: 1px solid #5a2a38;
+  color: #ff8fa8;
   border-radius: 8px;
   padding: 10px;
   font-size: 11px;
@@ -95,16 +95,16 @@
   align-items: center;
   gap: 4px;
   padding: 0;
-  color: #976b9d;
+  color: #9a9aa4;
   font-size: 10px;
 }
 .message-error button:hover {
   text-decoration: underline;
 }
 .connection-error {
-  background: #fff6f3;
-  color: #a36759;
-  border: 1px solid #efdbd4;
+  background: #3a2029;
+  color: #ff8fa8;
+  border: 1px solid #5a2a38;
   padding: 11px;
   border-radius: 8px;
   font-size: 12px;
@@ -113,8 +113,8 @@
   overflow-wrap: anywhere;
 }
 .pet-error {
-  color: #a36759;
-  border-color: #efdbd4;
+  color: #ff8fa8;
+  border-color: #5a2a38;
 }
 @media (max-width: 1250px) {
   .stage-controls {

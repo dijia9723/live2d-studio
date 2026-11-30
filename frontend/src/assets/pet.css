@@ -31,31 +31,32 @@ html.pet-document .boot-screen {
   height: 34px;
   padding: 0;
   border-radius: 10px;
-  color: #625476;
+  color: #c8c8cf;
 }
 .pet-icon:hover:not(:disabled),
 .pet-icon[aria-pressed='true'],
 .pet-icon[aria-expanded='true'] {
-  background: #eae1f8;
-  color: #55329d;
+  background: #2a2743;
+  color: #c7c0ff;
 }
 
 .pet-bubble {
-  --bubble-accent: #6842bd;
-  --bubble-tint: #eee6fc;
+  --bubble-accent: #a99fff;
+  --bubble-tint: #2a2743;
   position: absolute;
   z-index: 1;
   top: 15px;
   right: 15px;
   width: clamp(152px, 54vw, 202px);
   padding: 7px 9px;
-  border: 1px solid #ded1ed;
+  border: 1px solid #3a3652;
   border-radius: 17px;
-  background: linear-gradient(155deg, #fff 35%, #f8f2ff);
+  background: linear-gradient(155deg, #1b1b22f5 35%, #232132f0);
   box-shadow:
-    0 5px 9px #21133218,
-    0 14px 24px #21133228;
+    0 5px 18px #00000044,
+    0 14px 34px #00000055;
   color: var(--ink);
+  backdrop-filter: blur(14px);
   animation: pet-appear 160ms ease-out both;
 }
 .pet-bubble[data-side='left'] {
@@ -68,9 +69,9 @@ html.pet-document .boot-screen {
   left: 26px;
   width: 11px;
   height: 11px;
-  border-right: 1px solid #ded1ed;
-  border-bottom: 1px solid #ded1ed;
-  background: #fcf8ff;
+  border-right: 1px solid #3a3652;
+  border-bottom: 1px solid #3a3652;
+  background: #1e1c2a;
   transform: rotate(45deg);
   content: '';
 }
@@ -79,8 +80,8 @@ html.pet-document .boot-screen {
   left: auto;
 }
 .pet-bubble[data-error='true'] {
-  --bubble-accent: #a2334d;
-  --bubble-tint: #fae6eb;
+  --bubble-accent: #ff8fa8;
+  --bubble-tint: #3a2029;
 }
 .pet-bubble-head {
   display: flex;
@@ -167,13 +168,13 @@ html.pet-document .boot-screen {
   list-style: decimal;
 }
 .pet-bubble-body a {
-  color: #55329d;
+  color: #a99fff;
   text-decoration: underline;
 }
 .pet-bubble-body pre {
   padding: 6px 8px;
   border-radius: 6px;
-  background: #eee7f7;
+  background: #26232f;
   white-space: pre-wrap;
 }
 .pet-bubble-body:focus-visible {
@@ -195,10 +196,11 @@ html.pet-document .boot-screen {
 .pet-watch-panel {
   width: min(100%, 230px);
   padding: 3px;
-  border: 1px solid #ded1ed;
+  border: 1px solid #3a3652;
   border-radius: 12px;
-  background: #fffcff;
-  box-shadow: 0 4px 14px #21133224;
+  background: #17171cf2;
+  box-shadow: 0 4px 18px #00000066;
+  backdrop-filter: blur(14px);
   pointer-events: auto;
 }
 .pet-watch-panel .screen-watch-bar {
@@ -238,9 +240,10 @@ html.pet-document .boot-screen {
   display: flex;
   align-items: center;
   gap: 3px;
-  border: 1px solid #ded1ed;
-  background: #fffcff;
-  box-shadow: 0 4px 14px #21133224;
+  border: 1px solid #3a3652;
+  background: #17171cf2;
+  box-shadow: 0 4px 18px #00000066;
+  backdrop-filter: blur(14px);
   pointer-events: auto;
 }
 .pet-composer {
@@ -250,7 +253,7 @@ html.pet-document .boot-screen {
   animation: pet-appear 160ms ease-out both;
 }
 .pet-composer:focus-within {
-  border-color: #ad94d1;
+  border-color: #6e62c0;
 }
 .pet-composer input {
   --default-contextmenu: auto;
@@ -264,7 +267,7 @@ html.pet-document .boot-screen {
   font-size: 13px;
 }
 .pet-composer input::placeholder {
-  color: #756882;
+  color: #757580;
 }
 .pet-composer .pet-icon {
   background: var(--purple);
@@ -278,7 +281,7 @@ html.pet-document .boot-screen {
   gap: 2px;
   padding: 3px;
   border-radius: 15px;
-  background: #faf5ffed;
+  background: #17171cf2;
 }
 .pet-toolbar .pet-icon {
   width: 32px;
@@ -290,8 +293,8 @@ html.pet-document .boot-screen {
   width: 27px;
   height: 30px;
   margin-right: 2px;
-  border-right: 1px solid #e7dcef;
-  color: #887697;
+  border-right: 1px solid #2a2a32;
+  color: #858590;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -310,11 +313,12 @@ html.pet-document .boot-screen {
   max-height: min(100dvh - 20px, var(--radix-context-menu-content-available-height, 100dvh));
   overflow-y: auto;
   padding: 5px;
-  border: 1px solid #ded1ed;
+  border: 1px solid #3a3652;
   border-radius: 13px;
-  background: #fffcff;
-  box-shadow: 0 8px 18px #21133233;
+  background: #1b1b21f7;
+  box-shadow: 0 12px 30px #00000088;
   color: var(--ink);
+  backdrop-filter: blur(14px);
   scrollbar-width: thin;
   user-select: none;
 }
@@ -347,12 +351,12 @@ html.pet-document .boot-screen {
 }
 .pet-menu-item svg {
   flex: none;
-  color: #75628b;
+  color: #858590;
 }
 .pet-menu-item[data-highlighted],
 .pet-menu-item[data-state='open'] {
-  background: #eee6fa;
-  color: #55329d;
+  background: #2a2743;
+  color: #c7c0ff;
 }
 .pet-menu-item[data-disabled] {
   opacity: 0.46;
@@ -363,16 +367,16 @@ html.pet-document .boot-screen {
 }
 .pet-menu-close,
 .pet-menu-close svg {
-  color: #a2334d;
+  color: #ff8fa8;
 }
 .pet-menu-close[data-highlighted] {
-  background: #fae8ee;
-  color: #a2334d;
+  background: #3a2029;
+  color: #ff8fa8;
 }
 .pet-menu-divider {
   height: 1px;
   margin: 3px 4px;
-  background: #e9dfee;
+  background: #2a2a32;
 }
 
 @keyframes pet-appear {

@@ -59,6 +59,13 @@ export function SharedLive2DStageProvider({ children }: { children: ReactNode })
     if (!root) return
     activeSlot.current = slot
     if (root.parentElement !== slot) slot.replaceChildren(root)
+    // 画布刚被移动到新落点，浏览器尚未完成布局；下一帧再测量一次。
+    const refresh = () => {
+      if (activeSlot.current === slot) stageRef.current?.refreshView()
+    }
+    requestAnimationFrame(refresh)
+    // 页面入场过渡可能仍在改变舞台尺寸，稍后再校准一次。
+    window.setTimeout(refresh, 120)
   }, [])
 
   const detachSlot = useCallback((slot: HTMLElement) => {
@@ -67,12 +74,6 @@ export function SharedLive2DStageProvider({ children }: { children: ReactNode })
     activeSlot.current = null
     const root = stageRoot.current
     if (root && parking.current) parking.current.replaceChildren(root)
-  }, [])
-
-  // 布局卸载时同步移除手动创建的画布节点。
-  useEffect(() => {
-    const root = stageRoot.current
-    return () => root?.remove()
   }, [])
 
   const value = useMemo(

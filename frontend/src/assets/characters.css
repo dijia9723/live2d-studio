@@ -53,7 +53,7 @@
   padding: 0 11px;
   width: min(220px, 48%);
   height: 38px;
-  background: #fff;
+  background: #17171c;
   color: var(--muted);
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -100,14 +100,13 @@
   height: clamp(230px, 28vw, 337px);
   isolation: isolate;
   border-bottom: 1px solid var(--border);
-  background:
-    radial-gradient(#342e4014 1px, transparent 1px) 50% 50% / 18px 18px,
+  background: radial-gradient(rgba(255, 255, 255, 0.078) 1px, transparent 1px) 50% 50% / 18px 18px,
     radial-gradient(
       ellipse at 50% 62%,
-      color-mix(in srgb, var(--character-accent) 31%, #fff) 0%,
+      color-mix(in srgb, var(--character-accent) 31%, #17171c) 0%,
       transparent 68%
     ),
-    color-mix(in srgb, var(--character-accent) 9%, #fff);
+    color-mix(in srgb, var(--character-accent) 9%, #17171c);
 }
 .characters-page .character-preview > .live2d-host {
   height: calc(100% - 24px);
@@ -131,9 +130,9 @@
   place-items: center;
   width: 83px;
   aspect-ratio: 1;
-  border: 1px solid #fff;
+  border: 1px solid #2a2a32;
   border-radius: 28px;
-  background: color-mix(in srgb, var(--character-accent) 25%, #fff);
+  background: color-mix(in srgb, var(--character-accent) 25%, #17171c);
   color: color-mix(in srgb, var(--character-accent) 31%, var(--ink));
   font-size: 38px;
   font-weight: 700;
@@ -142,16 +141,16 @@
   width: min(56%, 245px);
   height: auto;
   aspect-ratio: 1;
-  border-color: #fffffff0;
-  box-shadow: 0 0 0 11px #ffffff45;
+  border-color: rgba(42, 42, 50, 0.941);
+  box-shadow: 0 0 0 11px rgba(0, 0, 0, 0.244);
 }
 .characters-page .selected-badge {
   gap: 6px;
   top: 14px;
   left: 14px;
   padding: 6px 9px;
-  border-color: #fff;
-  background: #fffffff2;
+  border-color: #2a2a32;
+  background: rgba(23, 23, 28, 0.949);
   color: var(--purple-dark);
   font-size: 11px;
   font-weight: 650;
@@ -198,12 +197,12 @@
   font-size: 12px;
 }
 .character-card-actions .character-chat {
-  background: color-mix(in srgb, var(--purple) 10%, #fff);
+  background: color-mix(in srgb, var(--purple) 10%, #17171c);
   color: var(--purple-dark);
   font-weight: 650;
 }
 .character-card-actions .character-chat:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--purple) 17%, #fff);
+  background: color-mix(in srgb, var(--purple) 17%, #17171c);
 }
 .character-import-note {
   display: flex;
@@ -321,7 +320,7 @@
 .character-editor .form-field [data-slot='select-trigger'] {
   height: auto;
   padding: 7px 10px;
-  background: #faf9fc;
+  background: #1e1c2a;
   border-color: var(--border);
   color: var(--ink);
   font-size: 14px;
@@ -338,10 +337,10 @@
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fbf9fd;
+  background: #1e1c2a;
 }
 .tts-preview {
-  background: #fff;
+  background: #17171c;
 }
 .tts-workbench-bar,
 .tts-result {
@@ -365,7 +364,7 @@
   font-size: 12px;
 }
 .tts-workbench-bar .tts-text-over-limit {
-  color: #97374a;
+  color: #ff8fa8;
 }
 .tts-workbench-bar .button {
   min-height: 34px;
@@ -409,7 +408,7 @@
 }
 .character-editor-form .form-field .character-field-error,
 .character-editor-form .character-form-error {
-  color: #a13f55;
+  color: #ff8fa8;
 }
 .character-form-error {
   margin-top: 12px;

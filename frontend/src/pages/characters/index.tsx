@@ -8,7 +8,6 @@ import { useNavigate } from 'react-router-dom'
 import {
   ArrowUpRight,
   Check,
-  FileArchive,
   FolderOpen,
   LoaderCircle,
   Search,
@@ -89,7 +88,6 @@ export default function CharactersPage() {
       <header className="page-header characters-header">
         <div>
           <h1>角色库</h1>
-          <p>选择聊天伙伴，在模型工作台统一管理人设、语音、动作表情与跨会话记忆。</p>
         </div>
         <div className="character-import-actions">
           <button
@@ -239,16 +237,6 @@ export default function CharactersPage() {
             </button>
           </div>
         )}
-
-        <div className="character-import-note">
-          <FileArchive size={17} aria-hidden="true" />
-          <p>
-            每次选择一个模型文件夹或 ZIP，支持新版 <code>.model3.json</code>{' '}
-            与旧版 <code>.model.json</code> / <code>model.json</code>，以及只含 <code>.moc</code>
-            的旧版模型；文件夹内含多个模型时自动选择 normal/普通形态导入。旧版模型播放需要另行配置
-            Cubism 2 Core。内置 Mao 与 Shizuku 样本模型版权归 Live2D Inc. 所有。
-          </p>
-        </div>
       </section>
       {removingCharacter && (
         <CharacterDeleteDialog

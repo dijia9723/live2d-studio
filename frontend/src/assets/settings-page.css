@@ -53,8 +53,8 @@
   flex-wrap: wrap;
   padding: 12px 14px;
   border-radius: 8px;
-  background: #fff2f1;
-  color: #97374a;
+  background: #3a2029;
+  color: #ff8fa8;
   font-size: 13px;
 }
 
@@ -78,7 +78,7 @@
   padding: 6px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: #17171c;
 }
 
 .settings-section-nav a {
@@ -95,12 +95,12 @@
 }
 
 .settings-section-nav a:hover {
-  background: #f5f0fa;
+  background: #1e1c2a;
 }
 
 .settings-section-nav a[aria-current='page'] {
   color: var(--purple-dark);
-  background: #eee6fa;
+  background: #2a2743;
   font-weight: 650;
 }
 
@@ -148,7 +148,7 @@
 
 .settings-page .card-icon {
   flex: none;
-  background: #efe8fa;
+  background: #2a2743;
   color: var(--purple);
 }
 
@@ -183,7 +183,7 @@
 .hotkey-list kbd {
   padding: 4px 8px;
   border-radius: 6px;
-  background: #f4eef9;
+  background: #2a2743;
   color: var(--purple-dark);
   font: inherit;
   font-size: 12px;
@@ -226,12 +226,12 @@
 }
 
 .settings-page .preset-grid button:hover {
-  border-color: #b59adf;
+  border-color: #554e80;
 }
 
 .settings-page .preset-grid button.active {
-  border-color: #b59adf;
-  background: #f0e9fa;
+  border-color: #554e80;
+  background: #2a2743;
   color: var(--purple-dark);
 }
 
@@ -251,8 +251,8 @@
   min-height: 42px;
   height: auto;
   padding: 9px 12px;
-  background: #fdfcff;
-  border-color: #dbd2e8;
+  background: #1e1c2a;
+  border-color: #3a3652;
   color: var(--ink);
   font-size: 14px;
   font-weight: 400;
@@ -313,7 +313,7 @@
 
 .settings-test-bar .settings-connected,
 .settings-test-bar .settings-connected svg {
-  color: #217450;
+  color: #7ee0b0;
 }
 
 .settings-note,
@@ -328,7 +328,7 @@
 .settings-note {
   display: flex;
   gap: 9px;
-  background: #f4effa;
+  background: #2a2743;
   color: var(--muted);
 }
 
@@ -348,7 +348,7 @@
   padding: 9px 12px;
   border: 1px solid var(--border);
   border-radius: 7px;
-  background: #fdfcff;
+  background: #1e1c2a;
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -362,8 +362,8 @@
 }
 
 .settings-alert {
-  background: #fff2f1;
-  color: #97374a;
+  background: #3a2029;
+  color: #ff8fa8;
 }
 
 .settings-test-bar + .settings-alert {
@@ -373,9 +373,9 @@
 .ollama-models {
   margin: 0 0 18px;
   padding: 13px;
-  border: 1px solid #e3d8ee;
+  border: 1px solid #3a3652;
   border-radius: 10px;
-  background: #faf7fe;
+  background: #1e1c2a;
 }
 .ollama-models-heading,
 .ollama-models-heading > span,
@@ -396,7 +396,7 @@
 .ollama-models-heading small {
   padding: 1px 5px;
   border-radius: 4px;
-  background: #ede3f9;
+  background: #2a2743;
   color: var(--purple);
   font-weight: 400;
 }
@@ -408,9 +408,9 @@
 .ollama-search {
   padding: 5px 8px;
   margin-bottom: 8px;
-  border: 1px solid #e5dced;
+  border: 1px solid #3a3652;
   border-radius: 7px;
-  background: white;
+  background: #17171c;
   color: var(--muted);
 }
 .ollama-search input {
@@ -438,17 +438,17 @@
   gap: 10px;
   min-width: 0;
   padding: 10px;
-  border: 1px solid #e7e0ef;
+  border: 1px solid #3a3652;
   border-radius: 8px;
-  background: white;
+  background: #17171c;
   text-align: left;
 }
 .ollama-model-list > button[aria-pressed='true'] {
-  border-color: #b69ad9;
-  background: #f1e9fb;
+  border-color: #554e80;
+  background: #2a2743;
 }
 .ollama-model-list > button:hover {
-  border-color: #b69ad9;
+  border-color: #554e80;
 }
 .ollama-model-list > button > div {
   display: grid;
@@ -499,9 +499,9 @@
 .settings-page .setting-toggle {
   padding: 14px 15px;
   margin-bottom: 14px;
-  border: 1px solid #e4d8f5;
+  border: 1px solid #3a3652;
   border-radius: 9px;
-  background: #f8f4fd;
+  background: #1e1c2a;
 }
 
 .settings-page .setting-toggle strong {
@@ -668,7 +668,7 @@
   padding: 3px 7px;
   border: 1px solid var(--border);
   border-radius: 7px;
-  background: #fff;
+  background: #17171c;
   box-shadow: none;
 }
 .screen-watch-settings button + span {

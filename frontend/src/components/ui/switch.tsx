@@ -9,8 +9,8 @@ function Switch({ className, ...props }: ComponentProps<typeof SwitchPrimitive.R
       data-slot="switch"
       className={cn(
         'peer inline-flex h-[21px] w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-xs transition-colors outline-none',
-        'bg-[#e9e0f1] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
-        'data-[state=checked]:bg-[#a581c2]',
+        'bg-[#35353d] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
+        'data-[state=checked]:bg-[#7367d5]',
         className,
       )}
       {...props}

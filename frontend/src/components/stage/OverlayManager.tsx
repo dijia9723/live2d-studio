@@ -235,11 +235,6 @@ export default function OverlayManager() {
         </label>
       </div>
 
-      <p className="overlay-hint">黑底视频特效适合「滤色」；透明 PNG、GIF 可使用「正常」。</p>
-      <p className="overlay-formats">
-        图片 PNG / JPEG / WebP / GIF ≤ 15 MB · 视频 MP4 / WebM ≤ 150 MB
-      </p>
-
       {busy && (
         <div className="overlay-progress" role="status" aria-live="polite">
           <div>

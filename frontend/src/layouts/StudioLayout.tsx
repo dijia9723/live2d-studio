@@ -1,7 +1,15 @@
 /**
- * 文件职责：主应用外壳布局，包含导航、内容区和帮助弹窗。
+ * 文件职责：主应用外壳布局，包含顶部栏、左侧导航、内容区和帮助弹窗。
  */
-import { useState } from 'react'
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
+import type { ReactNode, RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
   ArrowUpRight,
@@ -25,46 +33,95 @@ const navigation = [
   { path: '/settings', label: '设置', Icon: Settings2 },
 ]
 
+const TopbarActionsContext = createContext<RefObject<HTMLDivElement | null> | null>(null)
+
+/** 把页面级操作放进顶部栏，避免再占一整行。 */
+export function TopbarActions({ children }: { children: ReactNode }) {
+  const target = useContext(TopbarActionsContext)
+  const [ready, setReady] = useState(false)
+  useLayoutEffect(() => setReady(true), [])
+  if (!ready || !target?.current) return null
+  return createPortal(children, target.current)
+}
+
 export default function StudioLayout() {
   const [helpOpen, setHelpOpen] = useState(false)
+  const pageActions = useRef<HTMLDivElement>(null)
 
   return (
-    <SharedLive2DStageProvider>
+    <TopbarActionsContext.Provider value={pageActions}>
+      <SharedLive2DStageProvider>
       <div className="app-shell">
-        <aside className="app-sidebar" aria-label="工作台导航">
-          <NavLink to="/" className="app-brand" aria-label="Live2D Studio 首页" title="Live2D Studio">
-            <span className="app-brand-icon">
-              <Flower2 size={24} strokeWidth={1.8} />
+        <header className="app-topbar">
+          <NavLink to="/" className="brand" aria-label="Live2D Studio 首页" title="Live2D Studio">
+            <span className="brand-mark">
+              <Flower2 size={16} strokeWidth={1.9} />
             </span>
           </NavLink>
-          <nav className="shell-nav" aria-label="主导航">
-            {navigation.map(({ path, label, Icon }) => (
-              <NavLink
-                key={path}
-                to={path}
-                end={path === '/'}
-                className="shell-nav-link"
-                aria-label={label}
-                title={label}
-              >
-                <Icon size={18} />
-              </NavLink>
-            ))}
-          </nav>
-          <button
-            type="button"
-            className="shell-help"
-            aria-label="帮助与关于"
-            title="帮助与关于"
-            onClick={() => setHelpOpen(true)}
-          >
-            <CircleHelp size={18} aria-hidden="true" />
-          </button>
-        </aside>
+          <div className="topbar-actions">
+            <div className="topbar-page-actions" ref={pageActions} />
+            <span className="topbar-status">
+              <span className="status-dot" aria-hidden="true" />
+              本地服务
+            </span>
+            <a
+              className="icon-button"
+              href="https://github.com/dijia9723/live2d-studio"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="打开项目主页"
+              title="项目主页"
+            >
+              <Github size={16} aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="帮助与关于"
+              title="帮助与关于"
+              onClick={() => setHelpOpen(true)}
+            >
+              <CircleHelp size={16} aria-hidden="true" />
+            </button>
+            <div className="mini-avatar" aria-hidden="true">
+              L
+            </div>
+          </div>
+        </header>
 
-        <main className="workspace">
-          <Outlet />
-        </main>
+        <div className="shell-body">
+          <aside className="app-rail" aria-label="工作台导航">
+            <nav className="shell-nav" aria-label="主导航">
+              {navigation.map(({ path, label, Icon }) => (
+                <NavLink
+                  key={path}
+                  to={path}
+                  end={path === '/'}
+                  className="shell-nav-link"
+                  aria-label={label}
+                  title={label}
+                >
+                  <Icon size={19} aria-hidden="true" />
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </nav>
+            <button
+              type="button"
+              className="shell-help"
+              aria-label="帮助与关于"
+              title="帮助与关于"
+              onClick={() => setHelpOpen(true)}
+            >
+              <CircleHelp size={19} aria-hidden="true" />
+              <span>帮助</span>
+            </button>
+          </aside>
+
+          <main className="workspace">
+            <Outlet />
+          </main>
+        </div>
 
         <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
           <DialogContent className="modal shell-dialog" showCloseButton={false}>
@@ -149,6 +206,7 @@ export default function StudioLayout() {
           </DialogContent>
         </Dialog>
       </div>
-    </SharedLive2DStageProvider>
+      </SharedLive2DStageProvider>
+    </TopbarActionsContext.Provider>
   )
 }

@@ -1,6 +1,6 @@
 /**
- * 页面：AI 对话主工作台，组合 Live2D 舞台、消息列表与输入区。
- * 左侧显示角色舞台，右侧切换对话、历史、舞台设置、摄像头和直播。
+ * 页面：AI 对话主工作台，左侧素材面板、中间 Live2D 舞台与右侧对话区。
+ * 右侧可切换对话、历史、摄像头和直播；舞台设置在左侧素材面板完成。
  * 同时管理草稿、图片附件、自动滚动、语音输入与朗读、历史导出等交互。
  */
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -17,7 +17,6 @@ import {
   CircleAlert,
   Code2,
   Copy,
-  Cpu,
   Eye,
   History,
   ImagePlus,
@@ -29,6 +28,7 @@ import {
   MoreHorizontal,
   Pin,
   Plus,
+  PanelLeft,
   Radio,
   RefreshCw,
   ScanLine,
@@ -75,6 +75,7 @@ import { useLiveMode } from '../../hooks/useLiveMode'
 import { useStageFrame } from '../../hooks/useStageFrame'
 import { useStageOutput } from '../../hooks/useStageOutput'
 import { useStageHotkeys } from '../../hooks/useStageHotkeys'
+import { TopbarActions } from '../../layouts/StudioLayout'
 import { useSpeech } from '../../hooks/useSpeech'
 import { api } from '../../api/client'
 import { download } from '../../utils/format'
@@ -86,7 +87,6 @@ const promptSuggestions = ['陪我聊聊今天', '给我一个放松的小建议
 const workspacePanels = [
   { id: 'chat', label: '对话', icon: MessageCircle },
   { id: 'history', label: '对话记录', icon: History },
-  { id: 'stage', label: '舞台设置', icon: Layers },
   { id: 'camera', label: '摄像头', icon: Video },
   { id: 'live', label: '直播模式', icon: Radio },
 ] as const
@@ -136,6 +136,8 @@ export default function StudioPage() {
   const [rightPanel, setRightPanel] = useState<WorkspacePanel>(
     () => (search.get('panel') === 'live' ? 'live' : 'chat'),
   )
+  const [assetsOpen, setAssetsOpen] = useState(false)
+  const assetsRef = useRef<HTMLElement>(null)
   const [cameraPreviewMode, setCameraPreviewMode] = useState<CameraPreviewMode>('skeleton')
   const [stageCategory, setStageCategory] = useState('character')
   const [screenSnipRequest, setScreenSnipRequest] = useState<{ id: string; reason: string } | null>(null)
@@ -143,10 +145,17 @@ export default function StudioPage() {
   const modePending = useRef(false)
   const captureHotkey = useHotkeys((state) => state.bindings.captureScreen)
   const visibleScreenRequest = screenSnipRequest?.id === s.conversationID ? screenSnipRequest : null
-  const inspectCanvas = useCallback(() => {
-    setRightPanel('stage')
-    setStageCategory('widgets')
+  // 左侧素材面板同时承担舞台设置：画布内跳转时展开并聚焦对应分类。
+  const openAssets = useCallback((category?: string) => {
+    if (category) setStageCategory(category)
+    setAssetsOpen(true)
+    requestAnimationFrame(() => {
+      assetsRef.current
+        ?.querySelector<HTMLElement>('.stage-category-tabs [aria-selected="true"]')
+        ?.focus({ preventScroll: true })
+    })
   }, [])
+  const inspectCanvas = useCallback(() => openAssets('widgets'), [openAssets])
   const background =
     backgroundHTMLPresets.find((item) => item.id === s.backgroundAssetID) ??
     s.sceneAssets.find((item) => item.id === s.backgroundAssetID)
@@ -388,28 +397,65 @@ export default function StudioPage() {
     document.getElementById(`workspace-tab-${next}`)?.focus()
   }
   const switchingUnavailable = s.busy || desktopSnip.capturing
-  const header = (
-    <header className="page-header studio-page-header">
-      <h1>工作台</h1>
-      <div className="studio-mode-actions" aria-label="切换模式" role="group">
-        <button type="button" className="button ghost" disabled={switchingUnavailable} onClick={() => void openMode('coding')}>
-          <Code2 size={16} />
-          编码模式
+  const topbarActions = (
+    <div className="studio-mode-actions" aria-label="切换模式" role="group">
+      <button
+        type="button"
+        className="button ghost studio-assets-toggle"
+        aria-expanded={assetsOpen}
+        aria-controls="studio-assets"
+        onClick={() => setAssetsOpen((open) => !open)}
+      >
+        <PanelLeft size={16} />
+        舞台素材
+      </button>
+      <button type="button" className="button ghost" disabled={switchingUnavailable} onClick={() => void openMode('coding')}>
+        <Code2 size={16} />
+        编码模式
+      </button>
+      {s.desktop && (
+        <button type="button" className="button ghost" disabled={switchingUnavailable} onClick={() => void openMode('pet')}>
+          <Maximize2 size={16} />
+          桌宠模式
         </button>
-        {s.desktop && (
-          <button type="button" className="button ghost" disabled={switchingUnavailable} onClick={() => void openMode('pet')}>
-            <Maximize2 size={16} />
-            桌宠模式
-          </button>
-        )}
-      </div>
-    </header>
+      )}
+    </div>
   )
-  if (!character) return <div className="studio-workbench">{header}</div>
+  if (!character)
+    return (
+      <div className="studio-workbench">
+        <TopbarActions>{topbarActions}</TopbarActions>
+      </div>
+    )
   return (
     <div className="studio-workbench">
-      {header}
+      <TopbarActions>{topbarActions}</TopbarActions>
       <div className="studio-scene" data-aspect-shape={aspectShape}>
+        <aside
+          id="studio-assets"
+          ref={assetsRef}
+          className={`studio-assets ${assetsOpen ? 'is-open' : ''}`}
+          aria-label="舞台素材"
+        >
+          <div className="assets-heading">
+            <h2>舞台素材</h2>
+            <button
+              type="button"
+              className="assets-close"
+              aria-label="收起素材面板"
+              onClick={() => setAssetsOpen(false)}
+            >
+              <X size={15} />
+            </button>
+          </div>
+          <StageSettingsPanel
+            stageRef={stageRef}
+            capabilities={capabilities}
+            interaction={interaction}
+            category={stageCategory}
+            onCategoryChange={setStageCategory}
+          />
+        </aside>
         <section
           className={`stage-column ${s.controlsVisible ? '' : 'is-clean-preview'}`}
           aria-label="Live2D 舞台"
@@ -420,12 +466,7 @@ export default function StudioPage() {
             cameraEnabled={camera.enabled}
             onToggleCamera={toggleStageCamera}
             onResetModelView={() => stageRef.current?.resetModelView()}
-            onTemplates={() => {
-              setRightPanel('stage')
-              setStageCategory('templates')
-              dock.current?.scrollIntoView({ block: 'nearest' })
-              document.getElementById('stage-tab-templates')?.focus({ preventScroll: true })
-            }}
+            onTemplates={() => openAssets('templates')}
           />
           {rightPanel !== 'camera' && camera.message && (
             <div
@@ -572,13 +613,7 @@ export default function StudioPage() {
                 {activeEffects} 层特效
               </span>
             )}
-            <button
-              onClick={() => {
-                setRightPanel('stage')
-                dock.current?.scrollIntoView({ block: 'nearest' })
-                document.getElementById('workspace-tab-stage')?.focus({ preventScroll: true })
-              }}
-            >
+            <button onClick={() => openAssets(stageCategory)}>
               <Settings2 size={13} />
               舞台设置
             </button>
@@ -630,14 +665,6 @@ export default function StudioPage() {
               </div>
               <div className="chat-identity">
                 <h2>{character.name}</h2>
-                <button
-                  className="chat-model"
-                  onClick={() => navigate('/settings?section=llm')}
-                  title={`模型设置 · ${s.settings?.llm.model || '未配置'}`}
-                >
-                  <Cpu size={12} aria-hidden="true" />
-                  <span>{s.settings?.llm.model || '连接模型'}</span>
-                </button>
               </div>
               <div className="chat-heading-actions">
                 <button
@@ -1045,12 +1072,13 @@ export default function StudioPage() {
                   )}
                 </div>
               </form>
-              <div className="composer-footer">
-                <span className="composer-hint">Enter 发送 · Shift + Enter 换行</span>
-                <span className="composer-activity" role="status">
-                  {activity}
-                </span>
-              </div>
+              {activity && (
+                <div className="composer-footer">
+                  <span className="composer-activity" role="status">
+                    {activity}
+                  </span>
+                </div>
+              )}
               <input
                 ref={upload}
                 type="file"
@@ -1078,21 +1106,6 @@ export default function StudioPage() {
               onOpen={showChatFromHistory}
             />
           </section>
-          <div
-            id="workspace-stage"
-            role="tabpanel"
-            aria-labelledby="workspace-tab-stage"
-            className="stage-panel-container"
-            hidden={rightPanel !== 'stage'}
-          >
-            <StageSettingsPanel
-              stageRef={stageRef}
-              capabilities={capabilities}
-              interaction={interaction}
-              category={stageCategory}
-              onCategoryChange={setStageCategory}
-            />
-          </div>
           <section
             id="workspace-camera"
             role="tabpanel"

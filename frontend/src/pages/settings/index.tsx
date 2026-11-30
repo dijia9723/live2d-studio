@@ -216,7 +216,6 @@ export default function SettingsPage({ modelOnly = false }: { modelOnly?: boolea
       <header className="page-header">
         <div>
           <h1>{modelOnly ? '语言模型' : '设置'}</h1>
-          <p>{modelOnly ? '配置工作台使用的语言模型服务。' : '配置模型连接、语音和智能体工具。'}</p>
         </div>
         <div className="settings-save-actions" hidden={localSection}>
           <span className="settings-save-state" role="status">
@@ -303,7 +302,6 @@ export default function SettingsPage({ modelOnly = false }: { modelOnly?: boolea
                   </span>
                   <div>
                     <h2>连接模型服务</h2>
-                    <p>连接云端服务，或选择本机 Ollama 中已安装的模型。</p>
                   </div>
                 </div>
                 <div className="preset-grid">
@@ -421,7 +419,6 @@ export default function SettingsPage({ modelOnly = false }: { modelOnly?: boolea
                     </span>
                     <div>
                       <h2>回复参数</h2>
-                      <p>调整生成长度和发送给模型的会话上下文。</p>
                     </div>
                   </div>
                   <div className="form-row">
@@ -482,7 +479,6 @@ export default function SettingsPage({ modelOnly = false }: { modelOnly?: boolea
                 </span>
                 <div>
                   <h2>全局语音交互</h2>
-                  <p>设置语音识别与默认朗读方式。各角色可在角色配置中选择自己的音色。</p>
                 </div>
               </div>
               <label className="form-field">
@@ -596,7 +592,6 @@ export default function SettingsPage({ modelOnly = false }: { modelOnly?: boolea
                   </span>
                   <div>
                     <h2>工具调用</h2>
-                    <p>运行状态会显示在回复旁，并保存在对话记录里。</p>
                   </div>
                 </div>
                 <div className="setting-toggle">
@@ -640,7 +635,6 @@ export default function SettingsPage({ modelOnly = false }: { modelOnly?: boolea
                   </span>
                   <div>
                     <h2>角色记忆</h2>
-                    <p>不同会话会参考同一角色最近更新的 8 条记忆。启用工具后可以检索更早的记忆。</p>
                   </div>
                 </div>
                 {character && (

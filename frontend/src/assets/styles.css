@@ -2,22 +2,35 @@
   font-family: 'DM Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
   color: var(--ink);
   background: var(--page);
+  color-scheme: dark;
   font-synthesis: none;
   font-weight: 400;
   font-size: 13px;
-  --page: #f5f3fa;
-  --purple: #6842bd;
-  --purple-dark: #5230a1;
-  --border: #e4deef;
-  --muted: #625971;
-  --ink: #211a35;
-  --shadow: 0 8px 28px #3021430c;
+  --page: #101014;
+  --panel: #17171c;
+  --panel-2: #1b1b21;
+  --panel-3: #202027;
+  --purple: #8b7cf6;
+  --purple-dark: #7466df;
+  --border: #2a2a32;
+  --muted: #858590;
+  --ink: #ececf1;
+  --text: #ececf1;
+  --text-2: #c8c8cf;
+  --purple-bg: #2a2743;
+  --shadow: 0 12px 40px #00000055;
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
+  min-width: 320px;
+  background: var(--page);
+  color: var(--text);
+}
+#root {
+  min-height: 100dvh;
 }
 button,
 input,
@@ -63,25 +76,32 @@ select {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #a17ce9;
+  outline: 2px solid #8b7cf6;
   outline-offset: 3px;
 }
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: #8d67d2;
-  box-shadow: 0 0 0 3px #6842bd1a;
+  border-color: #554e80;
+  box-shadow: 0 0 0 3px #8b7cf61a;
 }
 ::selection {
-  background: #ded0f2;
+  background: #4b3f86;
+  color: #fff;
 }
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d9d1e2;
+  background: #34343d;
   border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #44444f;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 .muted {
   color: var(--muted);
@@ -101,8 +121,7 @@ select:focus {
   padding: 10px 16px;
   font-weight: 500;
   white-space: nowrap;
-  transition:
-    background 0.15s,
+  transition: background 0.15s,
     transform 0.15s;
   line-height: 20px;
 }
@@ -110,23 +129,24 @@ select:focus {
   transform: translateY(-1px);
 }
 .button.primary {
-  background: var(--purple);
+  background: #6f62d5;
   color: white;
-  box-shadow: 0 3px 8px #8861c925;
+  border: 1px solid #7466df;
+  box-shadow: inset 0 1px #ffffff28;
 }
 .button.primary:hover {
-  background: var(--purple-dark);
+  background: #7d70e2;
 }
 .button.ghost {
-  background: white;
-  border: 1px solid #e6e1ec;
+  background: #1a1a1f;
+  border: 1px solid var(--line);
 }
 .button.ghost:hover {
-  background: #f7f4fb;
+  background: #25252c;
 }
 .button.soft {
-  color: var(--purple);
-  background: #f2ecfa;
+  color: #b9b0ff;
+  background: #2a2743;
 }
 .button.danger {
   background: #b03e57;
@@ -144,7 +164,7 @@ select:focus {
 }
 .icon-button:hover {
   color: var(--purple);
-  background: #eee8f6;
+  background: #2a2743;
 }
 .status-dot {
   display: inline-block;
@@ -193,7 +213,7 @@ select:focus {
   display: block;
   font-size: 9px;
   letter-spacing: 2.1px;
-  color: #ac99c2;
+  color: #a99fff;
   font-weight: 600;
   margin-bottom: 10px;
 }
@@ -205,12 +225,12 @@ select:focus {
 .page-header h1 > span {
   font-size: 11px;
   font-weight: 400;
-  color: #a99eb3;
+  color: #858590;
   letter-spacing: 0.5px;
   margin-left: 17px;
 }
 .page-header p {
-  color: #a095ad;
+  color: #858590;
   line-height: 1.8;
   font-size: 11px;
   margin-top: 9px;
@@ -229,7 +249,7 @@ select:focus {
   align-items: center;
   gap: 6px;
   font-size: 10px;
-  color: #9f94ab;
+  color: #858590;
 }
 .section-label {
   display: flex;
@@ -237,7 +257,7 @@ select:focus {
   align-items: center;
   font-size: 10px;
   letter-spacing: 0.6px;
-  color: #9384a3;
+  color: #858590;
   margin-bottom: 13px;
   font-weight: 500;
 }
@@ -254,7 +274,7 @@ select:focus {
 .tiny-square {
   width: 5px;
   height: 5px;
-  border: 1px solid #a58cbd;
+  border: 1px solid #554e80;
   transform: rotate(45deg);
 }
 .studio-content {
@@ -274,20 +294,20 @@ select:focus {
   min-height: 380px;
   position: relative;
   overflow: hidden;
-  border: 1px solid #e9e1f2;
+  border: 1px solid #3a3652;
   border-radius: 14px;
   flex: 1;
   isolation: isolate;
   box-shadow: var(--shadow);
 }
 .stage-lavender {
-  background: radial-gradient(ellipse at 55% 65%, #e6dbf6 0%, #f3edf8 55%, #f7f3fa 100%);
+  background: radial-gradient(ellipse at 55% 65%, #2a2743 0%, #2a2743 55%, #1e1c2a 100%);
 }
 .stage-peach {
-  background: radial-gradient(ellipse at 55% 65%, #f4dccc 0%, #fdf1e9 70%, #fff8f3);
+  background: radial-gradient(ellipse at 55% 65%, #422832 0%, #3a2029 70%, #383022);
 }
 .stage-mint {
-  background: radial-gradient(ellipse at 55% 65%, #d5e9dc 0%, #edf7f1 70%, #f3faf6);
+  background: radial-gradient(ellipse at 55% 65%, #20302a 0%, #20302a 70%, #20302a);
 }
 .stage-night {
   background: radial-gradient(ellipse at 55% 65%, #5b4b77 0%, #29243e 80%);
@@ -303,7 +323,7 @@ select:focus {
 }
 .stage-orbit {
   position: absolute;
-  border: 1px solid #fff9;
+  border: 1px solid rgba(42, 42, 50, 0.6);
   width: 350px;
   height: 350px;
   border-radius: 50%;
@@ -317,18 +337,18 @@ select:focus {
   width: 450px;
   height: 450px;
   border-style: dashed;
-  border-color: #cbb7dd42;
+  border-color: rgba(58, 54, 82, 0.259);
 }
 .stage-orbit:after {
   content: '';
   position: absolute;
   inset: 37px;
-  border: 1px solid #fff7;
+  border: 1px solid rgba(42, 42, 50, 0.467);
   border-radius: 50%;
 }
 .stage-spark {
   position: absolute;
-  color: #bb9ace;
+  color: #858590;
   pointer-events: none;
 }
 .spark-one {
@@ -345,7 +365,7 @@ select:focus {
   bottom: 24%;
   left: 16%;
   font-size: 19px;
-  color: #ceb5de;
+  color: #858590;
 }
 .stage-top {
   position: absolute;
@@ -361,8 +381,8 @@ select:focus {
   position: relative;
 }
 .character-pill {
-  background: #ffffffbc;
-  border: 1px solid #ffffffc4;
+  background: rgba(23, 23, 28, 0.737);
+  border: 1px solid rgba(42, 42, 50, 0.769);
   box-shadow: 0 3px 9px #8b6ba408;
   border-radius: 24px;
   display: flex;
@@ -370,13 +390,13 @@ select:focus {
   gap: 8px;
   padding: 5px 9px 5px 5px;
   font-size: 11px;
-  color: #776483;
+  color: #9a9aa4;
   min-width: 100px;
   backdrop-filter: blur(8px);
 }
 .character-pill > svg {
   margin-left: auto;
-  color: #ae9cba;
+  color: #858590;
 }
 .avatar-mini {
   display: grid;
@@ -398,7 +418,7 @@ select:focus {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #9d8aa9;
+  color: #858590;
   margin-right: 4px;
 }
 .live-badge > span {
@@ -408,12 +428,12 @@ select:focus {
   border-radius: 50%;
 }
 .glass {
-  background: #ffffff79;
-  color: #a18aaf;
+  background: rgba(23, 23, 28, 0.475);
+  color: #858590;
   width: 29px;
   height: 29px;
   backdrop-filter: blur(8px);
-  border: 1px solid #ffffff97;
+  border: 1px solid rgba(42, 42, 50, 0.592);
 }
 .stage-caption {
   position: absolute;
@@ -427,25 +447,25 @@ select:focus {
 .stage-caption > span {
   font-size: 8px;
   letter-spacing: 4px;
-  color: #b7a0c6;
+  color: #858590;
 }
 .stage-caption h2 {
   font-weight: 400;
   font-size: 15px;
   letter-spacing: 3px;
-  color: #9b7caf;
+  color: #a99fff;
   margin-top: 10px;
 }
 .stage-caption h2 span {
   font-size: 19px;
   margin-left: 8px;
-  color: #c3a6dc;
+  color: #858590;
 }
 .stage-night .stage-caption h2 {
-  color: #d7c0e9;
+  color: #858590;
 }
 .stage-night .stage-spark {
-  color: #b99acd;
+  color: #858590;
 }
 .model-position {
   position: absolute;
@@ -486,7 +506,7 @@ select:focus {
   justify-content: center;
   flex-direction: column;
   gap: 13px;
-  color: #a18bb3;
+  color: #858590;
   font-size: 11px;
   text-align: center;
   padding: 20px;
@@ -517,9 +537,9 @@ select:focus {
   align-items: center;
   gap: 6px;
   font-size: 9px;
-  color: #a18cb0;
-  background: #ffffff9e;
-  border: 1px solid #fff9;
+  color: #858590;
+  background: rgba(23, 23, 28, 0.62);
+  border: 1px solid rgba(42, 42, 50, 0.6);
   border-radius: 20px;
   padding: 7px 10px;
   backdrop-filter: blur(8px);
@@ -529,11 +549,11 @@ select:focus {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: #ffffffa6;
-  border: 1px solid #fff9;
+  background: rgba(23, 23, 28, 0.651);
+  border: 1px solid rgba(42, 42, 50, 0.6);
   border-radius: 7px;
   padding: 3px 4px;
-  color: #9e8baf;
+  color: #858590;
   backdrop-filter: blur(8px);
 }
 .zoom-controls button {
@@ -544,7 +564,7 @@ select:focus {
   border-radius: 4px;
 }
 .zoom-controls button:hover {
-  background: #e8dcf4;
+  background: #2a2743;
 }
 .zoom-controls span {
   font-size: 9px;
@@ -555,7 +575,7 @@ select:focus {
 .zoom-controls i {
   width: 1px;
   height: 12px;
-  background: #ded3e7;
+  background: #28243a;
   margin: 0 1px;
 }
 .stage-control-bar {
@@ -564,7 +584,7 @@ select:focus {
   align-items: center;
   gap: 10px;
   border: 1px solid var(--border);
-  background: white;
+  background: #17171c;
   border-radius: 10px;
   padding: 12px 13px;
   margin-top: 13px;
@@ -576,7 +596,7 @@ select:focus {
   gap: 6px;
 }
 .control-label {
-  color: #b1a4bc;
+  color: #858590;
   font-size: 10px;
   margin-right: 3px;
   white-space: nowrap;
@@ -585,7 +605,7 @@ select:focus {
   display: flex;
   gap: 5px;
   align-items: center;
-  color: #aa9ab8;
+  color: #858590;
   font-size: 9px;
   border-radius: 6px;
   padding: 5px 7px;
@@ -594,7 +614,7 @@ select:focus {
 .expression-button > span {
   width: 17px;
   height: 17px;
-  border: 1px solid #cbbcd8;
+  border: 1px solid #3a3652;
   border-radius: 50%;
   font-size: 17px;
   line-height: 9px;
@@ -605,11 +625,11 @@ select:focus {
   font-family: Arial, sans-serif;
 }
 .expression-button.active {
-  background: #f0e9fa;
-  color: #9870c4;
+  background: #2a2743;
+  color: #a99fff;
 }
 .expression-button.active > span {
-  border-color: #bb9cdb;
+  border-color: #554e80;
 }
 .backgrounds {
   gap: 7px;
@@ -619,20 +639,20 @@ select:focus {
   height: 15px;
   border-radius: 50%;
   padding: 0;
-  border: 2px solid white;
-  box-shadow: 0 0 0 1px #e6dfed;
+  border: 2px solid #2a2a32;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
 }
 .background-dot.active {
-  box-shadow: 0 0 0 1.5px #a58ac5;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.5);
 }
 .bg-lavender {
-  background: #d9c7ea;
+  background: #28243a;
 }
 .bg-peach {
-  background: #f1d0ba;
+  background: #422832;
 }
 .bg-mint {
-  background: #c5dbc9;
+  background: #20302a;
 }
 .bg-night {
   background: #5a4b6e;
@@ -642,27 +662,27 @@ select:focus {
   align-items: center;
   gap: 12px;
   padding: 22px 5px 0;
-  color: #b8a8c7;
+  color: #6f6f78;
   flex-shrink: 0;
 }
 .companion-note > span {
   width: 34px;
   height: 34px;
-  background: #eee6f7;
+  background: #2a2743;
   border-radius: 10px;
   display: grid;
   place-items: center;
-  color: #a285c0;
+  color: #a99fff;
 }
 .companion-note strong {
   font-size: 10px;
   font-weight: 500;
-  color: #a08bb0;
+  color: #858590;
   letter-spacing: 0.4px;
 }
 .companion-note p {
   font-size: 9px;
-  color: #bdafc8;
+  color: #6f6f78;
   margin-top: 5px;
   letter-spacing: 0.2px;
 }
@@ -676,7 +696,7 @@ select:focus {
   min-height: 0;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: #17171c;
   box-shadow: var(--shadow);
   overflow: hidden;
 }
@@ -685,7 +705,7 @@ select:focus {
   align-items: center;
   gap: 10px;
   padding: 19px 19px 17px;
-  border-bottom: 1px solid #f0ebf5;
+  border-bottom: 1px solid #3a3652;
   flex-shrink: 0;
 }
 .chat-avatar {
@@ -704,7 +724,7 @@ select:focus {
   height: 8px;
   background: #8abda1;
   position: absolute;
-  border: 2px solid white;
+  border: 2px solid #2a2a32;
   right: -2px;
   bottom: -2px;
   border-radius: 50%;
@@ -712,11 +732,11 @@ select:focus {
 .chat-heading h2 {
   font-size: 12px;
   font-weight: 500;
-  color: #685574;
+  color: #9a9aa4;
 }
 .chat-heading p {
   font-size: 9px;
-  color: #b4a6bd;
+  color: #858590;
   margin-top: 5px;
   display: flex;
   gap: 5px;
@@ -733,7 +753,7 @@ select:focus {
 }
 .chat-heading-actions .icon-button {
   width: 26px;
-  color: #b3a4bf;
+  color: #858590;
 }
 .message-scroll {
   flex: 1;
@@ -757,8 +777,8 @@ select:focus {
   width: 62px;
   height: 62px;
   border-radius: 22px;
-  background: linear-gradient(135deg, #f6effc, #ede3f6);
-  color: #ac88cc;
+  background: linear-gradient(135deg, #1e1c2a, #2a2743);
+  color: #a99fff;
   transform: rotate(-7deg);
   margin-bottom: 21px;
 }
@@ -768,24 +788,24 @@ select:focus {
 .welcome-date {
   font-size: 8px;
   letter-spacing: 1.8px;
-  color: #b9a5c7;
+  color: #858590;
 }
 .chat-welcome h3 {
   font-size: 19px;
   font-weight: 500;
-  color: #7c5c90;
+  color: #a99fff;
   margin-top: 14px;
   letter-spacing: 0.6px;
 }
 .chat-welcome h3 span {
-  color: #b995d6;
+  color: #858590;
   font-size: 24px;
   margin-left: 3px;
 }
 .chat-welcome > p {
   font-size: 11px;
   line-height: 2.2;
-  color: #ac9ab8;
+  color: #858590;
   margin: 14px 0 24px;
 }
 .suggestion-list {
@@ -800,27 +820,27 @@ select:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid #eae1f1;
-  background: #fcfafe;
+  border: 1px solid #3a3652;
+  background: #1e1c2a;
   border-radius: 8px;
   font-size: 10px;
-  color: #a288b4;
+  color: #a99fff;
   transition: background 0.2s;
 }
 .suggestion-list > button:hover {
-  background: #f1e8f8;
-  border-color: #d6bde9;
+  background: #2a2743;
+  border-color: #3a3652;
 }
 .suggestion-list svg {
   transform: rotate(45deg);
-  color: #c2aed1;
+  color: #858590;
 }
 .setup-hint {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 9px;
-  color: #b8a3c8;
+  color: #858590;
   margin-top: 23px;
 }
 .setup-hint:hover {
@@ -832,22 +852,22 @@ select:focus {
 .composer-wrap {
   padding: 16px 17px 11px;
   flex-shrink: 0;
-  border-top: 1px solid #f6f1f8;
-  background: #fefcfff5;
+  border-top: 1px solid #3a3652;
+  background: rgba(30, 28, 42, 0.961);
 }
 .composer {
-  border: 1px solid #e9def0;
+  border: 1px solid #3a3652;
   border-radius: 10px;
-  background: #fff;
+  background: #17171c;
   transition: border 0.2s;
   box-shadow: 0 2px 6px #4b2e7103;
 }
 .composer:focus-within {
-  border-color: #c5a6dd;
+  border-color: #554e80;
   box-shadow: 0 0 0 3px #a175ca07;
 }
 .composer.listening {
-  border-color: #dba5bc;
+  border-color: #5a2a38;
 }
 .composer textarea {
   border: 0;
@@ -855,14 +875,14 @@ select:focus {
   resize: none;
   width: 100%;
   background: none;
-  color: #786386;
+  color: #9a9aa4;
   font-size: 11px;
   line-height: 1.8;
   box-shadow: none;
   max-height: 160px;
 }
 .composer textarea::placeholder {
-  color: #c1b2cd;
+  color: #6f6f78;
 }
 .composer-tools {
   display: flex;
@@ -877,16 +897,16 @@ select:focus {
 .composer-tools .icon-button {
   width: 29px;
   height: 28px;
-  color: #b8a3c8;
+  color: #858590;
 }
 .composer-tools .recording {
-  color: #db7b9b;
-  background: #fceef3;
+  color: #ff8fa8;
+  background: #3a2029;
   animation: pulse 1s infinite;
 }
 .composer-hint {
   font-size: 8px;
-  color: #ccbed5;
+  color: #6f6f78;
   margin-left: 5px;
 }
 .send-button {
@@ -894,33 +914,33 @@ select:focus {
   height: 30px;
   border-radius: 8px;
   color: white;
-  background: #a084c6;
+  background: #6f62d5;
   display: grid;
   place-items: center;
 }
 .send-button:hover {
-  background: #8a68b4;
+  background: #574aa8;
 }
 .send-button:disabled {
-  background: #dacde8;
+  background: #28243a;
   opacity: 1;
-  color: #fff;
+  color: #ececf1;
 }
 .stop-button {
-  background: #bb9acb;
+  background: #6f62d5;
 }
 .composer-footer {
   display: flex;
   align-items: center;
   gap: 5px;
   font-size: 8px;
-  color: #bcaec9;
+  color: #6f6f78;
   margin-top: 9px;
   padding: 0 1px;
 }
 .composer-footer > span:last-child {
   margin-left: auto;
-  color: #c9bbd2;
+  color: #6f6f78;
 }
 .image-preview {
   display: flex;
@@ -928,7 +948,7 @@ select:focus {
   align-items: center;
   position: relative;
   margin-bottom: 8px;
-  color: #ac97be;
+  color: #a99fff;
   font-size: 10px;
 }
 .image-preview img {
@@ -938,11 +958,11 @@ select:focus {
   border-radius: 6px;
 }
 .image-preview button {
-  background: #fff;
+  background: #17171c;
   position: absolute;
   left: 36px;
   top: -5px;
-  border: 1px solid #e5dbed;
+  border: 1px solid #3a3652;
   border-radius: 50%;
   width: 19px;
   height: 19px;
@@ -953,12 +973,12 @@ select:focus {
 .chat-date-divider {
   display: flex;
   justify-content: center;
-  color: #beaecb;
+  color: #6f6f78;
   font-size: 8px;
   padding: 21px 0;
 }
 .chat-date-divider span {
-  background: #faf7fc;
+  background: #1e1c2a;
   padding: 4px 10px;
   border-radius: 10px;
 }
@@ -972,12 +992,12 @@ select:focus {
   gap: 8px;
   align-items: center;
   margin-bottom: 7px;
-  color: #b5a1c4;
+  color: #858590;
   font-size: 9px;
 }
 .message-meta time {
   font-size: 8px;
-  color: #d0c3d8;
+  color: #6f6f78;
 }
 .message-tool-runs {
   display: flex;
@@ -993,24 +1013,24 @@ select:focus {
   gap: 4px;
   padding: 4px 7px;
   border-radius: 7px;
-  background: #f2ecfa;
-  color: #675178;
+  background: #2a2743;
+  color: #9a9aa4;
   font-size: 10px;
   overflow-wrap: anywhere;
 }
 .message-tool-runs li[data-status='failed'] {
-  background: #fbecf0;
-  color: #9e4358;
+  background: #3a2029;
+  color: #ff8fa8;
 }
 .message-tool-runs svg {
   flex: none;
 }
 .message-bubble {
   padding: 11px 13px;
-  background: #f7f3fb;
-  border: 1px solid #eee6f5;
+  background: #1e1c2a;
+  border: 1px solid #3a3652;
   border-radius: 0 10px 10px 10px;
-  color: #7f668f;
+  color: #9a9aa4;
   font-size: 11px;
   line-height: 1.9;
   overflow-wrap: anywhere;
@@ -1020,7 +1040,7 @@ select:focus {
 }
 .message-bubble pre {
   overflow: auto;
-  background: #eee6f6;
+  background: #2a2743;
   border-radius: 5px;
   padding: 10px;
 }
@@ -1038,7 +1058,7 @@ select:focus {
   list-style: decimal;
 }
 .message-bubble a {
-  color: #8459b5;
+  color: #a99fff;
   text-decoration: underline;
 }
 .message-user {
@@ -1048,9 +1068,9 @@ select:focus {
   justify-content: flex-end;
 }
 .message-user .message-bubble {
-  background: #a286c5;
+  background: #6f62d5;
   color: white;
-  border: 1px solid #a286c5;
+  border: 1px solid #554e80;
   border-radius: 10px 0 10px 10px;
 }
 .message-image {
@@ -1060,7 +1080,7 @@ select:focus {
   margin: 5px 0;
 }
 .message-status {
-  color: #bf9cae;
+  color: #858590;
   font-size: 9px;
   margin: 5px 0;
   display: block;
@@ -1071,12 +1091,12 @@ select:focus {
   margin-top: 6px;
 }
 .message-actions button {
-  color: #c2b0ce;
+  color: #858590;
   padding: 2px;
   display: flex;
 }
 .message-actions button:hover {
-  color: #8c66b5;
+  color: #a99fff;
 }
 .typing-dots {
   display: flex;
@@ -1086,7 +1106,7 @@ select:focus {
 .typing-dots i {
   width: 4px;
   height: 4px;
-  background: #b6a0c8;
+  background: #6f62d5;
   border-radius: 50%;
   animation: pulse 1s infinite;
 }
@@ -1100,8 +1120,8 @@ select:focus {
 .dropdown-menu {
   position: absolute;
   top: calc(100% + 8px);
-  background: #fff;
-  border: 1px solid #e9e0f2;
+  background: #17171c;
+  border: 1px solid #3a3652;
   border-radius: 9px;
   box-shadow: 0 12px 35px #40275918;
   min-width: 140px;
@@ -1117,7 +1137,7 @@ select:focus {
   width: 100%;
   padding: 10px;
   border-radius: 5px;
-  color: #9a82ab;
+  color: #858590;
   font-size: 11px;
   white-space: nowrap;
 }
@@ -1126,7 +1146,7 @@ select:focus {
 }
 .character-popover > button:hover,
 .dropdown-menu > button:hover {
-  background: #f5eefb;
+  background: #2a2743;
 }
 .menu-anchor {
   position: relative;
@@ -1150,14 +1170,14 @@ select:focus {
   gap: 22px;
 }
 .character-card {
-  border: 1px solid #e7dfef;
+  border: 1px solid #3a3652;
   border-radius: 13px;
   overflow: hidden;
-  background: #fff;
+  background: #17171c;
   box-shadow: var(--shadow);
 }
 .character-card.selected {
-  border-color: #bea2dc;
+  border-color: #554e80;
 }
 .character-preview {
   height: 290px;
@@ -1172,7 +1192,7 @@ select:focus {
   position: absolute;
   width: 200px;
   height: 200px;
-  border: 1px solid #fffb;
+  border: 1px solid rgba(42, 42, 50, 0.733);
   border-radius: 50%;
   left: 50%;
   top: 53%;
@@ -1185,9 +1205,9 @@ select:focus {
   position: absolute;
   top: 13px;
   left: 13px;
-  border: 1px solid #fffa;
-  background: #fff9;
-  color: #9975b7;
+  border: 1px solid rgba(42, 42, 50, 0.667);
+  background: rgba(23, 23, 28, 0.6);
+  color: #a99fff;
   font-size: 9px;
   border-radius: 15px;
   padding: 5px 8px;
@@ -1197,7 +1217,7 @@ select:focus {
 }
 .character-card-body p {
   font-size: 10px;
-  color: #b2a0bd;
+  color: #858590;
   line-height: 1.9;
   margin-top: 9px;
   min-height: 38px;
@@ -1218,10 +1238,10 @@ select:focus {
   align-items: flex-start;
   gap: 10px;
   padding: 15px;
-  background: #f5f0fb;
-  border: 1px solid #e9e0f3;
+  background: #1e1c2a;
+  border: 1px solid #3a3652;
   border-radius: 8px;
-  color: #ab93bf;
+  color: #a99fff;
   font-size: 10px;
   line-height: 1.9;
   margin-top: 21px;
@@ -1231,9 +1251,9 @@ select:focus {
   margin-top: 1px;
 }
 .settings-card {
-  border: 1px solid #e8e0f0;
+  border: 1px solid #3a3652;
   border-radius: 12px;
-  background: white;
+  background: #17171c;
   box-shadow: var(--shadow);
   padding: 25px 28px;
 }
@@ -1246,20 +1266,20 @@ select:focus {
 .card-icon {
   width: 41px;
   height: 41px;
-  background: #f4eef9;
+  background: #2a2743;
   display: grid;
   place-items: center;
   border-radius: 11px;
-  color: #a786c2;
+  color: #a99fff;
 }
 .card-heading h2 {
   font-size: 14px;
   font-weight: 500;
-  color: #80618f;
+  color: #9a9aa4;
 }
 .card-heading p {
   font-size: 10px;
-  color: #b8a7c5;
+  color: #6f6f78;
   margin-top: 6px;
 }
 .preset-grid {
@@ -1269,20 +1289,20 @@ select:focus {
   margin-bottom: 24px;
 }
 .preset-grid button {
-  border: 1px solid #e9e1f1;
+  border: 1px solid #3a3652;
   border-radius: 7px;
   padding: 10px 8px;
   font-size: 11px;
-  color: #b09abe;
+  color: #858590;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
 .preset-grid button.active {
-  background: #f3ebfa;
-  border-color: #cdb5e2;
-  color: #9a72b7;
+  background: #2a2743;
+  border-color: #3a3652;
+  color: #a99fff;
 }
 .form-field {
   display: flex;
@@ -1290,7 +1310,7 @@ select:focus {
   gap: 9px;
   margin: 0 0 21px;
   font-size: 11px;
-  color: #92799f;
+  color: #858590;
   line-height: 1.7;
 }
 .form-field input:not([type='range']),
@@ -1299,11 +1319,11 @@ select:focus {
 .form-field [data-slot='select-trigger'] {
   width: 100%;
   height: auto;
-  border: 1px solid #e8e0ef;
+  border: 1px solid #3a3652;
   border-radius: 7px;
   padding: 11px 13px;
-  background: #fefcfff7;
-  color: #8c739a;
+  background: rgba(30, 28, 42, 0.969);
+  color: #858590;
   transition: border-color 0.15s;
   font-size: 12px;
   box-shadow: none;
@@ -1314,12 +1334,12 @@ select:focus {
   min-height: 120px;
 }
 .form-field input::placeholder {
-  color: #c5b6d0;
+  color: #6f6f78;
   font-size: 11px;
 }
 .form-field small {
   font-size: 9px;
-  color: #bcacc9;
+  color: #6f6f78;
 }
 .input-icon {
   position: relative;
@@ -1328,7 +1348,7 @@ select:focus {
   position: absolute;
   left: 12px;
   top: 13px;
-  color: #c4b1d2;
+  color: #858590;
 }
 .input-icon > input {
   padding-left: 38px !important;
@@ -1338,11 +1358,11 @@ select:focus {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #b7a3c3;
+  color: #6f6f78;
   margin: -9px 0 22px;
 }
 .checkbox-field input {
-  accent-color: #a580c3;
+  accent-color: #6f62d5;
 }
 .form-row {
   display: grid;
@@ -1350,7 +1370,7 @@ select:focus {
   gap: 25px;
 }
 .form-field input[type='range'] {
-  accent-color: #ad87cb;
+  accent-color: #6f62d5;
   margin: 6px 0;
   height: 14px;
   padding: 0;
@@ -1364,23 +1384,23 @@ select:focus {
   justify-content: space-between;
   gap: 14px;
   padding: 22px 0;
-  border-bottom: 1px solid #f0e9f5;
+  border-bottom: 1px solid #3a3652;
   margin-bottom: 20px;
 }
 .setting-toggle strong {
   font-size: 12px;
   font-weight: 500;
-  color: #9873ac;
+  color: #a99fff;
 }
 .setting-toggle p {
   font-size: 10px;
-  color: #bba6c8;
+  color: #858590;
   margin-top: 9px;
   line-height: 1.8;
 }
 .text-link {
   font-size: 10px;
-  color: #a183bc;
+  color: #a99fff;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1393,12 +1413,12 @@ select:focus {
   left: 50%;
   transform: translateX(-50%);
   padding: 14px 16px;
-  border: 1px solid #d6c6e5;
-  box-shadow: 0 8px 24px #52327120;
-  background: #fffdfef5;
+  border: 1px solid #3a3652;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  background: rgba(58, 32, 41, 0.961);
   backdrop-filter: blur(10px);
   border-radius: 10px;
-  color: #9a79ad;
+  color: #a99fff;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1408,7 +1428,7 @@ select:focus {
 }
 .toast > button {
   margin-left: 10px;
-  color: #b9a4c8;
+  color: #858590;
   display: flex;
 }
 .toast > svg {
@@ -1426,9 +1446,9 @@ select:focus {
   padding: 24px;
 }
 .modal {
-  background: white;
-  box-shadow: 0 30px 100px #35204430;
-  border: 1px solid #f5effc;
+  background: #17171c;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.169);
+  border: 1px solid #3a3652;
   padding: 30px;
   border-radius: 15px;
   width: 420px;
@@ -1472,19 +1492,19 @@ select:focus {
   justify-content: center;
   flex-direction: column;
   height: 100dvh;
-  color: #ad8bc6;
+  color: #a99fff;
   gap: 22px;
-  background: radial-gradient(ellipse at center, #eee4f7, #faf7fc 70%);
+  background: radial-gradient(ellipse at center, #2a2743, #1e1c2a 70%);
 }
 .boot-screen h1 {
-  color: #9a78b1;
+  color: #a99fff;
   font-size: 26px;
   letter-spacing: -0.6px;
   font-weight: 500;
 }
 .boot-screen p {
   font-size: 12px;
-  color: #b2a0bf;
+  color: #858590;
 }
 @keyframes fadein {
   from {

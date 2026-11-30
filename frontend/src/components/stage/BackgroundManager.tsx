@@ -137,7 +137,6 @@ export default function BackgroundManager() {
           {uploading ? <LoaderCircle className="spin" size={23} /> : <Upload size={23} />}
         </span>
         <strong>{uploading ? `正在导入 ${Math.min(progress, 100)}%` : '点击或拖入背景素材'}</strong>
-        <small>图片 ≤ 15MB · 视频 ≤ 150MB · HTML ≤ 5MB</small>
         {uploading && (
           <span className="upload-progress" style={{ width: `${Math.min(progress, 100)}%` }} />
         )}
@@ -229,7 +228,6 @@ export default function BackgroundManager() {
                   <span className="media-name" title={asset.name}>
                     {asset.name}
                   </span>
-                  <small>{(asset.size / 1024 / 1024).toFixed(1)} MB</small>
                 </button>
                 <button
                   className="media-delete"
@@ -251,11 +249,7 @@ export default function BackgroundManager() {
       {(selected || selectedPreset) && (
         <div className="background-adjustments">
           <div className="panel-label">背景显示</div>
-          {selected?.kind === 'html' ? (
-            <p className="media-html-hint">
-              HTML 随画布大小调整，支持内联 CSS 动画和嵌入图片，不加载外部资源或运行脚本。
-            </p>
-          ) : selected ? (
+          {selected?.kind === 'html' ? null : selected ? (
             <label>
               画面适配
               <Select

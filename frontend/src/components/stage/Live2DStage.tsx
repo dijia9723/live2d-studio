@@ -39,6 +39,8 @@ export interface Live2DStageHandle {
   commitModelMove(): void
   zoomModelBy(factor: number, clientX: number, clientY: number): void
   resetModelView(): void
+  /** 跨页面移动画布后重新测量容器，避免停留在旧的零尺寸。 */
+  refreshView(): void
   reset(): void
 }
 
@@ -247,6 +249,7 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
       patch({ zoom: zoomRef.current, modelPosition: defaultModelPosition })
       layoutRef.current()
     },
+    refreshView: () => layoutRef.current(),
     reset: () => {
       ++motionVersion.current
       model.current?.internalModel.motionManager.stopAllMotions()

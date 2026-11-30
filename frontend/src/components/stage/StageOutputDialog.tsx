@@ -56,7 +56,7 @@ export default function StageOutputDialog({
           {state.phase === 'live' ? '输出中' : '画布输出'}
         </button>
       </DialogTrigger>
-      <DialogContent className="w-[490px] space-y-4 rounded-2xl border border-border bg-white p-5 shadow-xl">
+      <DialogContent className="w-[490px] space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xl">
         <div className="space-y-1.5 pr-5">
           <DialogTitle>画布输出</DialogTitle>
           <DialogDescription>把舞台画面和声音送到 OBS 或抖音直播伴侣。</DialogDescription>
@@ -155,11 +155,6 @@ export default function StageOutputDialog({
                 </span>
               </label>
             ))}
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              OBS 添加「媒体源」，取消「本地文件」，填入 RTSP
-              地址。抖音直播伴侣可在支持的网页素材中填入播放器地址，并确认音量已打开。
-            </p>
-            <p className="text-xs text-muted-foreground">输出期间请保持当前标签页打开。</p>
           </div>
         )}
         {supported && (

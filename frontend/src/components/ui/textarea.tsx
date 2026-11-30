@@ -7,7 +7,7 @@ function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
     <textarea
       data-slot="textarea"
       className={cn(
-        'flex min-h-16 w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-[#7c688b] shadow-xs outline-none transition-[color,box-shadow]',
+        'flex min-h-16 w-full rounded-md border border-input bg-[#1d1d23] px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[color,box-shadow]',
         'placeholder:text-muted-foreground/70',
         'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20',
         'aria-invalid:border-destructive aria-invalid:ring-destructive/20',

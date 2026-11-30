@@ -231,7 +231,6 @@ export default function CharacterStudioPage() {
           </Link>
           <div>
             <h1>{character.name}</h1>
-            <p>模型工作台 · 在舞台上试听动作表情，并统一管理人设、语音、记忆与舞台外观。</p>
           </div>
         </div>
         <button className="button primary character-studio-chat" onClick={startChat}>
@@ -300,9 +299,6 @@ export default function CharacterStudioPage() {
               </div>
             </div>
           </div>
-          <p className="character-studio-hint">
-            移动指针让角色看向你，轻点角色随机播放动作；右侧动作卡片可以逐个试听。
-          </p>
         </section>
 
         <aside className="character-studio-inspector" aria-label="模型配置面板">
@@ -672,11 +668,6 @@ export default function CharacterStudioPage() {
             <div className="character-studio-memory">
               <CharacterMemories character={character} embedded />
             </div>
-          </div>
-
-          <div className="stage-settings-footer">
-            <span className="status-dot" />
-            舞台即时预览 · 配置与记忆按需保存
           </div>
         </aside>
       </div>

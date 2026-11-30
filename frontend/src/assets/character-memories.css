@@ -4,7 +4,7 @@
   margin: auto;
   max-height: 90dvh;
   padding: 0;
-  background: #fff;
+  background: #17171c;
   border: 1px solid var(--border);
   border-radius: 17px;
   color: var(--ink);
@@ -29,7 +29,7 @@
   place-items: center;
   width: 41px;
   height: 41px;
-  background: color-mix(in srgb, var(--purple) 12%, #fff);
+  background: color-mix(in srgb, var(--purple) 12%, #17171c);
   border-radius: 11px;
   color: var(--purple-dark);
 }
@@ -55,7 +55,7 @@
 .character-dialog .form-field input:not([type='range']),
 .character-dialog .form-field textarea {
   padding: 10px 11px;
-  background: #faf9fc;
+  background: #1e1c2a;
   border-color: var(--border);
   border-radius: 9px;
   color: var(--ink);
@@ -88,7 +88,7 @@
   margin-bottom: 10px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #f3edf9;
+  background: #2a2743;
   color: var(--muted);
   font-size: 12px;
 }
@@ -112,7 +112,7 @@
 }
 .memory-actions .memory-limit,
 .character-memories .memory-error {
-  color: #a13f55;
+  color: #ff8fa8;
 }
 .memory-actions .button,
 .memory-confirm .button {
@@ -121,7 +121,7 @@
 }
 .character-memories .memory-status:not(:empty) {
   margin-top: 8px;
-  color: #4c785f;
+  color: #7ee0b0;
   font-size: 12px;
 }
 .memory-initial {
@@ -141,7 +141,7 @@
 .character-memories .memory-error {
   grid-column: 1 / -1;
   padding: 9px 11px;
-  background: #fbecf0;
+  background: #3a2029;
   border-radius: 8px;
   font-size: 13px;
   overflow-wrap: anywhere;
@@ -200,7 +200,7 @@
   flex-wrap: wrap;
   gap: 7px;
   padding: 9px 8px 9px 11px;
-  background: #f8f6fb;
+  background: #1e1c2a;
   border: 1px solid var(--border);
   border-radius: 9px;
 }
@@ -238,7 +238,7 @@
   gap: 6px;
   flex-wrap: wrap;
   justify-content: flex-end;
-  color: #a13f55;
+  color: #ff8fa8;
   font-size: 12px;
 }
 .character-memories .memory-empty {

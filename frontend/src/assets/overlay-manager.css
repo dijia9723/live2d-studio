@@ -5,7 +5,7 @@
   padding: 15px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: #17171c;
 }
 
 .overlay-heading {
@@ -19,13 +19,13 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #6f597f;
+  color: #9a9aa4;
   font-size: 12px;
   font-weight: 500;
 }
 
 .overlay-heading h3 svg {
-  color: #ad91c4;
+  color: #a99fff;
 }
 
 .overlay-heading p {
@@ -48,24 +48,24 @@
 }
 
 .overlay-upload-button {
-  color: #8463a7;
-  border: 1px solid #e7dcf0;
-  background: #f8f4fc;
+  color: #a99fff;
+  border: 1px solid #3a3652;
+  background: #1e1c2a;
 }
 
 .overlay-upload-button:hover:not(:disabled) {
-  background: #f0e7f9;
-  border-color: #d8c5e9;
+  background: #2a2743;
+  border-color: #3a3652;
 }
 
 .overlay-clear-button {
-  color: #9a889f;
+  color: #858590;
   margin-top: 15px;
 }
 
 .overlay-clear-button:hover:not(:disabled) {
-  color: #a66d83;
-  background: #fcf3f7;
+  color: #ff8fa8;
+  background: #3a2029;
 }
 
 .overlay-asset-row {
@@ -84,7 +84,7 @@
 .overlay-blend-label > span {
   display: block;
   font-size: 10px;
-  color: #9b8aa5;
+  color: #858590;
   margin-bottom: 6px;
 }
 
@@ -94,8 +94,8 @@
   min-width: 0;
   max-width: 100%;
   padding: 7px 8px;
-  background: #fbf9fd;
-  color: #786485;
+  background: #1e1c2a;
+  color: #9a9aa4;
   border: 1px solid var(--border);
   border-radius: 7px;
   font-size: 11px;
@@ -112,8 +112,8 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid #efebf4;
-  background: linear-gradient(110deg, #fbf9fd, #fdfbfc);
+  border: 1px solid #3a3652;
+  background: linear-gradient(110deg, #1e1c2a, #3a2029);
   border-radius: 7px;
   padding: 8px;
 }
@@ -122,18 +122,18 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: #ae97bd;
+  color: #a99fff;
   width: 25px;
   height: 25px;
   border-radius: 6px;
-  background: #f1eaf7;
+  background: #2a2743;
 }
 
 .overlay-asset-name {
   flex: 1;
   min-width: 0;
   font-size: 10px;
-  color: #8a7599;
+  color: #858590;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -141,7 +141,7 @@
 
 .overlay-asset-size {
   font-size: 9px;
-  color: #ad9cb6;
+  color: #858590;
   white-space: nowrap;
 }
 
@@ -155,10 +155,12 @@
 .overlay-opacity-label > span {
   display: flex;
   justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .overlay-opacity-label output {
-  color: #9271b3;
+  color: #a99fff;
   font-variant-numeric: tabular-nums;
 }
 
@@ -168,18 +170,18 @@
   height: 30px;
   padding: 0;
   margin: 0;
-  accent-color: #a585c5;
+  accent-color: #6f62d5;
   cursor: pointer;
 }
 
 .overlay-hint {
-  color: #9c87ae;
+  color: #858590;
   font-size: 10px;
   line-height: 1.7;
 }
 
 .overlay-formats {
-  color: #b1a5b9;
+  color: #858590;
   font-size: 9px;
   line-height: 1.7;
   margin-top: -7px;
@@ -187,9 +189,9 @@
 
 .overlay-progress {
   padding: 10px;
-  border: 1px solid #ebe3f4;
+  border: 1px solid #3a3652;
   border-radius: 7px;
-  background: #faf7fd;
+  background: #1e1c2a;
 }
 
 .overlay-progress > div {
@@ -198,7 +200,7 @@
   justify-content: space-between;
   gap: 12px;
   font-size: 10px;
-  color: #987aad;
+  color: #a99fff;
   margin-bottom: 7px;
   font-variant-numeric: tabular-nums;
 }
@@ -210,23 +212,23 @@
   overflow: hidden;
   border: 0;
   border-radius: 5px;
-  background: #ece4f3;
-  accent-color: #b199ce;
+  background: #2a2743;
+  accent-color: #6f62d5;
 }
 
 .overlay-progress progress::-webkit-progress-bar {
-  background: #ece4f3;
+  background: #2a2743;
   border-radius: 5px;
 }
 
 .overlay-progress progress::-webkit-progress-value {
-  background: linear-gradient(90deg, #c9b2e2, #a48ac4);
+  background: linear-gradient(90deg, #8b7cf6, #6f62d5);
   border-radius: 5px;
   transition: width 160ms ease;
 }
 
 .overlay-progress progress::-moz-progress-bar {
-  background: #b199ce;
+  background: #6f62d5;
   border-radius: 5px;
 }
 
@@ -247,14 +249,14 @@
 }
 
 .overlay-status-error {
-  color: #a46b6a;
-  background: #fff5f3;
-  border: 1px solid #f3e1dc;
+  color: #ff8fa8;
+  background: #3a2029;
+  border: 1px solid #5a2a38;
 }
 
 .overlay-status-success {
-  color: #7d9a80;
-  background: #f5faf5;
+  color: #858590;
+  background: #20302a;
   border: 1px solid #e1ede2;
 }
 

@@ -37,6 +37,27 @@ type windows struct {
 	switchID uint64
 }
 
+// colour 用于 Wails 主题配置：颜色格式为 0x00BBGGRR。
+func colour(value uint32) *uint32 { return &value }
+
+// darkTitleBarTheme 让原生 Windows 标题栏与深色工作台保持一致。
+func darkTitleBarTheme() application.ThemeSettings {
+	active := application.WindowTheme{
+		TitleBarColour:  colour(0x00141010),
+		TitleTextColour: colour(0x00F1ECEC),
+		BorderColour:    colour(0x00322A2A),
+	}
+	inactive := application.WindowTheme{
+		TitleBarColour:  colour(0x00181414),
+		TitleTextColour: colour(0x00908585),
+		BorderColour:    colour(0x00292323),
+	}
+	return application.ThemeSettings{
+		DarkModeActive:   &active,
+		DarkModeInactive: &inactive,
+	}
+}
+
 // Pin 控制主窗口是否始终置顶。
 func (w *windows) Pin(enabled bool) { w.main.SetAlwaysOnTop(enabled) }
 
@@ -83,7 +104,11 @@ func (w *windows) switchMode(mode windowMode, enabled bool, handoff *desktop.Pet
 			w.coding = w.app.Window.NewWithOptions(application.WebviewWindowOptions{
 				Name: "coding", Title: "Live2D Studio · 编码工作台", Hidden: true,
 				Width: 1440, Height: 940, MinWidth: 1000, MinHeight: 680,
-				BackgroundColour: application.NewRGB(27, 25, 32), URL: "/?coding=1#/coding",
+				BackgroundColour: application.NewRGB(16, 16, 20), URL: "/?coding=1#/coding",
+				Windows: application.WindowsWindow{
+					Theme:       application.Dark,
+					CustomTheme: darkTitleBarTheme(),
+				},
 			})
 			w.returnOnClose(w.coding, codingMode)
 		}
@@ -191,7 +216,14 @@ func runDesktop(backend *bootstrap.App, address string) error {
 		return err
 	}
 	app := application.New(application.Options{Name: "Live2D Studio", Description: "你的 AI 伙伴工作室", Assets: application.AssetOptions{Handler: proxy}, Mac: application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true}})
-	window := app.Window.NewWithOptions(application.WebviewWindowOptions{Title: "Live2D Studio", Width: 1440, Height: 940, MinWidth: 1024, MinHeight: 720, BackgroundColour: application.NewRGB(248, 247, 251), URL: "/"})
+	window := app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Title: "Live2D Studio", Width: 1440, Height: 940, MinWidth: 1024, MinHeight: 720,
+		BackgroundColour: application.NewRGB(16, 16, 20), URL: "/",
+		Windows: application.WindowsWindow{
+			Theme:       application.Dark,
+			CustomTheme: darkTitleBarTheme(),
+		},
+	})
 	window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
 		event.Cancel()
 		go app.Quit()

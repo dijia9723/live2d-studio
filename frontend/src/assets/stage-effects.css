@@ -51,53 +51,50 @@
 
 .stage-effect--sakura .stage-effect-particle > b {
   border-radius: 85% 0 80% 45%;
-  background: linear-gradient(145deg, #fff5f7 4%, #f3a9c4 55%, #e889ac 100%);
-  box-shadow:
-    inset 1px 1px 1px #fff9,
-    0 0 4px #df7f9c30;
+  background: linear-gradient(145deg, #3a2029 4%, #422832 55%, #e889ac 100%);
+  box-shadow: inset 1px 1px 1px rgba(0, 0, 0, 0.5),
+    0 0 4px rgba(0, 0, 0, 0.169);
   transform-origin: 30% 70%;
   animation: studio-petal-turn 6s var(--particle-delay) ease-in-out infinite alternate;
 }
 
 .stage-effect--sakura .stage-effect-particle:nth-child(3n) > b {
   border-radius: 10% 75% 25% 80%;
-  background: linear-gradient(155deg, #fff8fb, #f7c3d5 60%, #df91b1);
+  background: linear-gradient(155deg, #3a2029, #422832 60%, #df91b1);
   animation-direction: alternate-reverse;
 }
 
 .stage-effect--snow .stage-effect-particle > b {
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff 20%, #f4faff 55%, #c8d5ebba);
-  box-shadow:
-    0 0 3px #fff,
-    0 0 1px 1px #b4c1e448;
+  background: radial-gradient(circle at 35% 30%, #17171c 20%, #1e2c3a 55%, rgba(30, 44, 58, 0.729));
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.5),
+    0 0 1px 1px rgba(0, 0, 0, 0.254);
 }
 
 .stage-effect--snow .stage-effect-particle:nth-child(4n) > b {
-  box-shadow: 0 0 6px 2px #ffffff90;
+  box-shadow: 0 0 6px 2px rgba(0, 0, 0, 0.5);
 }
 
 .stage-effect--stars .stage-effect-particle {
   animation: studio-star-glimmer var(--particle-duration) var(--particle-delay) ease-in-out infinite;
-  filter: drop-shadow(0 0 4px #f6d7a9c0);
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.5));
 }
 
 .stage-effect--stars .stage-effect-particle > b {
   clip-path: polygon(50% 0%, 59% 37%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0% 50%, 41% 37%);
-  background: linear-gradient(140deg, #fffef4 5%, #ffefad 55%, #e7b871);
+  background: linear-gradient(140deg, #383022 5%, #383022 55%, #e7b871);
 }
 
 .stage-effect--stars .stage-effect-particle:nth-child(3n) > b {
-  background: linear-gradient(135deg, #fff, #e3c5ff);
+  background: linear-gradient(135deg, #17171c, #28243a);
   transform: rotate(25deg) scale(0.7);
 }
 
 .stage-effect--fireflies .stage-effect-particle {
   border-radius: 50%;
-  background: #fcffc9;
-  box-shadow:
-    0 0 5px 2px #e8ed9b99,
-    0 0 13px 5px #c8d99c42;
+  background: #383022;
+  box-shadow: 0 0 5px 2px rgba(0, 0, 0, 0.5),
+    0 0 13px 5px rgba(0, 0, 0, 0.233);
   animation: studio-firefly-drift var(--particle-duration) var(--particle-delay) ease-in-out
     infinite alternate;
 }
@@ -105,15 +102,14 @@
 .stage-effect--fireflies .stage-effect-particle > b {
   border-radius: 50%;
   transform: scale(0.5);
-  background: #fff;
-  box-shadow: 0 0 2px #fff;
+  background: #17171c;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
 }
 
 .stage-effect--fireflies .stage-effect-particle:nth-child(3n) {
-  background: #eeffd5;
-  box-shadow:
-    0 0 6px 2px #d7efab99,
-    0 0 14px 5px #b0e2b344;
+  background: #20302a;
+  box-shadow: 0 0 6px 2px rgba(0, 0, 0, 0.5),
+    0 0 14px 5px rgba(0, 0, 0, 0.24);
   animation-direction: alternate-reverse;
 }
 
@@ -132,13 +128,13 @@
 .stage-effect--aura .stage-effect-particle:nth-child(1) {
   top: 4%;
   left: -24%;
-  background: radial-gradient(ellipse, #d4aaf2a8 0%, #dabcf45c 35%, #dabcf400 70%);
+  background: radial-gradient(ellipse, rgba(40, 36, 58, 0.659) 0%, rgba(40, 36, 58, 0.361) 35%, rgba(255, 255, 255, 0) 70%);
 }
 
 .stage-effect--aura .stage-effect-particle:nth-child(2) {
   top: 38%;
   left: 60%;
-  background: radial-gradient(ellipse, #ffc7bfa8 0%, #ffd1c95c 35%, #ffd1c900 70%);
+  background: radial-gradient(ellipse, rgba(66, 40, 50, 0.659) 0%, rgba(66, 40, 50, 0.361) 35%, rgba(255, 255, 255, 0) 70%);
   animation-delay: -5s;
   animation-direction: alternate-reverse;
 }
@@ -148,7 +144,7 @@
   left: 4%;
   width: 90%;
   height: 36%;
-  background: radial-gradient(ellipse, #c3e9ef80 0%, #c7e4f050 32%, #c7e4f000 70%);
+  background: radial-gradient(ellipse, rgba(30, 44, 58, 0.502) 0%, rgba(30, 44, 58, 0.314) 32%, rgba(255, 255, 255, 0) 70%);
   animation-delay: -9s;
 }
 

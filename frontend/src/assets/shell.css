@@ -1,8 +1,8 @@
 .app-shell {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   height: 100dvh;
+  min-height: 620px;
   overflow: hidden;
   background: var(--page);
 }
@@ -12,97 +12,243 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  background: var(--page);
 }
 
-.app-sidebar {
-  --side-ink: #f4f0fb;
-  --side-muted: #c3b8d1;
-  --side-line: #ffffff21;
-  --side-hover: #ffffff12;
-  --side-active: #473660;
-  background: #251d35;
-  color: var(--side-ink);
+/* 顶部栏：品牌、本地状态与工具入口。 */
+.app-topbar {
+  position: relative;
+  z-index: 40;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding: 0 16px 0 18px;
+  border-bottom: 1px solid #29292f;
+  background: #151519;
 }
 
-.app-sidebar {
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #f3f3f7;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+}
+
+.brand > span:last-child span {
+  margin-left: 3px;
+  color: var(--purple-2, #a99fff);
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #9c8dff, #6555d2);
+  color: #fff;
+  box-shadow: 0 0 20px #8978f544;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 20px;
+  background: #2a2a32;
+}
+
+.topbar-context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #8a8a95;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.topbar-context .status-dot {
+  background: #65d6a0;
+  box-shadow: 0 0 8px #65d6a088;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+
+.topbar-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.topbar-page-actions .button {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  gap: 6px;
+}
+
+.topbar-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #1a1a1f;
+  color: #9a9aa4;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.topbar-status .status-dot {
+  width: 5px;
+  height: 5px;
+  background: #65d6a0;
+  box-shadow: 0 0 7px #65d6a088;
+}
+
+.app-topbar .icon-button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #1a1a1f;
+  color: #9a9aa4;
+}
+
+.app-topbar .icon-button:hover {
+  color: #fff;
+  background: #25252c;
+}
+
+.mini-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #9e92ff, #54499d);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.shell-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
+/* 左侧图标导航，沿用示例的窄轨排布。 */
+.app-rail {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 4px;
   min-height: 0;
-  padding: 20px 0 14px;
-  border-right: 1px solid #2e2440;
-}
-
-.app-brand {
-  display: flex;
-  align-items: center;
-  align-self: center;
-  margin: 0 0 24px;
-  border-radius: 8px;
-}
-
-.app-brand-icon {
-  display: grid;
-  place-items: center;
-  width: 39px;
-  height: 39px;
-  flex: none;
-  border-radius: 11px;
-  background: #bda1ff;
-  color: #28183f;
+  padding: 12px 7px 10px;
+  border-right: 1px solid var(--line);
+  background: #141418;
 }
 
 .shell-nav {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .shell-nav-link,
 .shell-help {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  min-height: 42px;
-  padding: 0;
-  border-radius: 10px;
-  color: var(--side-muted);
+  gap: 4px;
+  width: 50px;
+  padding: 7px 0;
+  border-radius: 9px;
+  color: #757580;
+  font-size: 9px;
+  line-height: 1;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+
+.shell-nav-link svg,
+.shell-help svg {
+  width: 19px;
+  height: 19px;
+  padding: 6px;
+  box-sizing: content-box;
+  border-radius: 8px;
+  transition:
+    background 0.18s,
+    color 0.18s;
 }
 
 .shell-nav-link:hover,
 .shell-help:hover {
-  background: var(--side-hover);
-  color: var(--side-ink);
+  color: #bbb;
 }
 
 .shell-nav-link[aria-current='page'] {
-  color: #fff;
-  background: var(--side-active);
+  color: #bcb3ff;
 }
 
 .shell-nav-link[aria-current='page'] svg {
-  color: #d6c0ff;
+  color: #b9b0ff;
+  background: #2c2945;
+  box-shadow: inset 0 0 0 1px #8072df26;
 }
 
-.app-sidebar > .shell-help {
+.shell-help {
   margin-top: auto;
 }
 
+.shell-help:focus-visible,
+.shell-nav-link:focus-visible {
+  outline-offset: 0;
+}
+
+/* 帮助与关于弹窗。 */
 .shell-dialog {
   position: fixed;
-  width: min(460px, calc(100% - 32px));
+  width: min(470px, calc(100% - 32px));
   padding: 25px;
-  color: var(--ink);
+  border-radius: 16px;
+  border: 1px solid #33333c;
+  background: #17171c;
+  color: var(--text);
+  box-shadow: 0 30px 100px #000000aa;
 }
 
 .shell-dialog h2 {
-  padding-right: 20px;
   margin-top: 0;
+  padding-right: 20px;
+  color: #f3f3f7;
+  font-size: 16px;
 }
 
 .shell-dialog p {
+  color: #9a9aa4;
   overflow-wrap: anywhere;
 }
 
@@ -114,7 +260,7 @@
   display: grid;
   gap: 0;
   margin: 18px 0 0;
-  border-top: 1px solid #eee4f5;
+  border-top: 1px solid #2a2a32;
 }
 
 .shell-meta > div {
@@ -122,19 +268,20 @@
   align-items: baseline;
   gap: 12px;
   padding: 9px 0;
-  border-bottom: 1px solid #f4edf9;
+  border-bottom: 1px solid #232329;
 }
 
 .shell-meta dt {
   flex: none;
   width: 64px;
+  color: #6f6f78;
   font-size: 11px;
-  color: #9a86ab;
 }
 
 .shell-meta dd {
   margin: 0;
   min-width: 0;
+  color: #b8b8c0;
   font-size: 11px;
   line-height: 1.6;
 }
@@ -143,12 +290,12 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #8a63a8;
+  color: #a99fff;
   overflow-wrap: anywhere;
 }
 
 .shell-meta a:hover {
-  color: #5f3d7d;
+  color: #c7c0ff;
   text-decoration: underline;
 }
 
@@ -157,65 +304,58 @@
 }
 
 .shell-dialog .dialog-error {
-  color: #9e2d49;
+  color: #ff8fa8;
 }
 
-@media (max-width: 960px) {
-  .app-shell {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+.workspace::-webkit-scrollbar {
+  width: 6px;
+}
+
+@media (max-width: 980px) {
+  .topbar-context,
+  .topbar-status {
+    display: none;
   }
 
-  .app-sidebar {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    padding: 8px 16px;
-    gap: 14px;
-    border-right: 0;
+  .shell-body {
+    grid-template-columns: 58px minmax(0, 1fr);
   }
 
-  .app-brand {
-    align-self: center;
-    margin: 0;
-  }
-
-  .shell-nav {
-    justify-content: center;
-    flex-direction: row;
-  }
-
-  .shell-nav-link {
-    padding: 0;
-  }
-
-  .app-sidebar > .shell-help {
-    width: 38px;
-    min-height: 38px;
-    justify-content: center;
-    margin-top: 0;
-    padding: 0;
-    border: 1px solid var(--side-line);
+  .shell-nav-link,
+  .shell-help {
+    width: 46px;
+    font-size: 8px;
   }
 }
 
-@media (max-width: 520px) {
-  .app-sidebar {
-    padding: 8px 10px;
-    gap: 4px;
+@media (max-width: 560px) {
+  .app-topbar {
+    height: 50px;
+    padding: 0 10px;
+    gap: 8px;
   }
 
-  .app-brand-icon {
-    width: 34px;
-    height: 34px;
+  .brand {
+    font-size: 13px;
   }
 
-  .shell-nav-link {
-    width: 38px;
-    min-height: 38px;
+  .topbar-divider,
+  .mini-avatar {
+    display: none;
   }
 
-  .shell-nav-link svg {
-    width: 16px;
+  .shell-body {
+    grid-template-columns: 50px minmax(0, 1fr);
+  }
+
+  .shell-nav-link,
+  .shell-help {
+    width: 42px;
+    padding: 5px 0;
+  }
+
+  .shell-nav-link span,
+  .shell-help span {
+    display: none;
   }
 }

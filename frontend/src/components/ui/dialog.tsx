@@ -63,7 +63,7 @@ function DialogContent({
             data-slot="dialog-close"
             className="absolute top-4 right-4 rounded-sm opacity-100 transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50"
           >
-            <XIcon className="size-[18px] text-[#a99eb3]" />
+            <XIcon className="size-[18px] text-[#858590]" />
             <span className="sr-only">关闭</span>
           </DialogPrimitive.Close>
         )}

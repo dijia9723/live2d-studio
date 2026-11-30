@@ -11,10 +11,10 @@
   flex-wrap: wrap;
   gap: 8px;
   flex: none;
-  min-height: 40px;
+  min-height: 38px;
   padding-bottom: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 .stage-view-actions {
   gap: 5px;
@@ -27,15 +27,17 @@
   font-size: 12px;
 }
 .stage-camera-status.error {
-  color: #a52047;
+  color: #ff8fa8;
 }
 .stage-view-toolbar button,
 .stage-aspect-select {
   gap: 5px;
-  border: 1px solid #e5dced;
+  height: 30px;
+  border: 1px solid var(--line);
   border-radius: 8px;
   min-height: 30px;
-  background: #fffc;
+  background: #1a1a1f;
+  color: #9a9aa4;
 }
 .stage-view-toolbar button {
   padding: 4px 8px;
@@ -43,13 +45,14 @@
 }
 .stage-view-toolbar button:hover,
 .stage-view-toolbar button[aria-pressed='true'] {
-  color: var(--purple);
-  background: #f1e9fb;
+  color: #c7c0ff;
+  background: #2a2743;
+  border-color: #554e80;
 }
 .stage-aspect-select {
   min-width: 0;
   padding-left: 8px;
-  color: var(--purple);
+  color: #a99fff;
 }
 .stage-aspect-select select,
 .stage-aspect-select [data-slot='select-trigger'] {
@@ -70,10 +73,13 @@
   flex: 1;
   min-height: 0;
   min-width: 0;
-  border-radius: 20px;
-  background: #f0ebf4;
-  background-image: radial-gradient(#d9cfe3 0.7px, transparent 0.7px);
-  background-size: 12px 12px;
+  border: 1px solid #1f1f26;
+  border-radius: 16px;
+  background: #0e0e12;
+  background-image:
+    linear-gradient(#17171d 1px, transparent 1px),
+    linear-gradient(90deg, #17171d 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 .studio-workbench .stage-viewport > .stage {
   position: absolute;
@@ -85,6 +91,7 @@
   min-height: 0;
   flex: none;
   container: stage-frame / inline-size;
+  box-shadow: 0 18px 60px #00000080, 0 0 0 1px #55506655;
 }
 .stage-viewport.is-panning,
 .stage-viewport.is-panning .stage * {
@@ -95,7 +102,7 @@
   width: 100vw;
   height: 100dvh;
   border-radius: 0;
-  background: #1e1927;
+  background: #0e0e12;
 }
 .studio-workbench .stage-viewport:fullscreen > .stage {
   border-radius: 0;
@@ -161,7 +168,7 @@
   height: 42px;
   flex: none;
   border-radius: 12px;
-  background: #f0e7fc;
+  background: #2a2743;
   color: var(--purple);
 }
 .stage-template-intro h3 {
@@ -179,9 +186,9 @@
   display: grid;
   gap: 8px;
   padding: 14px;
-  border: 1px solid #e6dced;
+  border: 1px solid #3a3652;
   border-radius: 12px;
-  background: #fcfaff;
+  background: #1e1c2a;
 }
 .stage-template-save > label {
   color: var(--ink);
@@ -197,9 +204,9 @@
   min-width: 0;
   width: 100%;
   padding: 8px;
-  border: 1px solid #dfd3e9;
+  border: 1px solid #3a3652;
   border-radius: 7px;
-  background: white;
+  background: #17171c;
   font-size: 12px;
 }
 .stage-template-name-row .button {
@@ -235,7 +242,7 @@
 .stage-template-empty {
   padding: 24px 12px;
   text-align: center;
-  border: 1px dashed #dcd0e8;
+  border: 1px dashed #3a3652;
   border-radius: 12px;
   color: var(--muted);
   font-size: 12px;
@@ -247,9 +254,9 @@
 .stage-template-card {
   min-width: 0;
   padding: 12px;
-  border: 1px solid #e8dfef;
+  border: 1px solid #3a3652;
   border-radius: 12px;
-  background: white;
+  background: #17171c;
 }
 .stage-template-card-heading {
   display: flex;
@@ -267,9 +274,9 @@
 .stage-template-swatch i {
   width: 25px;
   max-height: 43px;
-  border: 1px solid #ffffffd9;
+  border: 1px solid rgba(42, 42, 50, 0.851);
   border-radius: 3px;
-  background: #fff6;
+  background: rgba(23, 23, 28, 0.4);
   box-shadow: 0 2px 6px #43325b1c;
 }
 .stage-template-card-heading > div {
@@ -311,10 +318,10 @@
   padding: 4px 9px;
   margin-right: auto;
   color: var(--purple);
-  background: #f3ecfc;
+  background: #2a2743;
 }
 .stage-template-card-actions button:hover {
-  background: #f4eff9;
+  background: #2a2743;
   color: var(--purple);
 }
 .stage-template-rename {

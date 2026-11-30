@@ -3,7 +3,6 @@
  * 包含完整的方向键/Home/End 键盘导航与 ARIA tab 语义。
  */
 import type { RefObject } from 'react'
-import { Link } from 'react-router-dom'
 import { Image, LayoutTemplate, PanelsTopLeft, Smile, Sparkles } from 'lucide-react'
 import StageControls from './StageControls'
 import BackgroundManager from './BackgroundManager'
@@ -117,10 +116,6 @@ export default function StageSettingsPanel({
               {interaction}
             </div>
           )}
-          <div className="character-tip">
-            <Sparkles size={16} />
-            <p>试着在画布上移动鼠标，伙伴会看向你；轻点角色，还能收到一个小动作。</p>
-          </div>
         </div>
         <div
           role="tabpanel"
@@ -210,11 +205,6 @@ export default function StageSettingsPanel({
         >
           <StageTemplateManager />
         </div>
-      </div>
-      <div className="stage-settings-footer">
-        <span className="status-dot" />
-        更改即时预览并自动保存
-        <Link to="/settings?section=stage">设置模型操作范围</Link>
       </div>
     </section>
   )
