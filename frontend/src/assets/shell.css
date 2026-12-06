@@ -384,6 +384,15 @@
   color: #a69bff;
 }
 
+/* 原生标题栏已显示应用名，桌面端不再重复展示文字，仅保留首页图标。 */
+.app-topbar .brand--desktop {
+  gap: 0;
+}
+
+.app-topbar .brand--desktop .brand-name {
+  display: none;
+}
+
 .app-topbar .brand-mark {
   width: 27px;
   height: 27px;

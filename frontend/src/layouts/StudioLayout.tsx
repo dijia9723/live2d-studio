@@ -79,6 +79,9 @@ export default function StudioLayout() {
   const characterID = useStudio((state) => state.characterID)
   const character = characters.find((item) => item.id === characterID) ?? characters[0]
   const onStudio = location.pathname === '/'
+  // 桌面窗口已有原生标题栏；仅在该环境隐藏应用内重复的品牌文字，网页端保留完整标识。
+  const desktop = !!(window as Window & { __STUDIO_API_BASE_URL__?: string })
+    .__STUDIO_API_BASE_URL__
 
   const openAssets = useCallback(
     (category?: string) => {
@@ -115,7 +118,12 @@ export default function StudioLayout() {
         <SharedLive2DStageProvider>
           <div className="app-shell">
             <header className="app-topbar">
-              <NavLink to="/" className="brand" aria-label="Live2D Studio 首页" title="Live2D Studio">
+              <NavLink
+                to="/"
+                className={`brand${desktop ? ' brand--desktop' : ''}`}
+                aria-label="Live2D Studio 首页"
+                title="Live2D Studio"
+              >
                 <span className="brand-mark">
                   <Sparkles size={16} strokeWidth={1.9} />
                 </span>
