@@ -108,7 +108,8 @@ export const useStudio = create<State>()(
       expression: 'neutral',
       expressionRevision: 0,
       stage: 'lavender',
-      aspect: 'auto',
+      // 新用户默认使用参考稿的竖屏舞台；已有选择会从本地偏好恢复。
+      aspect: '9:16',
       controlsVisible: true,
       sceneAssets: [],
       backgroundAssetID: null,

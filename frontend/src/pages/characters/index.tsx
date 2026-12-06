@@ -87,7 +87,9 @@ export default function CharactersPage() {
     <div className="characters-page">
       <header className="page-header characters-header">
         <div>
+          <span className="page-eyebrow">YOUR CHARACTERS</span>
           <h1>角色库</h1>
+          <p>管理 Live2D 模型、角色设定、声音与专属记忆。</p>
         </div>
         <div className="character-import-actions">
           <button
@@ -190,7 +192,9 @@ export default function CharactersPage() {
                       <span className="color-dot" aria-hidden="true" />
                       {character.name}
                     </h3>
-                    {character.description && <p>{character.description}</p>}
+                    {character.description && (
+                      <p title={character.description}>{character.description}</p>
+                    )}
                     <div className="character-card-actions">
                       <button
                         className="button ghost"
@@ -212,12 +216,13 @@ export default function CharactersPage() {
                         <ArrowUpRight size={15} />
                       </button>
                       <button
-                        className="button ghost"
+                        className="button ghost character-delete-button"
                         aria-label={`删除 ${character.name}`}
+                        title={`删除 ${character.name}`}
                         onClick={() => setRemovingCharacter(character)}
                       >
                         <Trash2 size={15} />
-                        删除
+                        <span>删除</span>
                       </button>
                     </div>
                   </div>

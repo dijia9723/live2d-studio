@@ -6,13 +6,14 @@
   font-synthesis: none;
   font-weight: 400;
   font-size: 13px;
-  --page: #101014;
-  --panel: #17171c;
+  --page: #0e0e12;
+  --panel: #151519;
   --panel-2: #1b1b21;
   --panel-3: #202027;
   --purple: #8b7cf6;
   --purple-dark: #7466df;
-  --border: #2a2a32;
+  --border: #292930;
+  --line: #292930;
   --muted: #858590;
   --ink: #ececf1;
   --text: #ececf1;
@@ -221,6 +222,15 @@ select:focus {
   font-size: 23px;
   letter-spacing: 0.5px;
   font-weight: 600;
+}
+.page-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: #776b9f;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  line-height: 1.2;
 }
 .page-header h1 > span {
   font-size: 11px;

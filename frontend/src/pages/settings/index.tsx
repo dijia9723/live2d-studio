@@ -213,9 +213,13 @@ export default function SettingsPage({ modelOnly = false }: { modelOnly?: boolea
 
   return (
     <div className="settings-page" ref={page}>
-      <header className="page-header">
+      <header
+        className={`page-header settings-page-header${modelOnly ? ' model-only' : ''}`}
+      >
         <div>
+          <span className="page-eyebrow">PREFERENCES</span>
           <h1>{modelOnly ? '语言模型' : '设置'}</h1>
+          {!modelOnly && <p>配置模型服务、语音交互与本机工作台偏好。</p>}
         </div>
         <div className="settings-save-actions" hidden={localSection}>
           <span className="settings-save-state" role="status">
@@ -247,10 +251,11 @@ export default function SettingsPage({ modelOnly = false }: { modelOnly?: boolea
           </button>
         </div>
       </header>
-      <div className="settings-layout">
+      <div className={`settings-layout${modelOnly ? ' model-only' : ''}`}>
         <aside className="settings-sidebar">
           {!modelOnly && (
             <nav className="settings-section-nav" aria-label="设置分类">
+              <span className="settings-nav-caption">设置分类</span>
               {sections.map(({ id, name, icon: Icon }) => (
                 <Link key={id} to={`?section=${id}`} aria-current={tab === id ? 'page' : undefined}>
                   <Icon size={17} />

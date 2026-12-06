@@ -3,6 +3,7 @@
  */
 import {
   createContext,
+  useCallback,
   useContext,
   useLayoutEffect,
   useRef,
@@ -10,30 +11,53 @@ import {
 } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowUpRight,
   Bug,
+  ChevronDown,
   CircleHelp,
   Download,
-  Flower2,
+  FolderOpen,
   Github,
   Globe,
-  LayoutGrid,
+  History,
+  Image,
+  LayoutTemplate,
+  PanelsTopLeft,
+  Save,
   Settings2,
+  Sparkles,
   Users,
   X,
 } from 'lucide-react'
 import { SharedLive2DStageProvider } from '../components/stage/SharedLive2DStage'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../components/ui/dialog'
+import { useStudio } from '../store/studio'
 
-const navigation = [
-  { path: '/', label: '工作台', Icon: LayoutGrid },
-  { path: '/characters', label: '角色', Icon: Users },
-  { path: '/settings', label: '设置', Icon: Settings2 },
+const assetNavigation = [
+  { id: 'character', label: '角色', Icon: Users },
+  { id: 'background', label: '背景', Icon: Image },
+  { id: 'effects', label: '特效', Icon: Sparkles },
+  { id: 'widgets', label: '组件', Icon: LayoutTemplate },
+  { id: 'templates', label: '模板', Icon: PanelsTopLeft },
 ]
 
 const TopbarActionsContext = createContext<RefObject<HTMLDivElement | null> | null>(null)
+const StudioAssetsContext = createContext<{
+  assetsOpen: boolean
+  stageCategory: string
+  setAssetsOpen: (open: boolean) => void
+  setStageCategory: (category: string) => void
+  openAssets: (category?: string) => void
+} | null>(null)
+
+/** 让窄轨导航与页面内的素材入口共享同一个左侧面板状态。 */
+export function useStudioAssets() {
+  const value = useContext(StudioAssetsContext)
+  if (!value) throw new Error('useStudioAssets 必须在 StudioLayout 内使用')
+  return value
+}
 
 /** 把页面级操作放进顶部栏，避免再占一整行。 */
 export function TopbarActions({ children }: { children: ReactNode }) {
@@ -46,82 +70,193 @@ export function TopbarActions({ children }: { children: ReactNode }) {
 
 export default function StudioLayout() {
   const [helpOpen, setHelpOpen] = useState(false)
+  const [assetsOpen, setAssetsOpen] = useState(() => window.innerWidth > 1120)
+  const [stageCategory, setStageCategory] = useState('character')
   const pageActions = useRef<HTMLDivElement>(null)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const characters = useStudio((state) => state.characters)
+  const characterID = useStudio((state) => state.characterID)
+  const character = characters.find((item) => item.id === characterID) ?? characters[0]
+  const onStudio = location.pathname === '/'
+
+  const openAssets = useCallback(
+    (category?: string) => {
+      if (category) setStageCategory(category)
+      setAssetsOpen(true)
+      if (location.pathname !== '/') navigate('/')
+      requestAnimationFrame(() => {
+        document
+          .querySelector<HTMLElement>('.stage-category-tabs [aria-selected="true"]')
+          ?.focus({ preventScroll: true })
+      })
+    },
+    [location.pathname, navigate],
+  )
+
+  const saveTemplate = () => {
+    openAssets('templates')
+    window.setTimeout(() => document.getElementById('stage-template-name')?.focus(), 120)
+  }
+
+  const openHistory = () => {
+    if (location.pathname !== '/') navigate('/?panel=history')
+    else {
+      navigate('/?panel=history')
+      window.dispatchEvent(new CustomEvent('studio:open-history'))
+    }
+  }
 
   return (
     <TopbarActionsContext.Provider value={pageActions}>
-      <SharedLive2DStageProvider>
-      <div className="app-shell">
-        <header className="app-topbar">
-          <NavLink to="/" className="brand" aria-label="Live2D Studio 首页" title="Live2D Studio">
-            <span className="brand-mark">
-              <Flower2 size={16} strokeWidth={1.9} />
-            </span>
-          </NavLink>
-          <div className="topbar-actions">
-            <div className="topbar-page-actions" ref={pageActions} />
-            <span className="topbar-status">
-              <span className="status-dot" aria-hidden="true" />
-              本地服务
-            </span>
-            <a
-              className="icon-button"
-              href="https://github.com/dijia9723/live2d-studio"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="打开项目主页"
-              title="项目主页"
-            >
-              <Github size={16} aria-hidden="true" />
-            </a>
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="帮助与关于"
-              title="帮助与关于"
-              onClick={() => setHelpOpen(true)}
-            >
-              <CircleHelp size={16} aria-hidden="true" />
-            </button>
-            <div className="mini-avatar" aria-hidden="true">
-              L
-            </div>
-          </div>
-        </header>
-
-        <div className="shell-body">
-          <aside className="app-rail" aria-label="工作台导航">
-            <nav className="shell-nav" aria-label="主导航">
-              {navigation.map(({ path, label, Icon }) => (
-                <NavLink
-                  key={path}
-                  to={path}
-                  end={path === '/'}
-                  className="shell-nav-link"
-                  aria-label={label}
-                  title={label}
+      <StudioAssetsContext.Provider
+        value={{ assetsOpen, stageCategory, setAssetsOpen, setStageCategory, openAssets }}
+      >
+        <SharedLive2DStageProvider>
+          <div className="app-shell">
+            <header className="app-topbar">
+              <NavLink to="/" className="brand" aria-label="Live2D Studio 首页" title="Live2D Studio">
+                <span className="brand-mark">
+                  <Sparkles size={16} strokeWidth={1.9} />
+                </span>
+                <span className="brand-name">
+                  Live2D<span>Studio</span>
+                </span>
+              </NavLink>
+              <span className="topbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                className="project-switcher"
+                onClick={() => openAssets('character')}
+                title="切换当前角色与舞台设置"
+              >
+                <span className="status-dot" aria-hidden="true" />
+                <span>{character ? `${character.name} 的舞台` : '准备舞台'}</span>
+                <ChevronDown size={13} aria-hidden="true" />
+              </button>
+              <div className="topbar-actions">
+                <div className="topbar-page-actions" ref={pageActions} />
+                <button
+                  type="button"
+                  className="topbar-button topbar-projects"
+                  aria-label="角色库"
+                  title="角色库"
+                  onClick={() => navigate('/characters')}
                 >
-                  <Icon size={19} aria-hidden="true" />
-                  <span>{label}</span>
+                  <FolderOpen size={15} aria-hidden="true" />
+                  <span>角色库</span>
+                </button>
+                <button
+                  type="button"
+                  className="topbar-button topbar-history"
+                  aria-label="对话历史"
+                  title="对话历史"
+                  onClick={openHistory}
+                >
+                  <History size={15} aria-hidden="true" />
+                  <span>历史</span>
+                </button>
+                <button
+                  type="button"
+                  className="topbar-button primary"
+                  aria-label="保存舞台模板"
+                  title="保存舞台模板"
+                  onClick={saveTemplate}
+                >
+                  <Save size={15} aria-hidden="true" />
+                  <span>保存模板</span>
+                </button>
+                <NavLink
+                  to="/settings"
+                  className={({ isActive }) => `icon-button topbar-icon${isActive ? ' active' : ''}`}
+                  aria-label="设置"
+                  title="设置"
+                >
+                  <Settings2 size={16} aria-hidden="true" />
                 </NavLink>
-              ))}
-            </nav>
-            <button
-              type="button"
-              className="shell-help"
-              aria-label="帮助与关于"
-              title="帮助与关于"
-              onClick={() => setHelpOpen(true)}
-            >
-              <CircleHelp size={19} aria-hidden="true" />
-              <span>帮助</span>
-            </button>
-          </aside>
+                <a
+                  className="icon-button topbar-icon topbar-github"
+                  href="https://github.com/dijia9723/live2d-studio"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="打开项目主页"
+                  title="项目主页"
+                >
+                  <Github size={16} aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  className="icon-button topbar-icon"
+                  aria-label="帮助与关于"
+                  title="帮助与关于"
+                  onClick={() => setHelpOpen(true)}
+                >
+                  <CircleHelp size={16} aria-hidden="true" />
+                </button>
+                <div className="mini-avatar" aria-hidden="true">
+                  {Array.from(character?.name ?? 'L')[0]}
+                </div>
+              </div>
+            </header>
 
-          <main className="workspace">
-            <Outlet />
-          </main>
-        </div>
+            <div className="shell-body">
+              <aside className="app-rail" aria-label="工作台导航">
+                <nav className="shell-nav" aria-label="舞台素材">
+                  {assetNavigation.map(({ id, label, Icon }) => {
+                    const active = onStudio && stageCategory === id
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        className={`shell-nav-link${active ? ' active' : ''}`}
+                        aria-label={label}
+                        aria-pressed={active}
+                        title={label}
+                        onClick={() => openAssets(id)}
+                      >
+                        <Icon size={19} aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    )
+                  })}
+                </nav>
+                <nav className="shell-nav shell-nav-bottom" aria-label="系统导航">
+                  <button
+                    type="button"
+                    className="shell-nav-link"
+                    aria-label="对话历史"
+                    title="对话历史"
+                    onClick={openHistory}
+                  >
+                    <History size={19} aria-hidden="true" />
+                    <span>历史</span>
+                  </button>
+                  <NavLink
+                    to="/settings"
+                    className={({ isActive }) => `shell-nav-link${isActive ? ' active' : ''}`}
+                    aria-label="设置"
+                    title="设置"
+                  >
+                    <Settings2 size={19} aria-hidden="true" />
+                    <span>设置</span>
+                  </NavLink>
+                  <button
+                    type="button"
+                    className="shell-help"
+                    aria-label="帮助与关于"
+                    title="帮助与关于"
+                    onClick={() => setHelpOpen(true)}
+                  >
+                    <CircleHelp size={19} aria-hidden="true" />
+                    <span>帮助</span>
+                  </button>
+                </nav>
+              </aside>
+
+              <main className="workspace">
+                <Outlet />
+              </main>
+            </div>
 
         <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
           <DialogContent className="modal shell-dialog" showCloseButton={false}>
@@ -205,8 +340,9 @@ export default function StudioLayout() {
             </a>
           </DialogContent>
         </Dialog>
-      </div>
-      </SharedLive2DStageProvider>
+          </div>
+        </SharedLive2DStageProvider>
+      </StudioAssetsContext.Provider>
     </TopbarActionsContext.Provider>
   )
 }

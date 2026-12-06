@@ -359,3 +359,297 @@
     display: none;
   }
 }
+
+/* 参考 StageAI：更紧凑的顶栏与 62px 素材导航。 */
+.app-topbar {
+  height: 52px;
+  gap: 12px;
+  padding: 0 12px;
+  background: #131317;
+  border-color: #28282f;
+}
+
+.app-topbar .brand {
+  gap: 8px;
+  font-size: 14px;
+  letter-spacing: -0.45px;
+}
+
+.brand-name {
+  color: #f2f2f7;
+}
+
+.brand-name > span {
+  margin-left: 2px;
+  color: #a69bff;
+}
+
+.app-topbar .brand-mark {
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+}
+
+.topbar-divider {
+  height: 20px;
+  background: #2b2b33;
+}
+
+.project-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 31px;
+  min-width: 142px;
+  padding: 0 10px;
+  border: 1px solid #2b2b33;
+  border-radius: 8px;
+  background: #19191f;
+  color: #c9c9d1;
+  font-size: 11px;
+  white-space: nowrap;
+  transition: border-color 160ms, background 160ms;
+}
+
+.project-switcher > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-switcher svg {
+  margin-left: auto;
+  color: #71717c;
+}
+
+.project-switcher:hover {
+  border-color: #413c58;
+  background: #1e1d26;
+}
+
+.project-switcher .status-dot {
+  width: 5px;
+  height: 5px;
+  background: #65d6a0;
+  box-shadow: 0 0 7px #65d6a077;
+}
+
+.topbar-actions {
+  gap: 6px;
+}
+
+.topbar-page-actions {
+  gap: 5px;
+}
+
+.topbar-page-actions:empty {
+  display: none;
+}
+
+.topbar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid #2c2c34;
+  border-radius: 7px;
+  background: #1a1a20;
+  color: #a4a4ae;
+  font-size: 10px;
+  white-space: nowrap;
+  transition: color 160ms, background 160ms, border-color 160ms;
+}
+
+.topbar-button:hover {
+  color: #ececf1;
+  background: #24242c;
+  border-color: #3a3a45;
+}
+
+.topbar-button.primary {
+  color: #fff;
+  border-color: #7466d8;
+  background: #7164d7;
+  box-shadow: inset 0 1px #ffffff24, 0 3px 12px #6657cf22;
+}
+
+.topbar-button.primary:hover {
+  background: #7d70e4;
+  border-color: #8275e4;
+}
+
+.app-topbar .topbar-icon {
+  width: 30px;
+  height: 30px;
+  border-color: transparent;
+  background: transparent;
+  color: #858590;
+}
+
+.app-topbar .topbar-icon:hover,
+.app-topbar .topbar-icon.active {
+  color: #c3baff;
+  background: #262338;
+}
+
+.mini-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 10px;
+  background: linear-gradient(145deg, #9488f4, #51478f);
+}
+
+.shell-body {
+  grid-template-columns: 62px minmax(0, 1fr);
+}
+
+.app-rail {
+  padding: 11px 6px 9px;
+  background: #131317;
+}
+
+.shell-nav {
+  gap: 3px;
+}
+
+.shell-nav-bottom {
+  margin-top: auto;
+}
+
+.shell-nav-link,
+.shell-help {
+  width: 49px;
+  min-height: 50px;
+  gap: 4px;
+  padding: 5px 0;
+  border-radius: 9px;
+  color: #74747f;
+  font-size: 9px;
+}
+
+.shell-nav-link svg,
+.shell-help svg {
+  width: 18px;
+  height: 18px;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.shell-nav-link:hover,
+.shell-help:hover {
+  color: #c5c0d4;
+  background: #1b1a21;
+}
+
+.shell-nav-link[aria-current='page'],
+.shell-nav-link.active {
+  color: #b9afff;
+}
+
+.shell-nav-link[aria-current='page'] svg,
+.shell-nav-link.active svg {
+  color: #b9afff;
+  background: #2b2742;
+  box-shadow: inset 0 0 0 1px #7769d426;
+}
+
+.shell-help {
+  margin-top: 3px;
+}
+
+@media (max-width: 1280px) {
+  .topbar-github,
+  .topbar-history {
+    display: none;
+  }
+
+  .project-switcher {
+    min-width: 126px;
+  }
+}
+
+@media (max-width: 1050px) {
+  .topbar-projects span,
+  .topbar-button.primary span {
+    display: none;
+  }
+
+  .topbar-projects,
+  .topbar-button.primary {
+    width: 30px;
+    padding: 0;
+  }
+
+  .topbar-divider {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-topbar {
+    height: 48px;
+    gap: 7px;
+    padding: 0 8px;
+  }
+
+  .app-topbar .brand {
+    flex: none;
+  }
+
+  .brand-name {
+    display: none;
+  }
+
+  .app-topbar .brand-mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .project-switcher {
+    min-width: 0;
+    max-width: 118px;
+    height: 29px;
+    padding: 0 8px;
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .topbar-actions {
+    gap: 4px;
+  }
+
+  .app-topbar .topbar-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .app-topbar .topbar-icon.topbar-code,
+  .app-topbar .topbar-github,
+  .app-topbar > .topbar-actions > .topbar-page-actions:empty,
+  .topbar-page-actions .studio-assets-toggle,
+  .app-topbar .mini-avatar {
+    display: none;
+  }
+
+  .topbar-button.topbar-projects,
+  .topbar-button.primary {
+    width: 28px;
+    height: 28px;
+  }
+
+  .shell-body {
+    grid-template-columns: 50px minmax(0, 1fr);
+  }
+
+  .app-rail {
+    padding-inline: 5px;
+  }
+
+  .shell-nav-link,
+  .shell-help {
+    width: 40px;
+    min-height: 46px;
+    font-size: 8px;
+  }
+}

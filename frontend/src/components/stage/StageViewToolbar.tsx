@@ -1,5 +1,5 @@
 /** 文件职责：画布外的比例与预览入口，隐藏画布按钮后仍能恢复操作。 */
-import { Eye, EyeOff, PanelsTopLeft, Ratio, RotateCcw, Video, VideoOff } from 'lucide-react'
+import { Eye, EyeOff, MoreHorizontal, PanelsTopLeft, Ratio, RotateCcw, Video, VideoOff } from 'lucide-react'
 import { useHotkeys } from '../../store/hotkeys'
 import { useStudio } from '../../store/studio'
 import { stageAspectPresets, type StageAspect } from '../../types/stage'
@@ -7,12 +7,11 @@ import { ariaHotkey, formatHotkey } from '../../utils/hotkeys'
 import type { useStageOutput } from '../../hooks/useStageOutput'
 import StageOutputDialog from './StageOutputDialog'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../ui/select'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu'
 
 interface Props {
   onTemplates: () => void
@@ -36,25 +35,39 @@ export default function StageViewToolbar({
   const controlsLabel = `${controlsVisible ? '隐藏' : '显示'}角色、编辑与缩放按钮`
   return (
     <div className="stage-view-toolbar" role="group" aria-label="画布显示设置">
-      <label className="stage-aspect-select">
-        <Ratio size={15} aria-hidden="true" />
-        <Select value={aspect} onValueChange={(value) => patch({ aspect: value as StageAspect })}>
-          <SelectTrigger
-            size="sm"
-            aria-label="画布比例"
-            className="h-7 w-auto border-0 bg-transparent px-1 shadow-none"
+      <div className="stage-aspect-switcher" role="group" aria-label="画布比例">
+        <Ratio size={13} aria-hidden="true" className="stage-aspect-icon" />
+        {stageAspectPresets.slice(0, 5).map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            className={aspect === preset.id ? 'selected' : ''}
+            aria-pressed={aspect === preset.id}
+            title={preset.label}
+            onClick={() => patch({ aspect: preset.id })}
           >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
+            {preset.id === 'auto' ? '自适应' : preset.id}
+          </button>
+        ))}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" aria-label="更多画布比例" title="更多画布比例">
+              <MoreHorizontal size={14} />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
             {stageAspectPresets.map((preset) => (
-              <SelectItem key={preset.id} value={preset.id}>
+              <DropdownMenuItem
+                key={preset.id}
+                onSelect={() => patch({ aspect: preset.id as StageAspect })}
+              >
                 {preset.label}
-              </SelectItem>
+                {aspect === preset.id && <Eye size={13} className="ml-auto" />}
+              </DropdownMenuItem>
             ))}
-          </SelectContent>
-        </Select>
-      </label>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
       <div className="stage-view-actions">
         <button
           type="button"

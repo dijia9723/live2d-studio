@@ -10,6 +10,12 @@ A desktop AI companion studio built with **Wails 3 + Go / Gin + Eino + React / T
 
 The current version implements a runnable core flow: Live2D display, character persona, context-aware streaming chat, agentcore ADK tool calls, voice input and speech, image input, session persistence, and a transparent desktop pet window. See the [implementation notes](docs/实现说明.md) for coverage of the original project's features, and the [product requirements](docs/项目需求.md) for the requirement document.
 
+The workbench uses a dark three-column layout: characters and stage assets on the left, a grid canvas with live preview in the center, and chat, history, camera and live mode on the right. Character library and settings pages share the same compact cards, section navigation and purple selected states.
+
+| Character library | Settings |
+| --- | --- |
+| ![Character library](docs/screenshots/characters.jpg) | ![Settings](docs/screenshots/settings.jpg) |
+
 ## Product website
 
 [MIMIKU · Live2D creator commission platform](https://syhappy.top/)
@@ -45,7 +51,7 @@ The current version implements a runnable core flow: Live2D display, character p
 | Feature | Current behavior |
 | --- | --- |
 | Live2D stage | Built-in Mao / Shizuku; mouse tracking, camera motion tracking, click actions, expressions, zoom and background switching |
-| Stage settings | Switches with AI chat on the right; five categories—character, background, effects, widgets, templates—conversation and stage state are preserved when switching |
+| Stage settings | The left asset panel has five categories—character, background, effects, widgets and templates; the right panel switches between chat, history, camera and live mode. Conversation and stage state are preserved while switching |
 | Canvas ratio and templates | Adaptive plus fixed ratios 9:16, 16:9, 1:1, 4:3, 3:4, 21:9; hide surrounding buttons; save and restore local stage templates |
 | Free canvas widgets | Insert titles and HTML / CSS widgets, drag, resize, layer, show/hide and lock; one widget can bind multiple shared counters |
 | Counter data | Manual increment/decrement, custom step, auto accumulation, pause, reset; counters and layout saved on the current device |
@@ -182,7 +188,7 @@ Model discovery uses Ollama's native [`/api/tags`](https://docs.ollama.com/api/t
 
 ### Character memory and tools
 
-Click a character card or the memory entry next to the workbench chat title to manage that character's memories. Under your own messages, click **Save as memory** to edit the prefilled content and confirm. Each character can store up to 100 memories, 300 characters each. New replies reference the 8 most recently updated.
+Open **Character → Model workbench → Memory**, or click the memory entry next to the workbench chat title, to manage that character's memories. Under your own messages, click **Save as memory** to edit the prefilled content and confirm. Each character can store up to 100 memories, 300 characters each. New replies reference the 8 most recently updated.
 
 After enabling **Enable agent tools** in **Settings → Agent** and saving, the character can also search older memories by keyword, look up time by timezone, adjust expressions and do arithmetic. Call status is shown next to assistant messages and saved with the conversation.
 
@@ -194,7 +200,9 @@ Mao and Shizuku model assets are no longer bundled into the binary; source files
 
 You can also say "change your name to Xingli", "change your introduction to 'a companion who loves the starry sky'", or "make the persona more humorous while keeping other settings". The `update_character` tool can change one or more of name, introduction and persona in one call, affecting only the current session's character. On success it persists to the character profile, the UI updates immediately, and later conversations use the new settings; unchanged fields are kept and model files are unaffected. Names are limited to 100 bytes, introductions to 200 characters and personas to 24000 bytes.
 
-![Character profile after saving via tool calls (protocol-simulation verification)](docs/screenshots/character-tools.jpg)
+![Standalone character workbench](docs/screenshots/character-workbench.jpg)
+
+![Character profile after saving via tool calls (historical version, protocol-simulation verification)](docs/screenshots/character-tools.jpg)
 
 In the same workbench window, switching pages or sessions preserves each unsent draft. After a refresh, the last selected session reopens. The current input in a session is sent in full, recent history is selected by text and image transfer size, and raw messages are saved locally.
 
@@ -202,9 +210,9 @@ In the same workbench window, switching pages or sessions preserves each unsent 
 
 Click **Camera tracking** above the workbench canvas, or authorize in **Camera → Enable camera** on the right. The right side shows a live mirrored preview, and tracking stays on when switching to chat or stage settings. One person in frame is recommended, with face and both shoulders visible; the character mirrors head turns, tilts, blinks, mouth opening and upper-body rotation/lean. Results depend on the parameters bound in the model; fingers and limbs are not tracked; existing lip sync still takes priority while chat speech plays. Brief tracking loss stays smooth, and sustained absence fades back to mouse control. Turning it off manually or leaving the workbench releases the camera. Web pages must be served over HTTPS or localhost. Recognition runs locally; no microphone capture, no recording or uploading of frames.
 
-In the workbench, switch to **Stage settings**:
+Open the asset panel from the workbench's left rail or **Stage settings**:
 
-- **Expressions and motions**: switch emotions, play or randomly play motions, set native model expressions, or reset the character view.
+- **Character**: search and switch characters, import or manage models, open the standalone character workbench, and control emotions, motions and native expressions.
 - **Background**: click or drag in assets; images up to 15MB, videos up to 150MB. Supports PNG, JPEG, WebP, GIF, MP4, WebM; video codecs must be supported by the current WebView. Adjust cover / contain and dimming; videos are muted and looped by default.
 - **Custom HTML background**: import a single UTF-8 `.html` / `.htm` file (max 5MB); it is applied to the stage immediately and resizes with the canvas. Inline CSS (with animations), inline SVG, `data:` images and fonts are allowed; JavaScript is not executed, and external or sibling files are not loaded. You can import the [HTML background example](docs/stage-background-example.html) directly.
 - **Effects**: enable multiple ambient effects at once with adjustable intensity, or import your own image / GIF / video as an overlay. Transparent assets suit "Normal", black-background particle videos suit "Screen". Assets share the local media library with backgrounds.

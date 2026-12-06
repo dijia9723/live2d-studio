@@ -75,7 +75,7 @@ import { useLiveMode } from '../../hooks/useLiveMode'
 import { useStageFrame } from '../../hooks/useStageFrame'
 import { useStageOutput } from '../../hooks/useStageOutput'
 import { useStageHotkeys } from '../../hooks/useStageHotkeys'
-import { TopbarActions } from '../../layouts/StudioLayout'
+import { TopbarActions, useStudioAssets } from '../../layouts/StudioLayout'
 import { useSpeech } from '../../hooks/useSpeech'
 import { api } from '../../api/client'
 import { download } from '../../utils/format'
@@ -133,28 +133,49 @@ export default function StudioPage() {
     onCapabilitiesChange: setCapabilities,
     onInteraction: setInteraction,
   })
-  const [rightPanel, setRightPanel] = useState<WorkspacePanel>(
-    () => (search.get('panel') === 'live' ? 'live' : 'chat'),
+  const requestedPanel = search.get('panel')
+  const [rightPanel, setRightPanel] = useState<WorkspacePanel>(() =>
+    requestedPanel && workspacePanels.some((panel) => panel.id === requestedPanel)
+      ? (requestedPanel as WorkspacePanel)
+      : 'chat',
   )
-  const [assetsOpen, setAssetsOpen] = useState(false)
+  const {
+    assetsOpen,
+    stageCategory,
+    setAssetsOpen,
+    setStageCategory,
+    openAssets: openLayoutAssets,
+  } = useStudioAssets()
   const assetsRef = useRef<HTMLElement>(null)
   const [cameraPreviewMode, setCameraPreviewMode] = useState<CameraPreviewMode>('skeleton')
-  const [stageCategory, setStageCategory] = useState('character')
   const [screenSnipRequest, setScreenSnipRequest] = useState<{ id: string; reason: string } | null>(null)
   const desktopSnip = useDesktopSnip(s.desktop)
   const modePending = useRef(false)
   const captureHotkey = useHotkeys((state) => state.bindings.captureScreen)
   const visibleScreenRequest = screenSnipRequest?.id === s.conversationID ? screenSnipRequest : null
   // 左侧素材面板同时承担舞台设置：画布内跳转时展开并聚焦对应分类。
-  const openAssets = useCallback((category?: string) => {
-    if (category) setStageCategory(category)
-    setAssetsOpen(true)
-    requestAnimationFrame(() => {
-      assetsRef.current
-        ?.querySelector<HTMLElement>('.stage-category-tabs [aria-selected="true"]')
-        ?.focus({ preventScroll: true })
-    })
+  const openAssets = useCallback(
+    (category?: string) => {
+      openLayoutAssets(category)
+      requestAnimationFrame(() => {
+        assetsRef.current
+          ?.querySelector<HTMLElement>('.stage-category-tabs [aria-selected="true"]')
+          ?.focus({ preventScroll: true })
+      })
+    },
+    [openLayoutAssets],
+  )
+  // 顶栏“历史”使用同一事件，在已处于工作台时也能切换右侧页签。
+  useEffect(() => {
+    const showHistory = () => setRightPanel('history')
+    window.addEventListener('studio:open-history', showHistory)
+    return () => window.removeEventListener('studio:open-history', showHistory)
   }, [])
+  useEffect(() => {
+    if (requestedPanel && workspacePanels.some((panel) => panel.id === requestedPanel)) {
+      setRightPanel(requestedPanel as WorkspacePanel)
+    }
+  }, [requestedPanel])
   const inspectCanvas = useCallback(() => openAssets('widgets'), [openAssets])
   const background =
     backgroundHTMLPresets.find((item) => item.id === s.backgroundAssetID) ??
@@ -401,22 +422,35 @@ export default function StudioPage() {
     <div className="studio-mode-actions" aria-label="切换模式" role="group">
       <button
         type="button"
-        className="button ghost studio-assets-toggle"
+        className={`icon-button topbar-icon studio-assets-toggle${assetsOpen ? ' active' : ''}`}
         aria-expanded={assetsOpen}
         aria-controls="studio-assets"
-        onClick={() => setAssetsOpen((open) => !open)}
+        aria-label="收起或展开素材面板"
+        title="收起或展开素材面板"
+        onClick={() => setAssetsOpen(!assetsOpen)}
       >
         <PanelLeft size={16} />
-        舞台素材
       </button>
-      <button type="button" className="button ghost" disabled={switchingUnavailable} onClick={() => void openMode('coding')}>
+      <button
+        type="button"
+        className="icon-button topbar-icon topbar-code"
+        disabled={switchingUnavailable}
+        onClick={() => void openMode('coding')}
+        aria-label="编码模式"
+        title="编码模式"
+      >
         <Code2 size={16} />
-        编码模式
       </button>
       {s.desktop && (
-        <button type="button" className="button ghost" disabled={switchingUnavailable} onClick={() => void openMode('pet')}>
+        <button
+          type="button"
+          className="icon-button topbar-icon"
+          disabled={switchingUnavailable}
+          onClick={() => void openMode('pet')}
+          aria-label="桌宠模式"
+          title="桌宠模式"
+        >
           <Maximize2 size={16} />
-          桌宠模式
         </button>
       )}
     </div>
@@ -437,17 +471,14 @@ export default function StudioPage() {
           className={`studio-assets ${assetsOpen ? 'is-open' : ''}`}
           aria-label="舞台素材"
         >
-          <div className="assets-heading">
-            <h2>舞台素材</h2>
-            <button
-              type="button"
-              className="assets-close"
-              aria-label="收起素材面板"
-              onClick={() => setAssetsOpen(false)}
-            >
-              <X size={15} />
-            </button>
-          </div>
+          <button
+            type="button"
+            className="assets-close"
+            aria-label="收起素材面板"
+            onClick={() => setAssetsOpen(false)}
+          >
+            <X size={15} />
+          </button>
           <StageSettingsPanel
             stageRef={stageRef}
             capabilities={capabilities}
@@ -662,9 +693,14 @@ export default function StudioPage() {
                 aria-hidden="true"
               >
                 {character.name[0]}
+                <span aria-hidden="true" />
               </div>
               <div className="chat-identity">
                 <h2>{character.name}</h2>
+                <p title={s.settings?.llm.model || '本地 AI 伙伴'}>
+                  <span className="status-dot" />
+                  {s.settings?.llm.model || '本地 AI 伙伴'}
+                </p>
               </div>
               <div className="chat-heading-actions">
                 <button
@@ -740,8 +776,12 @@ export default function StudioPage() {
               >
                 {!s.messages.length ? (
                   <div className="chat-welcome">
-                    <MessageCircle size={28} strokeWidth={1.65} aria-hidden="true" />
-                    <h3>和 {character.name} 开始聊天</h3>
+                    <span className="chat-welcome-mark" aria-hidden="true">
+                      <MessageCircle size={22} strokeWidth={1.65} />
+                    </span>
+                    <span className="chat-welcome-eyebrow">START A CONVERSATION</span>
+                    <h3>和 {character.name} 聊聊天</h3>
+                    <p>舞台已就绪，选择一个话题开始吧。</p>
                     <div className="suggestion-list" role="group" aria-label="话题建议">
                       {promptSuggestions.map((suggestion) => (
                         <button
@@ -900,6 +940,22 @@ export default function StudioPage() {
               )}
             </div>
             <div className="composer-wrap">
+              {!s.messages.length && (
+                <div className="quick-prompts" aria-label="快捷话题">
+                  {['介绍一下今晚的舞台', '做一个开心的表情', '记住我的偏好'].map((prompt) => (
+                    <button
+                      type="button"
+                      key={prompt}
+                      onClick={() => {
+                        updateDraft(draftID, (draft) => ({ ...draft, text: prompt }))
+                        composer.current?.focus()
+                      }}
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              )}
               {s.chatError && (
                 <p className="connection-error" role="alert">
                   {s.chatError}

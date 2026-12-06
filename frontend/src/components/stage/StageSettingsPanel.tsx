@@ -2,8 +2,21 @@
  * 文件职责：舞台设置面板，组合角色控制、背景、特效与自由画布组件。
  * 包含完整的方向键/Home/End 键盘导航与 ARIA tab 语义。
  */
-import type { RefObject } from 'react'
-import { Image, LayoutTemplate, PanelsTopLeft, Smile, Sparkles } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import type { CSSProperties, RefObject } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  Check,
+  ChevronRight,
+  Image,
+  LayoutTemplate,
+  PanelsTopLeft,
+  Plus,
+  Search,
+  Settings2,
+  Smile,
+  Sparkles,
+} from 'lucide-react'
 import StageControls from './StageControls'
 import BackgroundManager from './BackgroundManager'
 import OverlayManager from './OverlayManager'
@@ -11,16 +24,125 @@ import CanvasWidgetManager from '../canvas/CanvasWidgetManager'
 import StageTemplateManager from './StageTemplateManager'
 import { effectPresets } from './StageEffects'
 import { Switch } from '../ui/switch'
+import { mediaURL } from '../../api/client'
 import { useStudio } from '../../store/studio'
+import type { Character } from '../../types/api'
 import type { Live2DCapabilities, Live2DStageHandle } from './Live2DStage'
 
-const categories = [
-  { id: 'character', name: '表情与动作', Icon: Smile },
+export const stageCategories = [
+  { id: 'character', name: '角色', Icon: Smile },
   { id: 'background', name: '背景', Icon: Image },
   { id: 'effects', name: '特效', Icon: Sparkles },
   { id: 'widgets', name: '组件', Icon: LayoutTemplate },
   { id: 'templates', name: '模板', Icon: PanelsTopLeft },
 ]
+
+/** 读取模型清单中的第一张纹理，作为角色列表的轻量缩略图。 */
+function CharacterAvatar({ character }: { character: Character }) {
+  const [texture, setTexture] = useState('')
+  useEffect(() => {
+    let cancelled = false
+    const controller = new AbortController()
+    setTexture('')
+    const load = async () => {
+      try {
+        if (!character.model_path) return
+        const manifestURL = mediaURL(character.model_path)
+        const response = await fetch(manifestURL, { signal: controller.signal })
+        if (!response.ok) return
+        const manifest = await response.json()
+        const file = manifest?.FileReferences?.Textures?.[0]
+        if (typeof file === 'string' && !cancelled) {
+          setTexture(new URL(file.replaceAll('\\', '/'), manifestURL).href)
+        }
+      } catch {
+        // 读取失败时使用角色名首字，不影响模型加载和选择。
+      }
+    }
+    void load()
+    return () => {
+      cancelled = true
+      controller.abort()
+    }
+  }, [character.model_path])
+  return (
+    <span className="asset-character-avatar" style={{ '--character-color': character.color } as CSSProperties}>
+      {texture ? <img src={texture} alt="" loading="lazy" /> : Array.from(character.name)[0]}
+    </span>
+  )
+}
+
+function CharacterLibrary({ onSelect }: { onSelect: (id: string) => void }) {
+  const s = useStudio()
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const characters = s.characters.filter((character) =>
+    `${character.name} ${character.description}`.toLowerCase().includes(query.trim().toLowerCase()),
+  )
+  return (
+    <div className="character-library">
+      <label className="asset-search">
+        <Search size={14} aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          placeholder="搜索角色"
+          aria-label="搜索角色"
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </label>
+      <div className="asset-section-label">
+        <span>全部角色</span>
+        <small>{s.characters.length}</small>
+      </div>
+      <div className="asset-character-list">
+        {characters.map((character) => {
+          const selected = character.id === s.characterID
+          return (
+            <button
+              type="button"
+              key={character.id}
+              className={`asset-character-card${selected ? ' selected' : ''}`}
+              aria-pressed={selected}
+              disabled={s.busy}
+              onClick={() => onSelect(character.id)}
+            >
+              <CharacterAvatar character={character} />
+              <span className="asset-character-copy">
+                <strong>{character.name}</strong>
+                <small>{character.description || 'Live2D 角色'}</small>
+              </span>
+              {selected ? (
+                <span className="asset-character-check"><Check size={11} /></span>
+              ) : (
+                <ChevronRight className="asset-character-chevron" size={13} />
+              )}
+            </button>
+          )
+        })}
+        {!characters.length && <p className="asset-empty-copy">没有匹配的角色</p>}
+      </div>
+      <button type="button" className="asset-import-card" onClick={() => navigate('/characters')}>
+        <span><Plus size={17} /></span>
+        <span>
+          <strong>导入或管理角色</strong>
+          <small>ZIP 模型、文件夹与角色编辑</small>
+        </span>
+      </button>
+      <button
+        type="button"
+        className="asset-manage-button"
+        onClick={() => {
+          if (s.characterID) navigate(`/characters/${s.characterID}/edit`)
+          else navigate('/characters')
+        }}
+      >
+        <Settings2 size={14} />
+        打开角色工作台
+      </button>
+    </div>
+  )
+}
 
 /**
  * @param stageRef 舞台控制句柄，透传给角色控制子面板
@@ -55,15 +177,46 @@ export default function StageSettingsPanel({
   }
   const activeEffects = s.effects.filter((effect) => effect.enabled).length
   const totalEffects = activeEffects + (s.overlayAssetID ? 1 : 0)
+  const currentCategory = stageCategories.find((category) => category.id === tab) ?? stageCategories[0]
+  const selectCharacter = (id: string) => {
+    if (id !== s.characterID) s.selectCharacter(id)
+  }
   return (
     <section className="stage-settings-panel" aria-label="舞台设置面板">
+      <header className="assets-panel-heading">
+        <div>
+          <span className="assets-eyebrow">STAGE ASSETS</span>
+          <h2>{currentCategory.name}</h2>
+        </div>
+        <button
+          type="button"
+          className="assets-heading-add"
+          aria-label={tab === 'background' ? '导入背景素材' : `管理${currentCategory.name}`}
+          title={tab === 'background' ? '导入背景素材' : `管理${currentCategory.name}`}
+          onClick={() => {
+            if (tab === 'background') {
+              document.querySelector<HTMLButtonElement>('.background-upload')?.click()
+            } else if (tab === 'character') {
+              document.querySelector<HTMLButtonElement>('.asset-import-card')?.click()
+            } else if (tab === 'effects') {
+              document.querySelector<HTMLButtonElement>('.overlay-upload-button')?.click()
+            } else if (tab === 'widgets') {
+              document.querySelector<HTMLButtonElement>('.canvas-add-actions .canvas-small-button')?.click()
+            } else {
+              document.getElementById('stage-template-name')?.focus()
+            }
+          }}
+        >
+          <Plus size={15} />
+        </button>
+      </header>
       <div
         className="stage-category-tabs"
         role="tablist"
         aria-label="舞台设置分类"
         onKeyDown={(event) => {
-          const current = categories.findIndex((category) => category.id === tab)
-          const last = categories.length - 1
+          const current = stageCategories.findIndex((category) => category.id === tab)
+          const last = stageCategories.length - 1
           let next: number
           switch (event.key) {
             case 'ArrowLeft':
@@ -82,11 +235,11 @@ export default function StageSettingsPanel({
               return
           }
           event.preventDefault()
-          setTab(categories[next].id)
+          setTab(stageCategories[next].id)
           event.currentTarget.querySelectorAll('button')[next]?.focus()
         }}
       >
-        {categories.map(({ id, name, Icon }) => (
+        {stageCategories.map(({ id, name, Icon }) => (
           <button
             key={id}
             id={`stage-tab-${id}`}
@@ -94,9 +247,10 @@ export default function StageSettingsPanel({
             tabIndex={tab === id ? 0 : -1}
             aria-selected={tab === id}
             aria-controls={`stage-category-${id}`}
+            title={name}
             onClick={() => setTab(id)}
           >
-            <Icon size={15} />
+            <Icon size={14} />
             {name}
             {id === 'effects' && totalEffects > 0 && <span>{totalEffects}</span>}
           </button>
@@ -109,13 +263,20 @@ export default function StageSettingsPanel({
           aria-labelledby="stage-tab-character"
           hidden={tab !== 'character'}
         >
-          <StageControls stageRef={stageRef} capabilities={capabilities} />
-          {interaction && (
-            <div className="character-interaction" role="status" aria-live="polite">
-              <span />
-              {interaction}
+          <CharacterLibrary onSelect={selectCharacter} />
+          <div className="character-library-controls">
+            <div className="asset-section-label">
+              <span>角色控制</span>
+              <small>{capabilities?.ready ? '模型已连接' : '正在读取'}</small>
             </div>
-          )}
+            <StageControls stageRef={stageRef} capabilities={capabilities} />
+            {interaction && (
+              <div className="character-interaction" role="status" aria-live="polite">
+                <span />
+                {interaction}
+              </div>
+            )}
+          </div>
         </div>
         <div
           role="tabpanel"
