@@ -25,9 +25,17 @@ export interface CanvasRect {
   height: number
 }
 
+export type CanvasWidgetKind = 'title' | 'html'
+
+/** 左侧组件库可直接插入的预设；双计数与 HTML 模板最终仍复用 title/html 两种渲染器。 */
+export type CanvasInsertPreset =
+  'title' | 'counter' | 'double' | 'clock' | 'status' | 'note' | 'html'
+
+export type CanvasResizeDirection = 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'nw'
+
 export interface CanvasWidget extends CanvasRect {
   id: string
-  kind: 'title' | 'html'
+  kind: CanvasWidgetKind
   name: string
   visible: boolean
   locked: boolean

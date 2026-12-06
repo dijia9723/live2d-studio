@@ -121,13 +121,15 @@ export default function OverlayManager() {
         </button>
       </div>
 
-      <StageHTMLPresetGrid
-        label="动态 HTML 特效"
-        presets={overlayHTMLPresets}
-        selectedID={s.overlayAssetID}
-        disabled={busy}
-        onSelect={choose}
-      />
+      {!!selectedPreset && (
+        <StageHTMLPresetGrid
+          label="当前动态特效"
+          presets={overlayHTMLPresets}
+          selectedID={s.overlayAssetID}
+          disabled={busy}
+          onSelect={choose}
+        />
+      )}
       <div className="overlay-asset-row">
         <label className="overlay-select-label">
           <span>叠加素材</span>
@@ -233,6 +235,29 @@ export default function OverlayManager() {
             </SelectContent>
           </Select>
         </label>
+      </div>
+      <div className="effect-layer-row overlay-layer-row">
+        <span>显示位置</span>
+        <div className="effect-layer-options" role="group" aria-label="自定义叠加层显示层级">
+          <button
+            type="button"
+            disabled={busy || !selectedName}
+            aria-pressed={s.overlayLayer === 'behind'}
+            title="显示在背景与模型之间"
+            onClick={() => s.patch({ overlayLayer: 'behind' })}
+          >
+            模型后方
+          </button>
+          <button
+            type="button"
+            disabled={busy || !selectedName}
+            aria-pressed={s.overlayLayer !== 'behind'}
+            title="显示在模型前方、画布组件下方"
+            onClick={() => s.patch({ overlayLayer: 'front' })}
+          >
+            模型前方
+          </button>
+        </div>
       </div>
 
       {busy && (

@@ -6,6 +6,7 @@ import { counterValue } from '../utils/canvas'
 import { notify, useStudio } from './studio'
 import { useCanvas } from './canvas'
 import { backgroundHTMLPresets, overlayHTMLPresets } from '../components/stage/stageHTMLPresets'
+import { builtinBackgrounds } from '../components/stage/stageBuiltins'
 
 interface StageSnapshot {
   appearance: StageAppearance
@@ -73,6 +74,7 @@ function captureStage(): StageSnapshot {
       overlayAssetID: s.overlayAssetID,
       overlayOpacity: s.overlayOpacity,
       overlayBlendMode: s.overlayBlendMode,
+      overlayLayer: s.overlayLayer ?? 'front',
       zoom: s.zoom,
       modelPosition: s.modelPosition,
     },
@@ -92,10 +94,16 @@ function restoreStage(snapshot: StageSnapshot) {
   let missing = false
   for (const key of ['backgroundAssetID', 'overlayAssetID'] as const) {
     const presets = key === 'backgroundAssetID' ? backgroundHTMLPresets : overlayHTMLPresets
+    const builtin =
+      key === 'backgroundAssetID' && builtinBackgrounds.some((item) => item.id === appearance[key])
     if (
+      !builtin &&
       appearance[key] &&
       !presets.some((preset) => preset.id === appearance[key]) &&
-      !assets.some((asset) => asset.id === appearance[key] && (key !== 'overlayAssetID' || asset.kind !== 'html'))
+      !assets.some(
+        (asset) =>
+          asset.id === appearance[key] && (key !== 'overlayAssetID' || asset.kind !== 'html'),
+      )
     ) {
       appearance[key] = null
       missing = true

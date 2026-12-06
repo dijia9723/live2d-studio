@@ -7,6 +7,8 @@ export interface StageEffectSetting {
   id: string
   enabled: boolean
   intensity: number
+  /** behind 位于模型与背景之间，front 位于模型与画布组件之间。 */
+  layer?: 'behind' | 'front'
 }
 
 export const stageAspectPresets = [
@@ -113,6 +115,7 @@ export interface StageAppearance {
   overlayAssetID: string | null
   overlayOpacity: number
   overlayBlendMode: 'normal' | 'screen' | 'lighten'
+  overlayLayer?: 'behind' | 'front'
   zoom: number
   modelPosition: ModelPosition
 }

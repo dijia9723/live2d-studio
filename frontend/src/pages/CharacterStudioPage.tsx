@@ -112,7 +112,8 @@ export default function CharacterStudioPage() {
   const motions = (capabilities?.motions ?? []).filter(
     (m) => activeGroup === 'all' || (m.group || '动作') === activeGroup,
   )
-  const activeEffects = s.effects.filter((effect) => effect.enabled).length + (s.overlayAssetID ? 1 : 0)
+  const activeEffects =
+    s.effects.filter((effect) => effect.enabled).length + (s.overlayAssetID ? 1 : 0)
   const setEffect = (effectID: string, patch: { enabled?: boolean; intensity?: number }) => {
     const current = s.effects.find((effect) => effect.id === effectID)
     s.patch({
@@ -200,8 +201,7 @@ export default function CharacterStudioPage() {
     stageRef.current?.resetModelView()
   }
   // 离开前确认未保存的配置；返回 false 表示用户取消离开。
-  const confirmLeave = () =>
-    !dirty || window.confirm('角色配置还有未保存的更改，确定离开吗？')
+  const confirmLeave = () => !dirty || window.confirm('角色配置还有未保存的更改，确定离开吗？')
   const startChat = () => {
     if (!confirmLeave()) return
     useStudio.getState().selectCharacter(character.id)
@@ -258,8 +258,9 @@ export default function CharacterStudioPage() {
                 </span>
               </div>
             </div>
+            <StageEffects effects={s.effects} layer="behind" />
             <div className="model-position" ref={stageSlotRef} />
-            <StageEffects effects={s.effects} />
+            <StageEffects effects={s.effects} layer="front" />
             <StageOverlay />
             <div className="stage-bottom">
               <div className="stage-status" role="status" aria-live="polite">
@@ -346,8 +347,7 @@ export default function CharacterStudioPage() {
                 {name}
                 {tabID === 'actions' && ready && <span>{motionCount}</span>}
                 {tabID === 'stage' && activeEffects > 0 && <span>{activeEffects}</span>}
-                {(tabID === 'profile' && profileDirty) ||
-                (tabID === 'speech' && speechDirty) ? (
+                {(tabID === 'profile' && profileDirty) || (tabID === 'speech' && speechDirty) ? (
                   <i className="character-studio-dirty-dot" aria-label="有未保存的更改" />
                 ) : null}
               </button>
@@ -604,9 +604,7 @@ export default function CharacterStudioPage() {
                           aria-label={`启用${preset.name}`}
                           className="ml-auto"
                           checked={enabled}
-                          onCheckedChange={(checked) =>
-                            setEffect(preset.id, { enabled: checked })
-                          }
+                          onCheckedChange={(checked) => setEffect(preset.id, { enabled: checked })}
                         />
                       </div>
                       {enabled && (
@@ -877,7 +875,9 @@ function ProfileEditor({
       </div>
       <div className="character-studio-meta">
         <ImageIcon size={14} />
-        <span title={character.model_path}>{character.model_path.split('/').slice(-2).join('/')}</span>
+        <span title={character.model_path}>
+          {character.model_path.split('/').slice(-2).join('/')}
+        </span>
       </div>
     </form>
   )

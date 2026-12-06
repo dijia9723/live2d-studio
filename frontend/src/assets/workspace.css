@@ -45,7 +45,8 @@
   font-size: 12px;
   font-weight: 500;
   color: #858590;
-  transition: background 0.2s,
+  transition:
+    background 0.2s,
     color 0.2s;
 }
 .workspace-tabs > button[aria-selected='true'] {
@@ -494,6 +495,19 @@
   inset: 0;
   background: #12101c;
 }
+.stage-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 7, 14, 0.4) 0%,
+    transparent 18%,
+    transparent 76%,
+    rgba(8, 7, 14, 0.36) 100%
+  );
+  pointer-events: none;
+}
 .stage-media-error {
   position: absolute;
   left: 12px;
@@ -509,10 +523,15 @@
 }
 .stage-custom-overlay {
   position: absolute;
-  z-index: 3;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
+}
+.stage-custom-overlay--behind {
+  z-index: 0;
+}
+.stage-custom-overlay--front {
+  z-index: 3;
 }
 .stage-custom-overlay > video,
 .stage-custom-overlay > img {
@@ -580,9 +599,23 @@
 }
 .builtin-background-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.stage-builtin-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 9px;
+}
+.stage-builtin-heading .panel-label {
+  margin: 0;
+}
+.stage-builtin-heading > span {
+  color: #666671;
+  font-size: 9px;
 }
 .background-manager > .panel-label {
   margin-top: 23px;
@@ -598,12 +631,87 @@
   color: var(--ink);
   font-size: 12px;
 }
-.builtin-background.stage-night {
-  color: #6f6f78;
+.builtin-background-card {
+  position: relative;
+  display: block;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #34303d;
+  background: #17171c;
+  text-align: left;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.builtin-background-card > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform 260ms ease;
+}
+.builtin-background-card::after {
+  content: '';
+  position: absolute;
+  inset: 28% 0 0;
+  background: linear-gradient(transparent, #101014e8 78%);
+  pointer-events: none;
+}
+.builtin-background-copy {
+  position: absolute;
+  z-index: 1;
+  right: 8px;
+  bottom: 7px;
+  left: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.builtin-background-copy strong {
+  color: #f0edf8;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.builtin-background-copy small {
+  overflow: hidden;
+  color: #a39dae;
+  font-size: 8px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.builtin-background-check {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #d8d0ff88;
+  border-radius: 50%;
+  background: #6f62d5e8;
+  color: #fff;
+  box-shadow: 0 2px 8px #09061666;
+}
+.builtin-background-card:hover {
+  border-color: #665a9a;
+  transform: translateY(-1px);
+}
+.builtin-background-card:hover > img {
+  transform: scale(1.045);
 }
 .builtin-background.selected {
-  border-color: #554e80;
-  box-shadow: 0 2px 8px #9b79b619;
+  border-color: #9b8cec;
+  box-shadow:
+    0 0 0 2px #8b7cf61f,
+    0 5px 18px #09061640;
 }
 .stage-html-presets {
   margin-bottom: 14px;
@@ -918,19 +1026,60 @@
 }
 .effect-card-top {
   display: flex;
-  gap: 11px;
+  gap: 10px;
   align-items: center;
 }
+.effect-card-top > div {
+  flex: 1;
+  min-width: 0;
+}
+.effect-card-top > [role='switch'] {
+  flex: none;
+}
 .effect-preview {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 46px;
+  width: 52px;
+  height: 56px;
+  overflow: hidden;
+  border: 1px solid #3b354b;
   border-radius: 10px;
   flex-shrink: 0;
   font-size: 23px;
-  background: #3a2029;
+  background: #101014;
   color: #ff8fa8;
+}
+.effect-preview > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.82;
+}
+.effect-preview-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #17171c12, #10101488);
+}
+.effect-preview-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #ffffff26;
+  border-radius: 50%;
+  background: #17171c66;
+  color: #fff;
+  font-size: 15px;
+  backdrop-filter: blur(4px);
+}
+.effect-card.enabled .effect-preview {
+  border-color: #7164d5;
+  box-shadow: 0 0 0 2px #8b7cf61a;
 }
 .effect-preview-stars {
   background: #2a2743;
@@ -960,15 +1109,20 @@
   color: var(--muted);
   margin-top: 5px;
 }
+.effect-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid #34303f;
+}
 .effect-intensity {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 15px;
-  padding-top: 13px;
-  border-top: 1px solid #3a3652;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
 }
 .effect-intensity input {
   min-width: 0;
@@ -978,6 +1132,47 @@
 .effect-intensity > span {
   min-width: 29px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.effect-layer-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  color: #777783;
+  font-size: 10px;
+}
+.effect-layer-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  width: 100%;
+  padding: 3px;
+  border: 1px solid #302d39;
+  border-radius: 8px;
+  background: #121216;
+}
+.effect-layer-options button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 27px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  color: #858590;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.effect-layer-options button:hover {
+  color: #c7c0ff;
+  background: #211e2d;
+}
+.effect-layer-options button[aria-pressed='true'] {
+  color: #d2c9ff;
+  background: #2a263d;
+  box-shadow: inset 0 1px #ffffff08;
 }
 @media (min-width: 1450px) {
   .studio-content {

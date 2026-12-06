@@ -22,13 +22,8 @@ import { notify, useStudio } from '../../store/studio'
 import type { SceneAsset } from '../../types/api'
 import StageHTMLPresetGrid from './StageHTMLPresetGrid'
 import { backgroundHTMLPresets } from './stageHTMLPresets'
+import { builtinBackgrounds } from './stageBuiltins'
 
-const backgrounds = [
-  { id: 'lavender', name: '暮紫花园' },
-  { id: 'peach', name: '蜜桃暖阳' },
-  { id: 'mint', name: '薄荷清晨' },
-  { id: 'night', name: '静谧夜色' },
-]
 const assetKinds = {
   image: { name: '图片', Icon: ImagePlus },
   video: { name: '视频', Icon: Film },
@@ -112,12 +107,43 @@ export default function BackgroundManager() {
         </div>
         <span className="subtle-count">{s.sceneAssets.length} 个素材</span>
       </div>
-      <StageHTMLPresetGrid
-        label="动态 HTML 背景"
-        presets={backgroundHTMLPresets}
-        selectedID={s.backgroundAssetID}
-        onSelect={(id) => s.patch({ backgroundAssetID: id })}
-      />
+      <div className="stage-builtin-heading">
+        <h4 className="panel-label">精选场景</h4>
+        <span>本地高清素材</span>
+      </div>
+      <div className="builtin-background-grid">
+        {builtinBackgrounds.map((item) => {
+          const selected = !s.backgroundAssetID && s.stage === item.id
+          return (
+            <button
+              key={item.id}
+              className={`builtin-background builtin-background-card ${selected ? 'selected' : ''}`}
+              aria-pressed={selected}
+              title={item.description}
+              onClick={() => s.patch({ stage: item.id, backgroundAssetID: null })}
+            >
+              <img src={item.thumbnail} alt="" loading="lazy" />
+              <span className="builtin-background-copy">
+                <strong>{item.name}</strong>
+                <small>{item.description}</small>
+              </span>
+              {selected && (
+                <span className="builtin-background-check">
+                  <Check size={12} />
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      {!!selectedPreset && (
+        <StageHTMLPresetGrid
+          label="当前动态背景"
+          presets={backgroundHTMLPresets}
+          selectedID={s.backgroundAssetID}
+          onSelect={(id) => s.patch({ backgroundAssetID: id })}
+        />
+      )}
       <button
         className={`background-upload ${dragging ? 'dragging' : ''}`}
         disabled={uploading}
@@ -159,20 +185,6 @@ export default function BackgroundManager() {
           </button>
         </p>
       )}
-      <div className="panel-label">内置背景</div>
-      <div className="builtin-background-grid">
-        {backgrounds.map((item) => (
-          <button
-            key={item.id}
-            className={`builtin-background stage-${item.id} ${!s.backgroundAssetID && s.stage === item.id ? 'selected' : ''}`}
-            aria-pressed={!s.backgroundAssetID && s.stage === item.id}
-            onClick={() => s.patch({ stage: item.id, backgroundAssetID: null })}
-          >
-            <span>{item.name}</span>
-            {!s.backgroundAssetID && s.stage === item.id && <Check size={13} />}
-          </button>
-        ))}
-      </div>
       <div className="media-library-heading">
         <span className="panel-label">我的素材</span>
         <div className="media-filter">
@@ -246,10 +258,10 @@ export default function BackgroundManager() {
           <p>{filter === 'all' ? '还没有导入素材' : '没有符合筛选的素材'}</p>
         </div>
       )}
-      {(selected || selectedPreset) && (
+      {(selected || selectedPreset || (!s.backgroundAssetID && s.stage)) && (
         <div className="background-adjustments">
           <div className="panel-label">背景显示</div>
-          {selected?.kind === 'html' ? null : selected ? (
+          {selected?.kind === 'html' ? null : selected || !s.backgroundAssetID ? (
             <label>
               画面适配
               <Select

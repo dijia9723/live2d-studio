@@ -1,14 +1,21 @@
 /** 文件职责：画布元素、共享计数器和布局编辑状态；仅用户配置持久化到本机。 */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { CanvasCounter, CanvasWidget } from '../types/canvas'
+import type { CanvasCounter, CanvasInsertPreset, CanvasRect, CanvasWidget } from '../types/canvas'
 import {
+  announcementHTML,
+  canvasPresetSizes,
   clampCanvasRect,
+  clockHTML,
   counterValue,
   defaultCounterHTML,
+  doubleCounterHTML,
   finiteNumber,
+  statusHTML,
   maxCanvasCounters,
   maxCanvasWidgets,
+  refreshLegacyWidgetTemplate,
+  starterHTML,
 } from '../utils/canvas'
 
 interface CanvasState {
@@ -16,12 +23,15 @@ interface CanvasState {
   counters: CanvasCounter[]
   editing: boolean
   selectedID: string | null
+  dragPreset: CanvasInsertPreset | null
   managerTab: 'widgets' | 'data'
   removed: { widget: CanvasWidget; index: number } | null
   setEditing: (editing: boolean) => void
   setManagerTab: (tab: 'widgets' | 'data') => void
   selectWidget: (id: string) => void
-  addWidget: (kind: CanvasWidget['kind']) => void
+  bringToFront: (id: string) => void
+  setDragPreset: (preset: CanvasInsertPreset | null) => void
+  addWidget: (preset?: CanvasInsertPreset, rect?: Partial<CanvasRect>) => string | null
   updateWidget: (id: string, patch: Partial<CanvasWidget>) => void
   duplicateWidget: (id: string) => void
   moveWidget: (id: string, direction: number) => void
@@ -56,24 +66,60 @@ export const useCanvas = create<CanvasState>()(
       counters: [],
       editing: false,
       selectedID: null,
+      dragPreset: null,
       managerTab: 'widgets',
       removed: null,
       setEditing: (editing) => set({ editing }),
       setManagerTab: (managerTab) => set({ managerTab }),
       selectWidget: (selectedID) => set({ selectedID, editing: true, managerTab: 'widgets' }),
-      addWidget: (kind) => {
+      bringToFront: (id) =>
+        set((state) => {
+          const selected = state.widgets.find((widget) => widget.id === id)
+          if (!selected || state.widgets.at(-1)?.id === id) return state
+          return { widgets: [...state.widgets.filter((widget) => widget.id !== id), selected] }
+        }),
+      setDragPreset: (dragPreset) => set({ dragPreset }),
+      addWidget: (preset = 'counter', point) => {
         const { widgets, counters } = get()
-        if (widgets.length >= maxCanvasWidgets) return
-        const nextCounters = kind === 'html' && !counters.length ? [newCounter(1)] : counters
+        if (widgets.length >= maxCanvasWidgets) return null
+        const isTitle = preset === 'title'
+        const needsCounters = preset === 'counter' || preset === 'double'
+        const required = preset === 'double' ? 2 : needsCounters ? 1 : 0
+        const nextCounters = [...counters]
+        while (nextCounters.length < required && nextCounters.length < maxCanvasCounters)
+          nextCounters.push(newCounter(nextCounters.length + 1))
         const id = crypto.randomUUID()
+        const size = canvasPresetSizes[preset]
+        const offset = widgets.length % 6
+        const rect = clampCanvasRect({
+          x: point?.x ?? 8 + offset * 4,
+          y: point?.y ?? 9 + offset * 6,
+          ...size,
+        })
+        const aliases = preset === 'double' ? ['count', 'second'] : needsCounters ? ['count'] : []
+        const names: Record<CanvasInsertPreset, string> = {
+          title: '标题',
+          counter: '数据卡片',
+          double: '双数据卡',
+          clock: '时钟',
+          status: '直播状态',
+          note: '留言便签',
+          html: 'HTML 卡片',
+        }
+        const templates: Record<CanvasInsertPreset, string> = {
+          title: '',
+          counter: defaultCounterHTML,
+          double: doubleCounterHTML,
+          clock: clockHTML,
+          status: statusHTML,
+          note: announcementHTML,
+          html: starterHTML,
+        }
         const widget: CanvasWidget = {
           id,
-          kind,
-          name: kind === 'title' ? '新的标题' : '计数组件',
-          x: 6 + (widgets.length % 4) * 3,
-          y: 10 + (widgets.length % 5) * 8,
-          width: kind === 'title' ? 70 : 58,
-          height: kind === 'title' ? 15 : 21,
+          kind: isTitle ? 'title' : 'html',
+          name: names[preset],
+          ...rect,
           visible: true,
           locked: false,
           opacity: 1,
@@ -82,11 +128,12 @@ export const useCanvas = create<CanvasState>()(
           color: '#ffffff',
           bold: true,
           align: 'left',
-          html: defaultCounterHTML,
-          bindings:
-            kind === 'html'
-              ? [{ id: crypto.randomUUID(), alias: 'count', counterID: nextCounters[0].id }]
-              : [],
+          html: templates[preset],
+          bindings: aliases.map((alias, index) => ({
+            id: crypto.randomUUID(),
+            alias,
+            counterID: nextCounters[index]?.id ?? nextCounters[0]?.id ?? '',
+          })),
         }
         set({
           widgets: [...widgets, widget],
@@ -95,6 +142,7 @@ export const useCanvas = create<CanvasState>()(
           editing: true,
           managerTab: 'widgets',
         })
+        return id
       },
       updateWidget: (id, patch) =>
         set((state) => ({
@@ -213,7 +261,19 @@ export const useCanvas = create<CanvasState>()(
     }),
     {
       name: 'live2d-studio-canvas',
+      version: 5,
       partialize: ({ widgets, counters }) => ({ widgets, counters }),
+      migrate: (persisted, version) => {
+        const state = persisted as { widgets?: CanvasWidget[]; counters?: CanvasCounter[] }
+        return {
+          ...state,
+          widgets: state.widgets?.map((widget) => ({
+            ...widget,
+            // 仅升级未修改的内置计数卡，用户自定义模板保持不变。
+            html: version < 5 ? refreshLegacyWidgetTemplate(widget.html) : widget.html,
+          })),
+        }
+      },
     },
   ),
 )

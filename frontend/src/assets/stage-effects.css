@@ -8,232 +8,161 @@
 }
 
 .stage-effects {
+  isolation: auto;
+}
+.stage-effects--behind,
+.stage-effects--front {
+  z-index: auto;
+}
+/* 层级落在每个特效上，避免父级隔离把 screen 混合限制在透明容器内。 */
+.stage-effects--behind .stage-effect {
+  z-index: 0;
+}
+.stage-effects--front .stage-effect {
   z-index: 2;
-  isolation: isolate;
 }
 
 .stage-effects * {
   pointer-events: none;
 }
 
-.stage-effect-particle {
+.stage-effect {
+  opacity: calc(0.34 + var(--effect-strength) * 0.66);
+}
+
+.stage-effect-image {
   position: absolute;
-  left: var(--particle-x);
-  top: var(--particle-y);
-  display: block;
-  width: var(--particle-size);
-  height: var(--particle-size);
-  font-style: normal;
-  opacity: calc(var(--effect-strength) * var(--particle-opacity));
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  max-width: none;
+  object-fit: cover;
+  user-select: none;
+  will-change: transform, opacity;
 }
 
-.stage-effect-particle > b {
-  display: block;
-  width: 100%;
-  height: 100%;
-  font-weight: normal;
+.stage-effect-image--back {
+  opacity: calc(0.32 + var(--effect-strength) * 0.25);
+  filter: blur(1.4px);
 }
 
-/* Falling wrappers span the stage height, so percentage transforms follow the
-   stage instead of the tiny petal. Only transforms/opacity are animated. */
-.stage-effect--sakura .stage-effect-particle,
-.stage-effect--snow .stage-effect-particle {
-  top: 0;
-  height: 100%;
-  animation: studio-effect-fall var(--particle-duration) var(--particle-delay) linear infinite;
+.stage-effect-image--front {
+  opacity: calc(0.38 + var(--effect-strength) * 0.58);
 }
 
-.stage-effect--sakura .stage-effect-particle > b,
-.stage-effect--snow .stage-effect-particle > b {
-  height: var(--particle-size);
-  filter: blur(var(--particle-blur));
+.stage-effect--fall .stage-effect-image--back {
+  animation: studio-effect-fall-back 26s linear infinite;
 }
 
-.stage-effect--sakura .stage-effect-particle > b {
-  border-radius: 85% 0 80% 45%;
-  background: linear-gradient(145deg, #3a2029 4%, #422832 55%, #e889ac 100%);
-  box-shadow: inset 1px 1px 1px rgba(0, 0, 0, 0.5),
-    0 0 4px rgba(0, 0, 0, 0.169);
-  transform-origin: 30% 70%;
-  animation: studio-petal-turn 6s var(--particle-delay) ease-in-out infinite alternate;
+.stage-effect--fall .stage-effect-image--front {
+  animation: studio-effect-fall-front 19s linear infinite;
 }
 
-.stage-effect--sakura .stage-effect-particle:nth-child(3n) > b {
-  border-radius: 10% 75% 25% 80%;
-  background: linear-gradient(155deg, #3a2029, #422832 60%, #df91b1);
+.stage-effect--drift .stage-effect-image--back {
+  animation: studio-effect-drift 30s ease-in-out infinite alternate;
+}
+
+.stage-effect--drift .stage-effect-image--front {
+  animation: studio-effect-drift 22s ease-in-out infinite alternate-reverse;
+  animation-delay: var(--effect-delay);
+}
+
+.stage-effect--rise .stage-effect-image--back {
+  animation: studio-effect-rise 28s ease-in-out infinite alternate;
+}
+
+.stage-effect--rise .stage-effect-image--front {
+  animation: studio-effect-rise 21s ease-in-out infinite alternate-reverse;
+  animation-delay: var(--effect-delay);
+}
+
+.stage-effect--breathe .stage-effect-image {
+  inset: -18%;
+  width: 136%;
+  height: 136%;
+  opacity: calc(var(--effect-strength) * 0.38);
+  filter: blur(20px) saturate(0.8);
+  animation: studio-effect-breathe 14s ease-in-out infinite alternate;
+}
+
+.stage-effect--breathe .stage-effect-image--front {
+  animation-delay: -7s;
   animation-direction: alternate-reverse;
 }
 
-.stage-effect--snow .stage-effect-particle > b {
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #17171c 20%, #1e2c3a 55%, rgba(30, 44, 58, 0.729));
-  box-shadow: 0 0 3px rgba(0, 0, 0, 0.5),
-    0 0 1px 1px rgba(0, 0, 0, 0.254);
+.stage-effect--fireflies .stage-effect-image {
+  filter: sepia(0.45) saturate(1.25) hue-rotate(3deg);
 }
 
-.stage-effect--snow .stage-effect-particle:nth-child(4n) > b {
-  box-shadow: 0 0 6px 2px rgba(0, 0, 0, 0.5);
+.stage-effect--snow .stage-effect-image {
+  filter: saturate(0.35) hue-rotate(158deg) brightness(1.18);
 }
 
-.stage-effect--stars .stage-effect-particle {
-  animation: studio-star-glimmer var(--particle-duration) var(--particle-delay) ease-in-out infinite;
-  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.5));
+.stage-effect--aura .stage-effect-image {
+  filter: blur(24px) saturate(0.9) hue-rotate(12deg);
 }
 
-.stage-effect--stars .stage-effect-particle > b {
-  clip-path: polygon(50% 0%, 59% 37%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0% 50%, 41% 37%);
-  background: linear-gradient(140deg, #383022 5%, #383022 55%, #e7b871);
-}
-
-.stage-effect--stars .stage-effect-particle:nth-child(3n) > b {
-  background: linear-gradient(135deg, #17171c, #28243a);
-  transform: rotate(25deg) scale(0.7);
-}
-
-.stage-effect--fireflies .stage-effect-particle {
-  border-radius: 50%;
-  background: #383022;
-  box-shadow: 0 0 5px 2px rgba(0, 0, 0, 0.5),
-    0 0 13px 5px rgba(0, 0, 0, 0.233);
-  animation: studio-firefly-drift var(--particle-duration) var(--particle-delay) ease-in-out
-    infinite alternate;
-}
-
-.stage-effect--fireflies .stage-effect-particle > b {
-  border-radius: 50%;
-  transform: scale(0.5);
-  background: #17171c;
-  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
-}
-
-.stage-effect--fireflies .stage-effect-particle:nth-child(3n) {
-  background: #20302a;
-  box-shadow: 0 0 6px 2px rgba(0, 0, 0, 0.5),
-    0 0 14px 5px rgba(0, 0, 0, 0.24);
-  animation-direction: alternate-reverse;
-}
-
-.stage-effect--aura {
-  opacity: calc(var(--effect-strength) * 0.8);
-}
-
-.stage-effect--aura .stage-effect-particle {
-  width: 70%;
-  height: 60%;
-  border-radius: 50%;
-  opacity: 0.72;
-  animation: studio-aura-breathe 12s ease-in-out infinite alternate;
-}
-
-.stage-effect--aura .stage-effect-particle:nth-child(1) {
-  top: 4%;
-  left: -24%;
-  background: radial-gradient(ellipse, rgba(40, 36, 58, 0.659) 0%, rgba(40, 36, 58, 0.361) 35%, rgba(255, 255, 255, 0) 70%);
-}
-
-.stage-effect--aura .stage-effect-particle:nth-child(2) {
-  top: 38%;
-  left: 60%;
-  background: radial-gradient(ellipse, rgba(66, 40, 50, 0.659) 0%, rgba(66, 40, 50, 0.361) 35%, rgba(255, 255, 255, 0) 70%);
-  animation-delay: -5s;
-  animation-direction: alternate-reverse;
-}
-
-.stage-effect--aura .stage-effect-particle:nth-child(3) {
-  top: 74%;
-  left: 4%;
-  width: 90%;
-  height: 36%;
-  background: radial-gradient(ellipse, rgba(30, 44, 58, 0.502) 0%, rgba(30, 44, 58, 0.314) 32%, rgba(255, 255, 255, 0) 70%);
-  animation-delay: -9s;
-}
-
-@keyframes studio-effect-fall {
-  0% {
-    transform: translate3d(0, -10%, 0);
-    opacity: 0;
+@keyframes studio-effect-fall-back {
+  from {
+    transform: translate3d(-2%, -10%, 0) scale(1.04);
   }
-  12% {
-    opacity: calc(var(--effect-strength) * var(--particle-opacity));
+  to {
+    transform: translate3d(3%, 8%, 0) scale(1.08);
+  }
+}
+
+@keyframes studio-effect-fall-front {
+  from {
+    transform: translate3d(2%, -8%, 0) scale(1.12);
+  }
+  to {
+    transform: translate3d(-4%, 10%, 0) scale(1.06);
+  }
+}
+
+@keyframes studio-effect-drift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1.03) rotate(-0.6deg);
   }
   50% {
-    transform: translate3d(var(--particle-drift), 50%, 0);
-  }
-  90% {
-    opacity: calc(var(--effect-strength) * var(--particle-opacity));
-  }
-  100% {
-    transform: translate3d(calc(var(--particle-drift) * 0.4), 110%, 0);
-    opacity: 0;
-  }
-}
-
-@keyframes studio-petal-turn {
-  from {
-    transform: rotate(var(--particle-turn)) rotateY(0deg);
+    opacity: calc(0.45 + var(--effect-strength) * 0.4);
   }
   to {
-    transform: rotate(calc(var(--particle-turn) + 160deg)) rotateY(65deg);
+    transform: translate3d(4%, 3%, 0) scale(1.09) rotate(0.5deg);
   }
 }
 
-@keyframes studio-star-glimmer {
-  0%,
-  100% {
-    opacity: calc(var(--effect-strength) * 0.12);
-    transform: scale(0.48) rotate(-10deg);
+@keyframes studio-effect-rise {
+  from {
+    transform: translate3d(-2%, 5%, 0) scale(1.06);
   }
-  48% {
-    opacity: calc(var(--effect-strength) * var(--particle-opacity));
-    transform: scale(1.08) rotate(8deg);
-  }
-  65% {
-    opacity: calc(var(--effect-strength) * 0.48);
-    transform: scale(0.8) rotate(0deg);
+  to {
+    transform: translate3d(3%, -5%, 0) scale(1.02);
   }
 }
 
-@keyframes studio-firefly-drift {
-  0% {
+@keyframes studio-effect-breathe {
+  from {
+    transform: translate3d(-3%, 1%, 0) scale(0.96);
     opacity: calc(var(--effect-strength) * 0.2);
-    transform: translate3d(0, 0, 0) scale(0.65);
-  }
-  45% {
-    opacity: calc(var(--effect-strength) * var(--particle-opacity));
-  }
-  100% {
-    opacity: calc(var(--effect-strength) * 0.45);
-    transform: translate3d(var(--particle-drift), var(--particle-float), 0) scale(1.1);
-  }
-}
-
-@keyframes studio-aura-breathe {
-  from {
-    transform: translate3d(0, 0, 0) scale(0.9);
   }
   to {
-    transform: translate3d(5%, -6%, 0) scale(1.12);
+    transform: translate3d(4%, -3%, 0) scale(1.1);
+    opacity: calc(var(--effect-strength) * 0.48);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage-effects .stage-effect-particle,
-  .stage-effects .stage-effect-particle > b {
-    animation: none;
+  .stage-effect-image {
+    animation: none !important;
+    transform: none;
   }
 
-  .stage-effect--sakura .stage-effect-particle,
-  .stage-effect--snow .stage-effect-particle {
-    transform: translateY(var(--particle-y));
-    opacity: calc(var(--effect-strength) * var(--particle-opacity) * 0.65);
+  .stage-effect-image--back {
+    opacity: calc(var(--effect-strength) * 0.35);
   }
 
-  .stage-effect--sakura .stage-effect-particle > b {
-    transform: rotate(var(--particle-turn));
-  }
-
-  .stage-effect--stars .stage-effect-particle,
-  .stage-effect--fireflies .stage-effect-particle {
-    opacity: calc(var(--effect-strength) * var(--particle-opacity) * 0.7);
+  .stage-effect-image--front {
+    opacity: calc(var(--effect-strength) * 0.55);
   }
 }

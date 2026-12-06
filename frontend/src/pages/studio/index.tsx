@@ -50,6 +50,7 @@ import StageBackground from '../../components/stage/StageBackground'
 import StageEffects from '../../components/stage/StageEffects'
 import StageOverlay from '../../components/stage/StageOverlay'
 import { backgroundHTMLPresets } from '../../components/stage/stageHTMLPresets'
+import { findBuiltinBackground } from '../../components/stage/stageBuiltins'
 import CanvasLayer from '../../components/canvas/CanvasLayer'
 import CanvasToolbar from '../../components/canvas/CanvasToolbar'
 import StageViewToolbar from '../../components/stage/StageViewToolbar'
@@ -119,7 +120,10 @@ export default function StudioPage() {
   const container = stageFrame.ref
   const outputTarget = useRef<HTMLDivElement>(null)
   const stageOutput = useStageOutput(outputTarget)
-  const showStageControls = s.controlsVisible && stageOutput.state.phase !== 'live' && stageOutput.state.phase !== 'starting'
+  const showStageControls =
+    s.controlsVisible &&
+    stageOutput.state.phase !== 'live' &&
+    stageOutput.state.phase !== 'starting'
   const dock = useRef<HTMLElement>(null)
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [capabilities, setCapabilities] = useState<Live2DCapabilities | null>(null)
@@ -148,7 +152,9 @@ export default function StudioPage() {
   } = useStudioAssets()
   const assetsRef = useRef<HTMLElement>(null)
   const [cameraPreviewMode, setCameraPreviewMode] = useState<CameraPreviewMode>('skeleton')
-  const [screenSnipRequest, setScreenSnipRequest] = useState<{ id: string; reason: string } | null>(null)
+  const [screenSnipRequest, setScreenSnipRequest] = useState<{ id: string; reason: string } | null>(
+    null,
+  )
   const desktopSnip = useDesktopSnip(s.desktop)
   const modePending = useRef(false)
   const captureHotkey = useHotkeys((state) => state.bindings.captureScreen)
@@ -178,12 +184,19 @@ export default function StudioPage() {
   }, [requestedPanel])
   const inspectCanvas = useCallback(() => openAssets('widgets'), [openAssets])
   const background =
+    findBuiltinBackground(s.backgroundAssetID || s.stage) ??
     backgroundHTMLPresets.find((item) => item.id === s.backgroundAssetID) ??
     s.sceneAssets.find((item) => item.id === s.backgroundAssetID)
   // 两栏配比跟随画布比例：宽画布偏舞台，竖画布偏右侧面板。
   const aspectRatio = stageAspectPresets.find((preset) => preset.id === s.aspect)?.ratio ?? 0
   const aspectShape =
-    aspectRatio === 0 ? 'auto' : aspectRatio > 1 ? 'landscape' : aspectRatio < 1 ? 'portrait' : 'square'
+    aspectRatio === 0
+      ? 'auto'
+      : aspectRatio > 1
+        ? 'landscape'
+        : aspectRatio < 1
+          ? 'portrait'
+          : 'square'
   const activeEffects =
     s.effects.filter((effect) => effect.enabled).length + (s.overlayAssetID ? 1 : 0)
   const draftTooLong = useMemo(() => new TextEncoder().encode(text).length > messageLimit, [text])
@@ -299,7 +312,8 @@ export default function StudioPage() {
     const owner = useStudio.getState()
     try {
       const snip = await desktopSnip.capture({
-        character_id: owner.characterID, conversation_id: owner.conversationID,
+        character_id: owner.characterID,
+        conversation_id: owner.conversationID,
       })
       if (!snip) return
       if (snip.watch_id) {
@@ -314,7 +328,7 @@ export default function StudioPage() {
         image: capture,
         text: draft.text || (visibleScreenRequest ? '这是你请求的截图。' : ''),
       }))
-      setScreenSnipRequest((current) => current === visibleScreenRequest ? null : current)
+      setScreenSnipRequest((current) => (current === visibleScreenRequest ? null : current))
       composer.current?.focus({ preventScroll: true })
     } catch (error) {
       notify(error instanceof Error ? error.message : 'Windows 截图失败')
@@ -371,11 +385,17 @@ export default function StudioPage() {
     }
     modePending.current = true
     try {
-      await api.window(mode, true, mode === 'pet' ? {
-        character_id: owner.characterID,
-        conversation_id: owner.conversationID,
-        choose_window: chooseWindow,
-      } : undefined)
+      await api.window(
+        mode,
+        true,
+        mode === 'pet'
+          ? {
+              character_id: owner.characterID,
+              conversation_id: owner.conversationID,
+              choose_window: chooseWindow,
+            }
+          : undefined,
+      )
     } catch (cause) {
       notify(cause instanceof Error ? cause.message : '无法切换窗口')
     } finally {
@@ -580,8 +600,9 @@ export default function StudioPage() {
                   </div>
                 </div>
               )}
+              <StageEffects effects={s.effects} layer="behind" />
               <div className="model-position" ref={stageSlotRef} />
-              <StageEffects effects={s.effects} />
+              <StageEffects effects={s.effects} layer="front" />
               <StageOverlay />
               <CanvasLayer
                 onInspect={inspectCanvas}
@@ -749,10 +770,7 @@ export default function StudioPage() {
                       <ArrowDownToLine size={15} />
                       导出对话 Markdown
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      disabled={s.busy}
-                      onSelect={startNewChat}
-                    >
+                    <DropdownMenuItem disabled={s.busy} onSelect={startNewChat}>
                       <Plus size={15} />
                       开始新的对话
                     </DropdownMenuItem>
@@ -1044,7 +1062,11 @@ export default function StudioPage() {
                         className="icon-button"
                         aria-label="截取 Windows 屏幕"
                         aria-keyshortcuts={ariaHotkey(captureHotkey)}
-                        title={captureHotkey ? `截取屏幕（${formatHotkey('captureScreen', captureHotkey)}）` : '截取屏幕'}
+                        title={
+                          captureHotkey
+                            ? `截取屏幕（${formatHotkey('captureScreen', captureHotkey)}）`
+                            : '截取屏幕'
+                        }
                         disabled={s.busy || desktopSnip.capturing}
                         onClick={() => void captureScreen()}
                       >
@@ -1066,10 +1088,18 @@ export default function StudioPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" side="top">
                           {typeof navigator.mediaDevices?.getDisplayMedia === 'function' && (
-                            <DropdownMenuItem onSelect={() => void openMode('pet', true)}>选择观看窗口</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => void openMode('pet', true)}>
+                              选择观看窗口
+                            </DropdownMenuItem>
                           )}
-                          <DropdownMenuItem onSelect={() => void captureScreen()}>框选区域，在截图工具栏点「一起看」</DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => navigate('/settings?section=screen-watch')}>配置观看模型</DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => void captureScreen()}>
+                            框选区域，在截图工具栏点「一起看」
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onSelect={() => navigate('/settings?section=screen-watch')}
+                          >
+                            配置观看模型
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     )}

@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  ArrowDownToLine,
+  ArrowUpToLine,
   Check,
   ChevronRight,
   Image,
@@ -66,7 +68,10 @@ function CharacterAvatar({ character }: { character: Character }) {
     }
   }, [character.model_path])
   return (
-    <span className="asset-character-avatar" style={{ '--character-color': character.color } as CSSProperties}>
+    <span
+      className="asset-character-avatar"
+      style={{ '--character-color': character.color } as CSSProperties}
+    >
       {texture ? <img src={texture} alt="" loading="lazy" /> : Array.from(character.name)[0]}
     </span>
   )
@@ -113,7 +118,9 @@ function CharacterLibrary({ onSelect }: { onSelect: (id: string) => void }) {
                 <small>{character.description || 'Live2D 角色'}</small>
               </span>
               {selected ? (
-                <span className="asset-character-check"><Check size={11} /></span>
+                <span className="asset-character-check">
+                  <Check size={11} />
+                </span>
               ) : (
                 <ChevronRight className="asset-character-chevron" size={13} />
               )}
@@ -123,7 +130,9 @@ function CharacterLibrary({ onSelect }: { onSelect: (id: string) => void }) {
         {!characters.length && <p className="asset-empty-copy">没有匹配的角色</p>}
       </div>
       <button type="button" className="asset-import-card" onClick={() => navigate('/characters')}>
-        <span><Plus size={17} /></span>
+        <span>
+          <Plus size={17} />
+        </span>
         <span>
           <strong>导入或管理角色</strong>
           <small>ZIP 模型、文件夹与角色编辑</small>
@@ -166,7 +175,10 @@ export default function StageSettingsPanel({
 }) {
   const s = useStudio()
   // 合并写入单个特效设置：不存在时创建，已存在时覆盖指定字段。
-  const setEffect = (id: string, patch: { enabled?: boolean; intensity?: number }) => {
+  const setEffect = (
+    id: string,
+    patch: { enabled?: boolean; intensity?: number; layer?: 'behind' | 'front' },
+  ) => {
     const current = s.effects.find((effect) => effect.id === id)
     s.patch({
       effects: [
@@ -177,7 +189,8 @@ export default function StageSettingsPanel({
   }
   const activeEffects = s.effects.filter((effect) => effect.enabled).length
   const totalEffects = activeEffects + (s.overlayAssetID ? 1 : 0)
-  const currentCategory = stageCategories.find((category) => category.id === tab) ?? stageCategories[0]
+  const currentCategory =
+    stageCategories.find((category) => category.id === tab) ?? stageCategories[0]
   const selectCharacter = (id: string) => {
     if (id !== s.characterID) s.selectCharacter(id)
   }
@@ -201,7 +214,7 @@ export default function StageSettingsPanel({
             } else if (tab === 'effects') {
               document.querySelector<HTMLButtonElement>('.overlay-upload-button')?.click()
             } else if (tab === 'widgets') {
-              document.querySelector<HTMLButtonElement>('.canvas-add-actions .canvas-small-button')?.click()
+              document.querySelector<HTMLButtonElement>('.canvas-preset-card')?.click()
             } else {
               document.getElementById('stage-template-name')?.focus()
             }
@@ -315,7 +328,11 @@ export default function StageSettingsPanel({
                 >
                   <div className="effect-card-top">
                     <span className={`effect-preview effect-preview-${preset.id}`}>
-                      {preset.icon}
+                      <img src={preset.thumbnail} alt="" loading="lazy" />
+                      <span className="effect-preview-shade" aria-hidden="true" />
+                      <span className="effect-preview-icon" aria-hidden="true">
+                        {preset.icon}
+                      </span>
                     </span>
                     <div>
                       <h4>{preset.name}</h4>
@@ -329,21 +346,50 @@ export default function StageSettingsPanel({
                     />
                   </div>
                   {enabled && (
-                    <label className="effect-intensity">
-                      效果强度
-                      <input
-                        type="range"
-                        min={0.1}
-                        max={1}
-                        step={0.1}
-                        value={effect?.intensity ?? 0.5}
-                        aria-label={`${preset.name}强度`}
-                        onChange={(e) =>
-                          setEffect(preset.id, { intensity: Number(e.target.value) })
-                        }
-                      />
-                      <span>{Math.round((effect?.intensity ?? 0.5) * 100)}%</span>
-                    </label>
+                    <div className="effect-settings">
+                      <label className="effect-intensity">
+                        效果强度
+                        <input
+                          type="range"
+                          min={0.1}
+                          max={1}
+                          step={0.1}
+                          value={effect?.intensity ?? 0.5}
+                          aria-label={`${preset.name}强度`}
+                          onChange={(e) =>
+                            setEffect(preset.id, { intensity: Number(e.target.value) })
+                          }
+                        />
+                        <span>{Math.round((effect?.intensity ?? 0.5) * 100)}%</span>
+                      </label>
+                      <div
+                        className="effect-layer-row"
+                        role="group"
+                        aria-label={`${preset.name}显示层级`}
+                      >
+                        <span>显示位置</span>
+                        <div className="effect-layer-options">
+                          <button
+                            type="button"
+                            aria-pressed={(effect?.layer ?? 'behind') === 'behind'}
+                            title="显示在背景与模型之间，不遮挡角色"
+                            onClick={() => setEffect(preset.id, { layer: 'behind' })}
+                          >
+                            <ArrowDownToLine size={12} />
+                            模型后方
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={effect?.layer === 'front'}
+                            title="显示在模型前方、画布组件下方"
+                            onClick={() => setEffect(preset.id, { layer: 'front' })}
+                          >
+                            <ArrowUpToLine size={12} />
+                            模型前方
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   )}
                 </div>
               )

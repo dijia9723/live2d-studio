@@ -122,7 +122,8 @@ select:focus {
   padding: 10px 16px;
   font-weight: 500;
   white-space: nowrap;
-  transition: background 0.15s,
+  transition:
+    background 0.15s,
     transform 0.15s;
   line-height: 20px;
 }
@@ -479,6 +480,7 @@ select:focus {
 }
 .model-position {
   position: absolute;
+  z-index: 1;
   inset: 132px 7px 50px;
 }
 /* 跨页面共享舞台：画布节点在页面落点之间移动，不在路由切换时销毁。 */

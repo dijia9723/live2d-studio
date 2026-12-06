@@ -8,11 +8,14 @@ import { api, mediaURL } from '../../api/client'
 import { useStudio } from '../../store/studio'
 import StageHTMLFrame from './StageHTMLFrame'
 import { backgroundHTMLPresets } from './stageHTMLPresets'
+import { findBuiltinBackground } from './stageBuiltins'
 
 export default function StageBackground() {
-  const { sceneAssets, backgroundAssetID, backgroundFit, backgroundDim, videoPlaying } = useStudio()
+  const { sceneAssets, stage, backgroundAssetID, backgroundFit, backgroundDim, videoPlaying } =
+    useStudio()
   const asset = sceneAssets.find((item) => item.id === backgroundAssetID)
   const preset = backgroundHTMLPresets.find((item) => item.id === backgroundAssetID)
+  const builtin = findBuiltinBackground(backgroundAssetID || stage)
   const video = useRef<HTMLVideoElement>(null)
   const [error, setError] = useState(false)
   const [html, setHTML] = useState<{ id: string; source: string }>()
@@ -38,9 +41,9 @@ export default function StageBackground() {
     if (videoPlaying) void element.play().catch(() => {})
     else element.pause()
   }, [videoPlaying, asset?.id])
-  const name = preset?.name ?? asset?.name
+  const name = builtin?.name ?? preset?.name ?? asset?.name
   const source = preset?.source ?? (html && html.id === asset?.id ? html.source : undefined)
-  if (!asset && !preset) return null
+  if (!asset && !preset && !builtin) return null
   return (
     <div className="stage-media" aria-label={`当前背景：${name}`}>
       {asset?.kind === 'video' ? (
@@ -62,6 +65,14 @@ export default function StageBackground() {
           alt=""
           style={{ objectFit: backgroundFit }}
           onError={() => setError(true)}
+        />
+      ) : builtin ? (
+        <img
+          className="stage-builtin-image"
+          src={builtin.image}
+          alt=""
+          draggable={false}
+          style={{ objectFit: backgroundFit }}
         />
       ) : source !== undefined ? (
         <StageHTMLFrame key={backgroundAssetID} title={`HTML 背景：${name}`} source={source} />

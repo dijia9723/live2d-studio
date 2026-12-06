@@ -1,56 +1,69 @@
-/** 文件职责：画布元素列表、布局编辑开关及元素 / 计数数据面板。 */
+/** 文件职责：可拖拽组件库、画布元素列表、布局开关及元素 / 计数数据面板。 */
+import { useState } from 'react'
+import type { DragEvent } from 'react'
 import {
   Braces,
   Check,
+  Clock3,
+  Code2,
+  Columns2,
   Eye,
   EyeOff,
+  GripVertical,
   LockKeyhole,
+  MessageSquareText,
   MousePointer2,
-  Plus,
+  Radio,
   Trash2,
   Type,
   Undo2,
   UnlockKeyhole,
 } from 'lucide-react'
 import { useCanvas } from '../../store/canvas'
-import { maxCanvasWidgets } from '../../utils/canvas'
+import { canvasDragMime, canvasInsertOptions, maxCanvasWidgets } from '../../utils/canvas'
+import type { CanvasInsertPreset } from '../../types/canvas'
 import CanvasCounterManager from './CanvasCounterManager'
 import CanvasWidgetEditor from './CanvasWidgetEditor'
+
+const presetIcons = {
+  title: Type,
+  counter: Braces,
+  double: Columns2,
+  clock: Clock3,
+  status: Radio,
+  note: MessageSquareText,
+  html: Code2,
+} as const
 
 export default function CanvasWidgetManager() {
   const s = useCanvas()
   const tab = s.managerTab
   const setTab = s.setManagerTab
+  const [dragging, setDragging] = useState<CanvasInsertPreset | null>(null)
   const selected = s.widgets.find((widget) => widget.id === s.selectedID)
-  const add = (kind: 'title' | 'html') => {
-    s.addWidget(kind)
+  const add = (preset: CanvasInsertPreset) => {
+    s.addWidget(preset)
     setTab('widgets')
+  }
+  const startDrag = (event: DragEvent<HTMLButtonElement>, preset: CanvasInsertPreset) => {
+    if (s.widgets.length >= maxCanvasWidgets) {
+      event.preventDefault()
+      return
+    }
+    event.dataTransfer.effectAllowed = 'copy'
+    event.dataTransfer.setData(canvasDragMime, preset)
+    // 兼容只读取 text/plain 的拖放目标，同时保留应用内的精确类型。
+    event.dataTransfer.setData('text/plain', `canvas-preset:${preset}`)
+    setDragging(preset)
+    s.setDragPreset(preset)
   }
   return (
     <div className="canvas-widget-manager">
-      <div className="canvas-section-heading">
+      <div className="canvas-section-heading canvas-library-heading">
         <div>
-          <h3>自由布置画布</h3>
-          <p>标题、HTML 组件和共享计数，随手组合。</p>
+          <h3>组件库</h3>
+          <p>拖到舞台任意位置，或点击快速添加。</p>
         </div>
-      </div>
-      <div className="canvas-add-actions">
-        <button
-          className="canvas-small-button"
-          disabled={s.widgets.length >= maxCanvasWidgets}
-          onClick={() => add('title')}
-        >
-          <Type size={15} />
-          添加标题
-        </button>
-        <button
-          className="canvas-small-button"
-          disabled={s.widgets.length >= maxCanvasWidgets}
-          onClick={() => add('html')}
-        >
-          <Plus size={15} />
-          计数组件
-        </button>
         <button
           className={`canvas-small-button canvas-edit-toggle ${s.editing ? 'active' : ''}`}
           aria-pressed={s.editing}
@@ -60,6 +73,41 @@ export default function CanvasWidgetManager() {
           {s.editing ? '完成' : '编辑布局'}
         </button>
       </div>
+      <div className="canvas-preset-grid" aria-label="可添加的画布组件">
+        {canvasInsertOptions.map((preset) => {
+          const Icon = presetIcons[preset.id]
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              className={`canvas-preset-card ${dragging === preset.id ? 'is-dragging' : ''}`}
+              draggable={s.widgets.length < maxCanvasWidgets}
+              disabled={s.widgets.length >= maxCanvasWidgets}
+              onDragStart={(event) => startDrag(event, preset.id)}
+              onDragEnd={() => {
+                setDragging(null)
+                s.setDragPreset(null)
+              }}
+              onClick={() => add(preset.id)}
+              title={`添加${preset.name}，也可直接拖到画布`}
+            >
+              <span className="canvas-preset-icon">
+                <Icon size={16} />
+              </span>
+              <span className="canvas-preset-copy">
+                <strong>{preset.name}</strong>
+                <small>{preset.description}</small>
+              </span>
+              <GripVertical className="canvas-preset-grip" size={13} aria-hidden="true" />
+            </button>
+          )
+        })}
+      </div>
+      {s.widgets.length >= maxCanvasWidgets && (
+        <p className="canvas-field-error">
+          最多添加 {maxCanvasWidgets} 个组件，请先删除不需要的组件。
+        </p>
+      )}
       <div className="canvas-manager-tabs" role="group" aria-label="画布管理分类">
         <button aria-pressed={tab === 'widgets'} onClick={() => setTab('widgets')}>
           元素 <span>{s.widgets.length}</span>
@@ -75,8 +123,8 @@ export default function CanvasWidgetManager() {
           {!s.widgets.length && (
             <div className="canvas-empty">
               <Braces size={25} />
-              <strong>让画布多一点内容</strong>
-              <p>添加标题或计数卡片，再拖到你喜欢的位置。</p>
+              <strong>从上方拖入第一个组件</strong>
+              <p>标题、数据卡和 HTML 卡片都可以自由堆放。</p>
             </div>
           )}
           <div className="canvas-widget-list">
@@ -134,7 +182,7 @@ export default function CanvasWidgetManager() {
           {selected && <CanvasWidgetEditor key={selected.id} widget={selected} />}
           {!!s.widgets.length && (
             <p className="canvas-help">
-              列表顶部显示在最前面。完成编辑后，组件不会阻挡角色交互。布局与计数自动保存在当前设备。
+              列表顶部显示在最前面；在画布上点选或拖动卡片会自动置顶。完成后组件不阻挡角色交互，布局与计数自动保存在本机。
             </p>
           )}
         </>

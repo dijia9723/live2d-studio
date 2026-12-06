@@ -19,23 +19,25 @@ export default function StageHTMLPresetGrid({
     <div className="stage-html-presets">
       <h4 className="panel-label">{label}</h4>
       <div className="stage-html-preset-grid">
-        {presets.map((preset) => (
-          <div key={preset.id} className="stage-html-preset">
-            <div className="stage-html-preset-preview">
-              <StageHTMLFrame title={preset.name} source={preset.source} preview />
+        {presets
+          .filter((preset) => !preset.legacy || preset.id === selectedID)
+          .map((preset) => (
+            <div key={preset.id} className="stage-html-preset">
+              <div className="stage-html-preset-preview">
+                <StageHTMLFrame title={preset.name} source={preset.source} preview />
+              </div>
+              <button
+                type="button"
+                className="stage-html-preset-name"
+                aria-pressed={preset.id === selectedID}
+                disabled={disabled}
+                onClick={() => onSelect(preset.id)}
+              >
+                {preset.name}
+                {preset.id === selectedID && <Check size={12} aria-hidden="true" />}
+              </button>
             </div>
-            <button
-              type="button"
-              className="stage-html-preset-name"
-              aria-pressed={preset.id === selectedID}
-              disabled={disabled}
-              onClick={() => onSelect(preset.id)}
-            >
-              {preset.name}
-              {preset.id === selectedID && <Check size={12} aria-hidden="true" />}
-            </button>
-          </div>
-        ))}
+          ))}
       </div>
     </div>
   )

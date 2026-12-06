@@ -80,9 +80,11 @@ function rememberConversation(id: string | null) {
 async function restoreConversation(conversations: Conversation[], handoff: URLSearchParams) {
   try {
     const fromWindow = handoff.has('character')
-    const id = fromWindow ? handoff.get('conversation') : workbenchSession()?.getItem(activeConversationKey)
-    const conversation = conversations.find((item) =>
-      item.id === id && (!fromWindow || item.character_id === handoff.get('character')),
+    const id = fromWindow
+      ? handoff.get('conversation')
+      : workbenchSession()?.getItem(activeConversationKey)
+    const conversation = conversations.find(
+      (item) => item.id === id && (!fromWindow || item.character_id === handoff.get('character')),
     )
     if (conversation) return { conversation, messages: await api.messages(conversation.id) }
   } catch {
@@ -120,6 +122,7 @@ export const useStudio = create<State>()(
       overlayAssetID: null,
       overlayOpacity: 0.7,
       overlayBlendMode: 'screen',
+      overlayLayer: 'front',
       zoom: 1,
       modelPosition: defaultModelPosition,
       modelZoomLimits: defaultModelZoomLimits,
@@ -132,7 +135,9 @@ export const useStudio = create<State>()(
         set({
           ...p,
           ...(p.zoom !== undefined && { zoom: clampModelZoom(p.zoom, modelZoomLimits) }),
-          ...(p.modelPosition && { modelPosition: clampModelPosition(p.modelPosition, modelDragLimits) }),
+          ...(p.modelPosition && {
+            modelPosition: clampModelPosition(p.modelPosition, modelDragLimits),
+          }),
         })
       },
       setModelZoomLimits: (limits) => {
@@ -188,7 +193,8 @@ export const useStudio = create<State>()(
           if (fromWindow) {
             rememberConversation(restored.conversation?.id ?? null)
             // 交接完成后由本窗口管理会话，普通页面刷新继续使用已保存的选择。
-            for (const key of ['switch', 'character', 'conversation']) address.searchParams.delete(key)
+            for (const key of ['switch', 'character', 'conversation'])
+              address.searchParams.delete(key)
             window.history.replaceState(window.history.state, '', address)
           }
         } catch (e) {
@@ -271,6 +277,7 @@ export const useStudio = create<State>()(
         overlayAssetID: s.overlayAssetID,
         overlayOpacity: s.overlayOpacity,
         overlayBlendMode: s.overlayBlendMode,
+        overlayLayer: s.overlayLayer ?? 'front',
         zoom: s.zoom,
         modelPosition: s.modelPosition,
         modelZoomLimits: s.modelZoomLimits,

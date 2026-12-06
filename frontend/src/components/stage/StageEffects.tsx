@@ -1,108 +1,95 @@
 /**
- * 文件职责：舞台氛围特效层（樱花/星光/萤火/光晕/轻雪）。
- * 粒子位置由确定性哈希生成，避免重渲染时粒子跳动。
+ * 文件职责：舞台氛围特效层。
+ * 使用本地生成的高质量光效图，配合缓慢漂移与明暗变化；强度由用户控制。
  */
 import type { CSSProperties } from 'react'
+import petals from '../../assets/builtins/petals.webp'
+import petalsThumb from '../../assets/builtins/petals-thumb.webp'
+import stardust from '../../assets/builtins/stardust.webp'
+import stardustThumb from '../../assets/builtins/stardust-thumb.webp'
+import fireflies from '../../assets/builtins/fireflies.webp'
+import firefliesThumb from '../../assets/builtins/fireflies-thumb.webp'
+import snow from '../../assets/builtins/snow.webp'
+import snowThumb from '../../assets/builtins/snow-thumb.webp'
+import aurora from '../../assets/builtins/aurora.webp'
+import auroraThumb from '../../assets/builtins/aurora-thumb.webp'
 
 export const effectPresets = [
   {
     id: 'sakura',
     name: '樱花飘落',
-    description: '轻柔花瓣随风打转，留一点春日的浪漫。',
+    description: '立体花瓣缓缓掠过舞台，保留春日的浪漫。',
     icon: '✿',
+    image: petals,
+    thumbnail: petalsThumb,
+    motion: 'fall',
+    blend: 'screen',
   },
   {
     id: 'stars',
-    name: '星光闪烁',
-    description: '细碎星芒明灭，为陪伴添一点闪亮。',
+    name: '鎏金星尘',
+    description: '细碎星芒与金紫微光，营造轻盈的梦幻感。',
     icon: '✧',
+    image: stardust,
+    thumbnail: stardustThumb,
+    motion: 'drift',
+    blend: 'screen',
   },
   {
     id: 'fireflies',
     name: '萤火流光',
-    description: '温暖的小小光点，缓慢漂游在你身边。',
+    description: '温暖光点在夜色中缓慢漂浮。',
     icon: '✺',
+    image: fireflies,
+    thumbnail: firefliesThumb,
+    motion: 'rise',
+    blend: 'screen',
+    tone: 'fireflies',
   },
   {
     id: 'aura',
-    name: '柔和光晕',
-    description: '淡紫与蜜桃色的柔光，在舞台边缘轻轻呼吸。',
+    name: '极光柔晕',
+    description: '薰衣草与香槟色光晕在边缘轻轻呼吸。',
     icon: '◌',
+    image: aurora,
+    thumbnail: auroraThumb,
+    motion: 'breathe',
+    blend: 'screen',
+    tone: 'aura',
   },
   {
     id: 'snow',
     name: '轻雪纷飞',
-    description: '透亮雪粒悠然落下，像一个安静的冬日。',
+    description: '透亮雪粒与柔焦光斑，带来安静的冬日。',
     icon: '❄',
+    image: snow,
+    thumbnail: snowThumb,
+    motion: 'fall',
+    blend: 'screen',
+    tone: 'snow',
   },
 ] as const
+
+export type StageEffectLayer = 'behind' | 'front'
 
 export interface StageEffect {
   id: string
   enabled: boolean
   intensity: number
+  layer?: StageEffectLayer
 }
 
-const particleCounts: Record<string, number> = {
-  sakura: 20,
-  stars: 22,
-  fireflies: 18,
-  aura: 3,
-  snow: 40,
-}
-
-// 稳定的整数哈希让粒子在重渲染与强度变化时保持原位，渲染过程中不调用 Math.random()。
-function sample(seed: number) {
-  let value = Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b)
-  value = Math.imul(value ^ (value >>> 13), 0xc2b2ae35)
-  return ((value ^ (value >>> 16)) >>> 0) / 0x100000000
-}
-
-// 根据特效类型与粒子序号生成 CSS 变量，控制位置/大小/时长/漂移等外观。
-function particleStyle(id: string, index: number): CSSProperties {
-  const salt = effectPresets.findIndex((effect) => effect.id === id) * 71 + 1
-  const seed = index * 17 + salt
-  const x = sample(seed)
-  const y = sample(seed + 3)
-  const variation = sample(seed + 7)
-  const duration =
-    id === 'sakura'
-      ? 11 + variation * 10
-      : id === 'snow'
-        ? 9 + variation * 12
-        : id === 'fireflies'
-          ? 5 + variation * 6
-          : 2.4 + variation * 3.5
-  const size =
-    id === 'sakura'
-      ? 6 + variation * 7
-      : id === 'snow'
-        ? 2 + variation * 4
-        : id === 'fireflies'
-          ? 3 + variation * 3
-          : 5 + variation * 9
-  return {
-    '--particle-x': `${(x * 96 + 2).toFixed(2)}%`,
-    '--particle-y': `${(y * 94 + 3).toFixed(2)}%`,
-    '--particle-size': `${size.toFixed(2)}px`,
-    '--particle-drift': `${((sample(seed + 11) - 0.5) * 90).toFixed(2)}px`,
-    '--particle-float': `${(-18 - variation * 28).toFixed(2)}px`,
-    '--particle-duration': `${duration.toFixed(2)}s`,
-    '--particle-delay': `${(-duration * sample(seed + 5)).toFixed(2)}s`,
-    '--particle-turn': `${(variation * 360).toFixed(2)}deg`,
-    '--particle-opacity': (0.48 + variation * 0.48).toFixed(2),
-    '--particle-blur': index % 7 === 0 ? '0.8px' : '0px',
-  } as CSSProperties
-}
-
-/**
- * @param effects 已持久化的特效设置；仅渲染已开启且强度大于 0 的预设
- */
-export default function StageEffects({ effects }: { effects: StageEffect[] }) {
-  // 过滤并钳制强度，未知或关闭的预设不会产生 DOM。
+export default function StageEffects({
+  effects,
+  layer = 'behind',
+}: {
+  effects: StageEffect[]
+  layer?: StageEffectLayer
+}) {
   const activeEffects = effectPresets.flatMap((preset) => {
     const setting = effects.find((effect) => effect.id === preset.id && effect.enabled)
     if (!setting) return []
+    if ((setting.layer ?? 'behind') !== layer) return []
     const intensity = Number.isFinite(setting.intensity)
       ? Math.max(0, Math.min(1, setting.intensity))
       : 0.5
@@ -111,30 +98,33 @@ export default function StageEffects({ effects }: { effects: StageEffect[] }) {
   if (!activeEffects.length) return null
 
   return (
-    <div className="stage-effects" aria-hidden="true">
-      {activeEffects.map((effect) => {
-        const count =
-          effect.id === 'aura'
-            ? particleCounts.aura
-            : Math.ceil(particleCounts[effect.id] * (0.25 + effect.intensity * 0.75))
-        return (
-          <div
-            className={`stage-effect stage-effect--${effect.id}`}
-            key={effect.id}
-            style={{ '--effect-strength': effect.intensity } as CSSProperties}
-          >
-            {Array.from({ length: count }, (_, index) => (
-              <i
-                className="stage-effect-particle"
-                key={index}
-                style={particleStyle(effect.id, index)}
-              >
-                <b />
-              </i>
-            ))}
-          </div>
-        )
-      })}
+    <div className={`stage-effects stage-effects--${layer}`} aria-hidden="true">
+      {activeEffects.map((effect, index) => (
+        <div
+          key={effect.id}
+          className={`stage-effect stage-effect--${effect.id} stage-effect--${effect.motion}`}
+          style={
+            {
+              '--effect-strength': effect.intensity,
+              '--effect-delay': `${index * -3.7}s`,
+              mixBlendMode: effect.blend,
+            } as CSSProperties
+          }
+        >
+          <img
+            className="stage-effect-image stage-effect-image--back"
+            src={effect.image}
+            alt=""
+            draggable={false}
+          />
+          <img
+            className="stage-effect-image stage-effect-image--front"
+            src={effect.image}
+            alt=""
+            draggable={false}
+          />
+        </div>
+      ))}
     </div>
   )
 }

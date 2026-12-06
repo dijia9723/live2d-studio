@@ -1,5 +1,17 @@
 /** 文件职责：画布内的插入菜单与布局编辑开关。 */
-import { Braces, Check, MousePointer2, Plus, SlidersHorizontal, Type } from 'lucide-react'
+import {
+  Braces,
+  Check,
+  Clock3,
+  Code2,
+  Columns2,
+  MessageSquareText,
+  MousePointer2,
+  Plus,
+  Radio,
+  SlidersHorizontal,
+  Type,
+} from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,12 +20,13 @@ import {
 } from '../ui/dropdown-menu'
 import { useCanvas } from '../../store/canvas'
 import { maxCanvasWidgets } from '../../utils/canvas'
+import type { CanvasInsertPreset } from '../../types/canvas'
 
 /** onOpen 打开右侧组件管理。 */
 export default function CanvasToolbar({ onOpen }: { onOpen: () => void }) {
   const s = useCanvas()
-  const add = (kind: 'title' | 'html') => {
-    s.addWidget(kind)
+  const add = (preset: CanvasInsertPreset) => {
+    s.addWidget(preset)
     onOpen()
   }
   return (
@@ -38,10 +51,45 @@ export default function CanvasToolbar({ onOpen }: { onOpen: () => void }) {
           </DropdownMenuItem>
           <DropdownMenuItem
             disabled={s.widgets.length >= maxCanvasWidgets}
-            onSelect={() => add('html')}
+            onSelect={() => add('counter')}
           >
             <Braces size={15} />
-            插入 HTML 计数组件
+            插入计数卡片
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={s.widgets.length >= maxCanvasWidgets}
+            onSelect={() => add('double')}
+          >
+            <Columns2 size={15} />
+            插入双数据卡
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={s.widgets.length >= maxCanvasWidgets}
+            onSelect={() => add('clock')}
+          >
+            <Clock3 size={15} />
+            插入时钟
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={s.widgets.length >= maxCanvasWidgets}
+            onSelect={() => add('status')}
+          >
+            <Radio size={15} />
+            插入直播状态
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={s.widgets.length >= maxCanvasWidgets}
+            onSelect={() => add('note')}
+          >
+            <MessageSquareText size={15} />
+            插入留言便签
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={s.widgets.length >= maxCanvasWidgets}
+            onSelect={() => add('html')}
+          >
+            <Code2 size={15} />
+            插入 HTML 卡片
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={onOpen}>
             <SlidersHorizontal size={15} />
