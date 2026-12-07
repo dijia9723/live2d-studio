@@ -54,6 +54,8 @@ export interface LiveState {
   config: LiveConfig
   session_id: string
   running: boolean
+  /** 本场录制开始时间；用于 LIVE 组件计时。 */
+  started_at?: string
   busy: boolean
   title?: string
   phase: 'stopped' | 'checking' | 'waiting' | 'connecting' | 'live' | 'retrying'
@@ -103,7 +105,10 @@ export const liveAPI = {
   async stop(): Promise<LiveState> {
     return (await http.post('/live/stop')).data.data
   },
-  async sessions(page: number, signal: AbortSignal): Promise<{ sessions: LiveSession[]; has_more: boolean }> {
+  async sessions(
+    page: number,
+    signal: AbortSignal,
+  ): Promise<{ sessions: LiveSession[]; has_more: boolean }> {
     return (await http.get('/live/sessions', { params: { page }, signal })).data.data
   },
   async session(id: string, signal: AbortSignal): Promise<LiveSessionDetails> {

@@ -6,6 +6,7 @@ import type {
   CanvasRect,
   CanvasResizeDirection,
 } from '../types/canvas'
+import type { LiveState } from '../api/live'
 
 export const maxCanvasWidgets = 50
 export const maxCanvasCounters = 50
@@ -20,21 +21,43 @@ export const canvasPresetSizes: Record<CanvasInsertPreset, Pick<CanvasRect, 'wid
   status: { width: 37, height: 10 },
   note: { width: 42, height: 24 },
   html: { width: 48, height: 21 },
+  stats: { width: 57, height: 12 },
+  fund: { width: 37, height: 15 },
+  liveClock: { width: 36, height: 10 },
+  giftMenu: { width: 43, height: 37 },
+  giftThanks: { width: 39, height: 12 },
+  welcome: { width: 72, height: 9 },
+  danmaku: { width: 61, height: 9 },
+  commands: { width: 34, height: 25 },
 }
 
 export const canvasInsertOptions: Array<{
   id: CanvasInsertPreset
   name: string
   description: string
+  group: 'basic' | 'live'
 }> = [
-  { id: 'title', name: '标题文字', description: '舞台标语与说明' },
-  { id: 'counter', name: '数据卡片', description: '实时计数与目标' },
-  { id: 'double', name: '双数据卡', description: '两组统计并排' },
-  { id: 'clock', name: '时钟卡片', description: '本地时间与日期' },
-  { id: 'status', name: '状态标签', description: '直播与在线状态' },
-  { id: 'note', name: '留言便签', description: '公告与直播须知' },
-  { id: 'html', name: 'HTML 卡片', description: '自由样式与内容' },
+  { id: 'title', name: '标题文字', description: '舞台标语与说明', group: 'basic' },
+  { id: 'counter', name: '数据卡片', description: '实时计数与目标', group: 'basic' },
+  { id: 'double', name: '双数据卡', description: '两组统计并排', group: 'basic' },
+  { id: 'clock', name: '时钟卡片', description: '本地时间与日期', group: 'basic' },
+  { id: 'status', name: '状态标签', description: '直播与在线状态', group: 'basic' },
+  { id: 'note', name: '留言便签', description: '公告与直播须知', group: 'basic' },
+  { id: 'html', name: 'HTML 卡片', description: '自由样式与内容', group: 'basic' },
+  { id: 'stats', name: '互动统计', description: '真实互动与进场数据', group: 'live' },
+  { id: 'fund', name: '干饭基金', description: '基金与入账双计数', group: 'live' },
+  { id: 'liveClock', name: 'LIVE 时钟', description: '直播计时风格', group: 'live' },
+  { id: 'giftThanks', name: '礼物感谢', description: '显示最新礼物', group: 'live' },
+  { id: 'giftMenu', name: '礼物玩法表', description: '礼物与动作对照', group: 'live' },
+  { id: 'welcome', name: '进场欢迎', description: '自动读取进场观众', group: 'live' },
+  { id: 'danmaku', name: '互动弹幕条', description: '显示最新弹幕', group: 'live' },
+  { id: 'commands', name: '互动指令单', description: 'Wink、悄悄话等玩法', group: 'live' },
 ]
+
+export const canvasInsertGroups = [
+  { id: 'basic', name: '基础组件' },
+  { id: 'live', name: '直播互动' },
+] as const
 export const bindingAliasPattern = /^[A-Za-z][A-Za-z0-9_]{0,31}$/
 const limit = 1e12
 const numberFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 })
@@ -158,13 +181,184 @@ export const announcementHTML = `<style>
 </style>
 <div class="note"><span class="eyebrow">TODAY&apos;S NOTE</span><strong class="title">今晚也一起度过吧</strong><p class="text">聊天、唱歌，或者只是安静地陪着你。<br>有什么想说的，随时告诉我。</p><span class="footer"><i></i>欢迎来到我的小天地</span></div>`
 
+const liveFont = "'DM Sans','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif"
+const livePanel = 'linear-gradient(135deg,rgba(20,20,27,.88),rgba(14,14,20,.76))'
+const liveBorder = '1px solid rgba(255,255,255,.1)'
+const liveShadow = '0 12px 30px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.05)'
+
+/**
+ * 直播组件只读取本机后端已经归一化的事件，不使用 mock 观众或互动数字。
+ * 最近一条对应事件不存在时保留明确的等待文案。
+ */
+export function liveCanvasValues(state: LiveState | undefined, now = Date.now()) {
+  const events = state?.events ?? []
+  const latest = (kind: 'chat' | 'gift' | 'enter') =>
+    [...events].reverse().find((event) => event.kind === kind)
+  const gift = latest('gift')
+  const enter = latest('enter')
+  const chat = latest('chat')
+  const startedAt = Date.parse(state?.started_at ?? '')
+  const elapsed = Number.isFinite(startedAt) ? Math.max(0, now - startedAt) : 0
+  const total = Object.values(state?.counts ?? {}).reduce((sum, value) => sum + (value ?? 0), 0)
+  return {
+    interactions: formatCounter(total),
+    visits: formatCounter(state?.counts?.enter ?? 0),
+    gifts: formatCounter(state?.counts?.gift ?? 0),
+    likes: formatCounter(state?.counts?.like ?? 0),
+    gift: gift?.text || '等待第一份礼物',
+    viewer: gift?.viewer || '',
+    thanks: gift?.viewer ? `谢谢 ${gift.viewer}` : '收到礼物后自动感谢',
+    giftCount: gift ? `×${formatCounter(gift.count)}` : '',
+    welcome: enter?.viewer || '第一位进场的朋友',
+    chat: chat?.text || '等待观众发弹幕…',
+    chatViewer: chat?.viewer || '直播间',
+    liveElapsed: formatLiveElapsed(elapsed),
+  }
+}
+
+function formatLiveElapsed(milliseconds: number) {
+  const seconds = Math.floor(milliseconds / 1000)
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map((value) => String(value).padStart(2, '0'))
+    .join(':')
+}
+
+/** 直播变量与计数共用 {{name}} 语法，不计入计数器绑定检查。 */
+const liveValueNames = new Set([
+  'interactions',
+  'visits',
+  'gifts',
+  'likes',
+  'gift',
+  'viewer',
+  'thanks',
+  'giftCount',
+  'welcome',
+  'chat',
+  'chatViewer',
+  'liveElapsed',
+])
+
+export const liveStatsHTML = `<style>
+.stats { display:flex; gap:clamp(7px,1.3vmin,12px); height:100%; font-family:${liveFont}; color:#fff; }
+.stat { position:relative; flex:1; min-width:0; display:flex; align-items:center; gap:clamp(8px,1.5vmin,13px); padding:clamp(9px,1.7vmin,15px) clamp(12px,2.2vmin,19px); overflow:hidden; border:${liveBorder}; border-radius:15px; background:${livePanel}; box-shadow:${liveShadow}; backdrop-filter:blur(16px); }
+.stat::after { content:''; position:absolute; inset:-80% -20% auto auto; width:60%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,rgba(139,124,246,.16),transparent 70%); }
+.mark { display:grid; place-items:center; width:clamp(25px,3.8vmin,35px); aspect-ratio:1; flex:none; border-radius:10px; background:#8b7cf626; color:#c7bcff; font-size:clamp(10px,1.4vmin,12px); }
+.copy { display:flex; align-items:baseline; gap:8px; min-width:0; white-space:nowrap; }
+.label { color:#d7d2e4; font-size:clamp(10px,1.55vmin,13px); font-weight:600; }
+.sub { color:#ffffff55; font-size:clamp(8px,1.15vmin,10px); }
+.value { margin-left:auto; font-size:clamp(20px,3.7vmin,31px); line-height:1; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+</style>
+<div class="stats"><div class="stat"><span class="mark">互</span><span class="copy"><span class="label">本场互动</span></span><strong class="value">{{interactions}}</strong></div><div class="stat"><span class="mark">客</span><span class="copy"><span class="label">来过的人</span><small class="sub">进场人次</small></span><strong class="value">{{visits}}</strong></div></div>`
+
+export const liveFundHTML = `<style>
+.fund { height:100%; display:flex; flex-direction:column; justify-content:center; gap:clamp(7px,1.3vmin,11px); padding:clamp(11px,2vmin,17px) clamp(13px,2.3vmin,20px); border:${liveBorder}; border-radius:16px; background:${livePanel}; box-shadow:${liveShadow}; backdrop-filter:blur(16px); color:#fff; font-family:${liveFont}; }
+.row { display:flex; align-items:center; gap:9px; min-width:0; }
+.mark { width:8px; height:8px; flex:none; border-radius:50%; background:#f0b45e; box-shadow:0 0 10px #f0b45e88; }
+.row:last-child .mark { background:#7ee0b0; box-shadow:0 0 10px #7ee0b088; }
+.label { color:#b9b3c5; font-size:clamp(9px,1.35vmin,12px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.value { margin-left:auto; font-size:clamp(16px,2.8vmin,23px); font-weight:700; font-variant-numeric:tabular-nums; color:#f4cf83; }
+.row:last-child .value { color:#9ce8c3; font-size:clamp(13px,2.2vmin,18px); }
+.sub { color:#ffffff55; font-size:clamp(8px,1.1vmin,10px); }
+</style>
+<div class="fund"><div class="row"><i class="mark"></i><span class="label">{{count.label}}</span><strong class="value">{{count}}</strong></div><div class="row"><i class="mark"></i><span class="label">{{second.label}}</span><small class="sub">本场</small><strong class="value">{{second}}</strong></div></div>`
+
+export const liveClockHTML = `<style>
+.live { height:100%; display:flex; align-items:center; gap:clamp(9px,1.6vmin,14px); padding:clamp(8px,1.5vmin,13px) clamp(14px,2.5vmin,21px); width:max-content; min-width:100%; border:${liveBorder}; border-radius:999px; background:rgba(14,14,19,.84); box-shadow:${liveShadow}; backdrop-filter:blur(14px); color:#fff; font-family:${liveFont}; }
+.dot { width:clamp(7px,1.1vmin,10px); aspect-ratio:1; border-radius:50%; background:#ff6377; box-shadow:0 0 12px #ff6377aa; }
+.name { font-size:clamp(13px,2.1vmin,18px); font-weight:750; letter-spacing:.06em; }
+.time { color:#e7e2ef; font-size:clamp(13px,2.1vmin,18px); font-variant-numeric:tabular-nums; letter-spacing:.03em; }
+</style>
+<div class="live"><i class="dot"></i><strong class="name">LIVE</strong><span class="time">{{liveElapsed}}</span></div>`
+
+export const giftThanksHTML = `<style>
+.thanks { position:relative; height:100%; display:flex; align-items:center; gap:clamp(10px,1.8vmin,16px); padding:clamp(10px,1.8vmin,16px) clamp(13px,2.3vmin,20px); overflow:hidden; border:1px solid rgba(255,143,168,.18); border-radius:16px; background:linear-gradient(135deg,rgba(43,26,35,.9),rgba(19,17,25,.82)); box-shadow:${liveShadow}; backdrop-filter:blur(16px); color:#fff; font-family:${liveFont}; }
+.thanks::after { content:''; position:absolute; right:-15%; top:-90%; width:55%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,#ff8fa82b,transparent 70%); }
+.mark { position:relative; z-index:1; display:grid; place-items:center; width:clamp(31px,4.8vmin,43px); aspect-ratio:1; flex:none; border-radius:50%; background:linear-gradient(145deg,#ff8fa8,#b85c83); color:#fff; font-size:clamp(11px,1.7vmin,14px); box-shadow:0 0 18px #ff8fa833; }
+.copy { position:relative; z-index:1; display:flex; flex-direction:column; gap:4px; min-width:0; }
+.name { color:#fff; font-size:clamp(12px,1.9vmin,16px); font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.message { color:#ff9db4; font-size:clamp(11px,1.75vmin,15px); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.count { position:relative; z-index:1; margin-left:auto; color:#ffd6a0; font-size:clamp(12px,1.8vmin,16px); white-space:nowrap; }
+</style>
+<div class="thanks"><span class="mark">礼</span><div class="copy"><strong class="name">{{gift}}</strong><span class="message">{{thanks}}</span></div><span class="count">{{giftCount}}</span></div>`
+
+const giftMenuRows: Array<[string, string, string]> = [
+  ['人气票', '吃白饭', '票'],
+  ['小心心', '舞狮头', '心'],
+  ['玫瑰', '吹气球', '玫'],
+  ['大啤酒', '骑木马', '酒'],
+  ['棒棒糖', '玩水枪', '糖'],
+  ['加油鸭', '变鸽子', '鸭'],
+  ['亲吻', '荡秋千', '吻'],
+  ['捏捏小脸', '放烟花', '脸'],
+  ['墨镜', '贴屏挥爪', '镜'],
+]
+
+export const giftMenuHTML = `<style>
+.menu { height:100%; padding:clamp(11px,1.9vmin,17px) clamp(12px,2.1vmin,18px); border:${liveBorder}; border-radius:17px; background:${livePanel}; box-shadow:${liveShadow}; backdrop-filter:blur(17px); color:#fff; font-family:${liveFont}; overflow:hidden; }
+.head { display:flex; justify-content:space-between; align-items:center; margin-bottom:clamp(7px,1.2vmin,11px); color:#ffffff70; font-size:clamp(8px,1.15vmin,10px); letter-spacing:.12em; }
+.rows { display:grid; grid-template-columns:1fr 1fr; column-gap:clamp(14px,2.8vmin,25px); row-gap:clamp(5px,1.05vmin,9px); }
+.row { display:flex; align-items:center; gap:7px; min-width:0; font-size:clamp(9px,1.45vmin,12px); white-space:nowrap; }
+.row:nth-child(2n) { color:#f2d58c; }
+.mark { display:grid; place-items:center; width:clamp(17px,2.5vmin,22px); aspect-ratio:1; flex:none; border-radius:6px; background:linear-gradient(145deg,#8b7cf633,#ff8fa824); color:#d7c8ff; font-size:clamp(7px,1vmin,9px); }
+.gift { color:#d9d3e5; overflow:hidden; text-overflow:ellipsis; }
+.action { margin-left:auto; color:#e8cd88; overflow:hidden; text-overflow:ellipsis; }
+.foot { margin-top:clamp(7px,1.2vmin,11px); padding-top:7px; border-top:1px solid #ffffff0c; color:#ffffff38; font-size:clamp(7px,1vmin,9px); }
+</style>
+<div class="menu"><div class="head"><span>礼物</span><span>互动玩法</span></div><div class="rows">${giftMenuRows
+  .map(
+    ([gift, action, mark]) =>
+      `<div class="row"><i class="mark">${mark}</i><span class="gift">${gift}</span><span class="action">${action}</span></div>`,
+  )
+  .join('')}</div><div class="foot">玩法展示卡片 · 文案可在 HTML 中自由修改</div></div>`
+
+export const liveWelcomeHTML = `<style>
+.welcome { height:100%; display:flex; align-items:center; gap:clamp(8px,1.5vmin,13px); padding:0 clamp(8px,1.5vmin,14px); border:1px solid rgba(255,255,255,.08); border-radius:14px; background:linear-gradient(90deg,rgba(17,17,24,.82),rgba(17,17,24,.58)); color:#fff; font-family:${liveFont}; text-shadow:0 3px 12px #0009; overflow:hidden; }
+.mark { display:grid; place-items:center; width:clamp(25px,3.8vmin,34px); aspect-ratio:1; flex:none; border:1px solid #ffffff26; border-radius:50%; background:#17171c99; color:#c9bcff; font-size:clamp(10px,1.5vmin,12px); backdrop-filter:blur(10px); }
+.text { min-width:0; font-size:clamp(13px,2.25vmin,19px); font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.name { color:#d6c9ff; }
+.tail { color:#ffffffb8; font-weight:500; }
+</style>
+<div class="welcome"><span class="mark">迎</span><div class="text"><span class="name">{{welcome}}</span><span class="tail"> · 进场后自动欢迎</span></div></div>`
+
+export const liveDanmakuHTML = `<style>
+.bar { height:100%; display:flex; align-items:center; gap:clamp(9px,1.6vmin,14px); padding:clamp(7px,1.3vmin,11px) clamp(11px,2vmin,17px); overflow:hidden; border:1px solid rgba(183,167,255,.2); border-radius:999px; background:rgba(20,18,31,.8); box-shadow:${liveShadow}; backdrop-filter:blur(15px); color:#fff; font-family:${liveFont}; }
+.badge { flex:none; padding:4px 8px; border-radius:999px; background:linear-gradient(135deg,#7667d9,#9a70c7); font-size:clamp(8px,1.15vmin,10px); font-weight:650; }
+.viewer { flex:none; max-width:28%; color:#c9bcff; font-size:clamp(9px,1.35vmin,12px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.text { min-width:0; color:#ffffffb8; font-size:clamp(10px,1.5vmin,13px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+</style>
+<div class="bar"><span class="badge">互动弹幕</span><strong class="viewer">{{chatViewer}}</strong><span class="text">{{chat}}</span></div>`
+
+const commandRows: Array<[string, string]> = [
+  ['Wink', '眨眼互动'],
+  ['认识 DJ', '音乐点名'],
+  ['动态壁纸 DJ', '场景切换'],
+  ['悄悄话', '静音说说'],
+  ['回家', '欢迎回家'],
+]
+
+export const commandListHTML = `<style>
+.commands { height:100%; display:flex; flex-direction:column; justify-content:center; gap:clamp(7px,1.4vmin,11px); padding:clamp(12px,2.2vmin,19px); border:${liveBorder}; border-radius:17px; background:${livePanel}; box-shadow:${liveShadow}; backdrop-filter:blur(16px); color:#fff; font-family:${liveFont}; }
+.head { color:#c8b9ff; font-size:clamp(9px,1.3vmin,11px); letter-spacing:.14em; margin-bottom:2px; }
+.row { display:flex; align-items:center; gap:9px; font-size:clamp(10px,1.55vmin,13px); }
+.dot { width:6px; height:6px; flex:none; border-radius:50%; background:#ff8fa8; box-shadow:0 0 8px #ff8fa866; }
+.name { color:#e4deef; }
+.desc { margin-left:auto; color:#ffffff45; font-size:clamp(8px,1.1vmin,10px); }
+</style>
+<div class="commands"><div class="head">互动指令 / EFFECTS</div>${commandRows
+  .map(
+    ([name, desc], index) =>
+      `<div class="row"><i class="dot" style="background:${index % 2 ? '#a99fff' : '#ff8fa8'}"></i><span class="name">${name}</span><span class="desc">${desc}</span></div>`,
+  )
+  .join('')}</div>`
+
 /** 收集模板变量名，用于提示遗漏的计数绑定。 */
 export function templateAliases(html: string) {
   return [
     ...new Set(
       [...html.matchAll(/\{\{\s*([A-Za-z][A-Za-z0-9_]*)(?:\.(?:label|raw))?\s*\}\}/g)]
         .map((match) => match[1])
-        .filter((alias) => alias !== 'time' && alias !== 'date'),
+        .filter((alias) => alias !== 'time' && alias !== 'date' && !liveValueNames.has(alias)),
     ),
   ]
 }
@@ -187,6 +381,7 @@ export function bindCanvasText(
   bindings: CanvasBinding[],
   counters: CanvasCounter[],
   now: number,
+  liveValues: Record<string, string> = {},
 ) {
   const builtins: Record<string, string> = {
     time: clockTimeFormat.format(now),
@@ -197,6 +392,7 @@ export function bindCanvasText(
     .replace(
       /\{\{\s*([A-Za-z][A-Za-z0-9_]*)(?:\.(label|raw))?\s*\}\}/g,
       (_, alias: string, field?: string) => {
+        if (!field && Object.hasOwn(liveValues, alias)) return liveValues[alias]
         const binding = bindings.find((item) => item.alias === alias)
         const counter = counters.find((item) => item.id === binding?.counterID)
         if (!counter) return '—'

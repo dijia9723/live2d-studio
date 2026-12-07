@@ -10,9 +10,11 @@ import {
   ArrowUpToLine,
   Check,
   ChevronRight,
+  Gift,
   Image,
   LayoutTemplate,
   PanelsTopLeft,
+  Play,
   Plus,
   Search,
   Settings2,
@@ -24,7 +26,7 @@ import BackgroundManager from './BackgroundManager'
 import OverlayManager from './OverlayManager'
 import CanvasWidgetManager from '../canvas/CanvasWidgetManager'
 import StageTemplateManager from './StageTemplateManager'
-import { effectPresets } from './StageEffects'
+import { effectPresets, stageEffectPresets } from './StageEffects'
 import { Switch } from '../ui/switch'
 import { mediaURL } from '../../api/client'
 import { useStudio } from '../../store/studio'
@@ -166,12 +168,14 @@ export default function StageSettingsPanel({
   interaction,
   category: tab,
   onCategoryChange: setTab,
+  previewGift,
 }: {
   stageRef: RefObject<Live2DStageHandle | null>
   capabilities: Live2DCapabilities | null
   interaction: string
   category: string
   onCategoryChange: (category: string) => void
+  previewGift?: (effect: string, intensity?: number) => void
 }) {
   const s = useStudio()
   // 合并写入单个特效设置：不存在时创建，已存在时覆盖指定字段。
@@ -187,7 +191,9 @@ export default function StageSettingsPanel({
       ],
     })
   }
-  const activeEffects = s.effects.filter((effect) => effect.enabled).length
+  const activeEffects = s.effects.filter(
+    (effect) => effect.enabled && effectPresets.some((preset) => preset.id === effect.id),
+  ).length
   const totalEffects = activeEffects + (s.overlayAssetID ? 1 : 0)
   const currentCategory =
     stageCategories.find((category) => category.id === tab) ?? stageCategories[0]
@@ -311,89 +317,164 @@ export default function StageSettingsPanel({
             <button
               disabled={!activeEffects}
               onClick={() =>
-                s.patch({ effects: s.effects.map((effect) => ({ ...effect, enabled: false })) })
+                s.patch({
+                  effects: s.effects.map((effect) =>
+                    effectPresets.some((preset) => preset.id === effect.id)
+                      ? { ...effect, enabled: false }
+                      : effect,
+                  ),
+                })
               }
             >
               全部关闭
             </button>
           </div>
           <div className="effect-library">
-            {effectPresets.map((preset) => {
-              const effect = s.effects.find((item) => item.id === preset.id)
-              const enabled = effect?.enabled ?? false
-              return (
-                <div
-                  className={`effect-card effect-card-${preset.id} ${enabled ? 'enabled' : ''}`}
-                  key={preset.id}
-                >
-                  <div className="effect-card-top">
-                    <span className={`effect-preview effect-preview-${preset.id}`}>
-                      <img src={preset.thumbnail} alt="" loading="lazy" />
-                      <span className="effect-preview-shade" aria-hidden="true" />
-                      <span className="effect-preview-icon" aria-hidden="true">
-                        {preset.icon}
+            {stageEffectPresets
+              .filter((preset) => preset.category === 'ambient')
+              .map((preset) => {
+                const effect = s.effects.find((item) => item.id === preset.id)
+                const enabled = effect?.enabled ?? false
+                return (
+                  <div
+                    className={`effect-card effect-card-${preset.id} ${enabled ? 'enabled' : ''}`}
+                    key={preset.id}
+                  >
+                    <div className="effect-card-top">
+                      <span className={`effect-preview effect-preview-${preset.id}`}>
+                        <img src={preset.thumbnail} alt="" loading="lazy" />
+                        <span className="effect-preview-shade" aria-hidden="true" />
+                        <span className="effect-preview-icon" aria-hidden="true">
+                          {preset.icon}
+                        </span>
                       </span>
-                    </span>
-                    <div>
-                      <h4>{preset.name}</h4>
-                      <p>{preset.description}</p>
+                      <div>
+                        <h4>{preset.name}</h4>
+                        <p>{preset.description}</p>
+                      </div>
+                      <Switch
+                        aria-label={`启用${preset.name}`}
+                        className="ml-auto"
+                        checked={enabled}
+                        onCheckedChange={(checked) => setEffect(preset.id, { enabled: checked })}
+                      />
                     </div>
-                    <Switch
-                      aria-label={`启用${preset.name}`}
-                      className="ml-auto"
-                      checked={enabled}
-                      onCheckedChange={(checked) => setEffect(preset.id, { enabled: checked })}
-                    />
-                  </div>
-                  {enabled && (
-                    <div className="effect-settings">
-                      <label className="effect-intensity">
-                        效果强度
-                        <input
-                          type="range"
-                          min={0.1}
-                          max={1}
-                          step={0.1}
-                          value={effect?.intensity ?? 0.5}
-                          aria-label={`${preset.name}强度`}
-                          onChange={(e) =>
-                            setEffect(preset.id, { intensity: Number(e.target.value) })
-                          }
-                        />
-                        <span>{Math.round((effect?.intensity ?? 0.5) * 100)}%</span>
-                      </label>
-                      <div
-                        className="effect-layer-row"
-                        role="group"
-                        aria-label={`${preset.name}显示层级`}
-                      >
-                        <span>显示位置</span>
-                        <div className="effect-layer-options">
-                          <button
-                            type="button"
-                            aria-pressed={(effect?.layer ?? 'behind') === 'behind'}
-                            title="显示在背景与模型之间，不遮挡角色"
-                            onClick={() => setEffect(preset.id, { layer: 'behind' })}
-                          >
-                            <ArrowDownToLine size={12} />
-                            模型后方
-                          </button>
-                          <button
-                            type="button"
-                            aria-pressed={effect?.layer === 'front'}
-                            title="显示在模型前方、画布组件下方"
-                            onClick={() => setEffect(preset.id, { layer: 'front' })}
-                          >
-                            <ArrowUpToLine size={12} />
-                            模型前方
-                          </button>
+                    {enabled && (
+                      <div className="effect-settings">
+                        <label className="effect-intensity">
+                          效果强度
+                          <input
+                            type="range"
+                            min={0.1}
+                            max={1}
+                            step={0.1}
+                            value={effect?.intensity ?? 0.5}
+                            aria-label={`${preset.name}强度`}
+                            onChange={(e) =>
+                              setEffect(preset.id, { intensity: Number(e.target.value) })
+                            }
+                          />
+                          <span>{Math.round((effect?.intensity ?? 0.5) * 100)}%</span>
+                        </label>
+                        <div
+                          className="effect-layer-row"
+                          role="group"
+                          aria-label={`${preset.name}显示层级`}
+                        >
+                          <span>显示位置</span>
+                          <div className="effect-layer-options">
+                            <button
+                              type="button"
+                              aria-pressed={(effect?.layer ?? 'behind') === 'behind'}
+                              title="显示在背景与模型之间，不遮挡角色"
+                              onClick={() => setEffect(preset.id, { layer: 'behind' })}
+                            >
+                              <ArrowDownToLine size={12} />
+                              模型后方
+                            </button>
+                            <button
+                              type="button"
+                              aria-pressed={effect?.layer === 'front'}
+                              title="显示在模型前方、画布组件下方"
+                              onClick={() => setEffect(preset.id, { layer: 'front' })}
+                            >
+                              <ArrowUpToLine size={12} />
+                              模型前方
+                            </button>
+                          </div>
                         </div>
                       </div>
+                    )}
+                  </div>
+                )
+              })}
+          </div>
+          <div className="effects-heading gift-effects-heading">
+            <span className="panel-label">
+              <Gift size={13} /> 礼物特效 · 收到对应礼物自动播放
+            </span>
+          </div>
+          <p className="gift-effects-help">
+            开启匹配后，直播间接收到对应礼物会在舞台中央播放一次。强度同时影响粒子数量，可随时预览。
+          </p>
+          <div className="effect-library gift-effect-library">
+            {stageEffectPresets
+              .filter((preset) => preset.category === 'gift')
+              .map((preset) => {
+                const effect = s.effects.find((item) => item.id === preset.id)
+                const enabled = effect?.enabled ?? false
+                return (
+                  <div
+                    className={`effect-card gift-effect-card gift-effect-card-${preset.id} ${enabled ? 'enabled' : ''}`}
+                    key={preset.id}
+                  >
+                    <div className="effect-card-top">
+                      <span className={`effect-preview effect-preview-${preset.id}`}>
+                        <span className="gift-effect-emoji" aria-hidden="true">
+                          {preset.icon}
+                        </span>
+                      </span>
+                      <div>
+                        <h4>{preset.name}</h4>
+                        <p>{preset.description}</p>
+                      </div>
+                      <Switch
+                        aria-label={`收到礼物时播放${preset.name}`}
+                        className="ml-auto"
+                        checked={enabled}
+                        onCheckedChange={(checked) => setEffect(preset.id, { enabled: checked })}
+                      />
                     </div>
-                  )}
-                </div>
-              )
-            })}
+                    <div className="gift-effect-actions">
+                      <button
+                        type="button"
+                        className="canvas-small-button"
+                        disabled={!previewGift}
+                        onClick={() => previewGift?.(preset.id, effect?.intensity ?? 0.7)}
+                      >
+                        <Play size={12} /> 预览特效
+                      </button>
+                      {enabled && (
+                        <label className="effect-intensity">
+                          强度
+                          <input
+                            type="range"
+                            min={0.2}
+                            max={1}
+                            step={0.1}
+                            value={effect?.intensity ?? 0.7}
+                            aria-label={`${preset.name}强度`}
+                            onChange={(event) =>
+                              setEffect(preset.id, { intensity: Number(event.target.value) })
+                            }
+                          />
+                          <span>{Math.round((effect?.intensity ?? 0.7) * 100)}%</span>
+                        </label>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
           </div>
         </div>
         <div

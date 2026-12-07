@@ -48,6 +48,8 @@ import type { Live2DCapabilities } from '../../components/stage/Live2DStage'
 import StageSettingsPanel from '../../components/stage/StageSettingsPanel'
 import StageBackground from '../../components/stage/StageBackground'
 import StageEffects from '../../components/stage/StageEffects'
+import GiftEffects from '../../components/stage/GiftEffects'
+import type { GiftCue } from '../../components/stage/GiftEffects'
 import StageOverlay from '../../components/stage/StageOverlay'
 import { backgroundHTMLPresets } from '../../components/stage/stageHTMLPresets'
 import { findBuiltinBackground } from '../../components/stage/stageBuiltins'
@@ -73,6 +75,7 @@ import { useChat } from '../../hooks/useChat'
 import { useDesktopSnip } from '../../hooks/useDesktopSnip'
 import { useCameraTracking } from '../../hooks/useCameraTracking'
 import { useLiveMode } from '../../hooks/useLiveMode'
+import { giftEffectByID, matchGiftEffect, newGiftTriggers } from '../../utils/giftEffects'
 import { useStageFrame } from '../../hooks/useStageFrame'
 import { useStageOutput } from '../../hooks/useStageOutput'
 import { useStageHotkeys } from '../../hooks/useStageHotkeys'
@@ -235,6 +238,48 @@ export default function StudioPage() {
     speak: speakLive,
     stopSpeaking: stopLiveSpeech,
   })
+  const [giftCues, setGiftCues] = useState<GiftCue[]>([])
+  const giftCursor = useRef<{ session?: string; maxID: number }>({ maxID: 0 })
+  const giftCueKey = useRef(0)
+  const pushGiftCue = useCallback(
+    (
+      effect: string,
+      detail?: { viewer?: string; gift?: string; count?: number },
+      intensity?: number,
+    ) => {
+      if (!giftEffectByID.has(effect as GiftCue['effect'])) return
+      const setting = useStudio.getState().effects.find((item) => item.id === effect)
+      // 手动预览不受自动开关限制；直播礼物必须由用户在特效面板启用。
+      if (detail && !setting?.enabled) return
+      const strength = intensity ?? setting?.intensity ?? 0.7
+      giftCueKey.current += 1
+      setGiftCues((current) => [
+        ...current.slice(-5),
+        {
+          key: giftCueKey.current,
+          effect: effect as GiftCue['effect'],
+          viewer: detail?.viewer,
+          gift: detail?.gift,
+          count: detail?.count,
+          intensity: Math.max(0.2, Math.min(1, strength)),
+        },
+      ])
+    },
+    [],
+  )
+  useEffect(() => {
+    if (!live.state) return
+    const result = newGiftTriggers(
+      (live.state.events ?? []).filter((event) => event.kind === 'gift'),
+      giftCursor.current,
+      live.state.session_id,
+    )
+    giftCursor.current = result.cursor
+    for (const event of result.triggers) {
+      const effect = matchGiftEffect(event.text ?? '')
+      if (effect) pushGiftCue(effect, event)
+    }
+  }, [live.state, pushGiftCue])
   const activity = voice.listening
     ? '正在录音'
     : s.busy
@@ -505,6 +550,7 @@ export default function StudioPage() {
             interaction={interaction}
             category={stageCategory}
             onCategoryChange={setStageCategory}
+            previewGift={(effect, intensity) => pushGiftCue(effect, undefined, intensity)}
           />
         </aside>
         <section
@@ -608,7 +654,9 @@ export default function StudioPage() {
                 onInspect={inspectCanvas}
                 controlsVisible={showStageControls}
                 scale={stageFrame.contentScale}
+                liveState={live.state}
               />
+              <GiftEffects cues={giftCues} />
               {live.caption && (
                 <div className={`live-caption ${showStageControls ? '' : 'is-clean'}`}>
                   <p>{live.caption}</p>

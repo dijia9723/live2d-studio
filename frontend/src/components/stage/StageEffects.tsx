@@ -13,6 +13,7 @@ import snow from '../../assets/builtins/snow.webp'
 import snowThumb from '../../assets/builtins/snow-thumb.webp'
 import aurora from '../../assets/builtins/aurora.webp'
 import auroraThumb from '../../assets/builtins/aurora-thumb.webp'
+import { giftEffectDefinitions } from '../../utils/giftEffects'
 
 export const effectPresets = [
   {
@@ -69,6 +70,17 @@ export const effectPresets = [
     tone: 'snow',
   },
 ] as const
+
+export const stageEffectPresets = [
+  ...effectPresets.map((preset) => ({ ...preset, category: 'ambient' as const })),
+  ...giftEffectDefinitions.map((preset) => ({
+    id: preset.id,
+    name: preset.name,
+    description: preset.description,
+    icon: preset.icon,
+    category: 'gift' as const,
+  })),
+]
 
 export type StageEffectLayer = 'behind' | 'front'
 

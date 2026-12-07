@@ -1097,6 +1097,63 @@
   background: #1e2c3a;
   color: #82c8eb;
 }
+.gift-effects-heading {
+  margin: 22px 0 7px;
+  padding-top: 16px;
+  border-top: 1px solid #34303f;
+}
+.gift-effects-heading .panel-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #e2b9d0;
+}
+.gift-effects-help {
+  margin: 0 0 12px;
+  color: #7f7f8b;
+  font-size: 10px;
+  line-height: 1.7;
+}
+.gift-effect-card {
+  background: linear-gradient(145deg, #211b29, #191820);
+}
+.gift-effect-card.enabled {
+  border-color: #76506c;
+  background: linear-gradient(145deg, #291e2c, #1b1822);
+}
+.gift-effect-emoji {
+  position: relative;
+  z-index: 1;
+  font-size: 27px;
+  filter: drop-shadow(0 0 9px #ff8fa855);
+}
+.effect-preview-gift-rocket,
+.effect-preview-gift-car {
+  background: radial-gradient(circle at 50% 70%, #31516b, #15151d 70%);
+}
+.effect-preview-gift-carnival,
+.effect-preview-gift-heart {
+  background: radial-gradient(circle at 50% 60%, #5c294b, #19151f 72%);
+}
+.effect-preview-gift-castle,
+.effect-preview-gift-fireworks {
+  background: radial-gradient(circle at 50% 55%, #3d315f, #15151f 72%);
+}
+.gift-effect-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid #34303f;
+}
+.gift-effect-actions .canvas-small-button {
+  flex: none;
+}
+.gift-effect-actions .effect-intensity {
+  flex: 1;
+}
 .effect-card h4 {
   font-size: 13px;
   font-weight: 650;

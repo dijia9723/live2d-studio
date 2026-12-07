@@ -3,24 +3,36 @@ import { useState } from 'react'
 import type { DragEvent } from 'react'
 import {
   Braces,
+  ChartNoAxesColumnIncreasing,
   Check,
   Clock3,
   Code2,
   Columns2,
+  CircleDollarSign,
   Eye,
   EyeOff,
   GripVertical,
+  HandHeart,
+  ListOrdered,
   LockKeyhole,
   MessageSquareText,
+  MessagesSquare,
   MousePointer2,
   Radio,
+  ScrollText,
   Trash2,
   Type,
   Undo2,
   UnlockKeyhole,
+  UserRoundPlus,
 } from 'lucide-react'
 import { useCanvas } from '../../store/canvas'
-import { canvasDragMime, canvasInsertOptions, maxCanvasWidgets } from '../../utils/canvas'
+import {
+  canvasDragMime,
+  canvasInsertGroups,
+  canvasInsertOptions,
+  maxCanvasWidgets,
+} from '../../utils/canvas'
 import type { CanvasInsertPreset } from '../../types/canvas'
 import CanvasCounterManager from './CanvasCounterManager'
 import CanvasWidgetEditor from './CanvasWidgetEditor'
@@ -33,6 +45,14 @@ const presetIcons = {
   status: Radio,
   note: MessageSquareText,
   html: Code2,
+  stats: ChartNoAxesColumnIncreasing,
+  fund: CircleDollarSign,
+  liveClock: Radio,
+  giftMenu: ListOrdered,
+  giftThanks: HandHeart,
+  welcome: UserRoundPlus,
+  danmaku: MessagesSquare,
+  commands: ScrollText,
 } as const
 
 export default function CanvasWidgetManager() {
@@ -73,35 +93,47 @@ export default function CanvasWidgetManager() {
           {s.editing ? '完成' : '编辑布局'}
         </button>
       </div>
-      <div className="canvas-preset-grid" aria-label="可添加的画布组件">
-        {canvasInsertOptions.map((preset) => {
-          const Icon = presetIcons[preset.id]
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              className={`canvas-preset-card ${dragging === preset.id ? 'is-dragging' : ''}`}
-              draggable={s.widgets.length < maxCanvasWidgets}
-              disabled={s.widgets.length >= maxCanvasWidgets}
-              onDragStart={(event) => startDrag(event, preset.id)}
-              onDragEnd={() => {
-                setDragging(null)
-                s.setDragPreset(null)
-              }}
-              onClick={() => add(preset.id)}
-              title={`添加${preset.name}，也可直接拖到画布`}
-            >
-              <span className="canvas-preset-icon">
-                <Icon size={16} />
-              </span>
-              <span className="canvas-preset-copy">
-                <strong>{preset.name}</strong>
-                <small>{preset.description}</small>
-              </span>
-              <GripVertical className="canvas-preset-grip" size={13} aria-hidden="true" />
-            </button>
-          )
-        })}
+      <div className="canvas-preset-groups" aria-label="可添加的画布组件">
+        {canvasInsertGroups.map((group) => (
+          <section className="canvas-preset-group" key={group.id}>
+            <div className="canvas-preset-group-label">
+              <span>{group.name}</span>
+              <small>{group.id === 'live' ? '连接直播消息后自动更新' : '自由拖放与编辑'}</small>
+            </div>
+            <div className="canvas-preset-grid">
+              {canvasInsertOptions
+                .filter((preset) => preset.group === group.id)
+                .map((preset) => {
+                  const Icon = presetIcons[preset.id]
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`canvas-preset-card ${dragging === preset.id ? 'is-dragging' : ''}`}
+                      draggable={s.widgets.length < maxCanvasWidgets}
+                      disabled={s.widgets.length >= maxCanvasWidgets}
+                      onDragStart={(event) => startDrag(event, preset.id)}
+                      onDragEnd={() => {
+                        setDragging(null)
+                        s.setDragPreset(null)
+                      }}
+                      onClick={() => add(preset.id)}
+                      title={`添加${preset.name}，也可直接拖到画布`}
+                    >
+                      <span className="canvas-preset-icon">
+                        <Icon size={16} />
+                      </span>
+                      <span className="canvas-preset-copy">
+                        <strong>{preset.name}</strong>
+                        <small>{preset.description}</small>
+                      </span>
+                      <GripVertical className="canvas-preset-grip" size={13} aria-hidden="true" />
+                    </button>
+                  )
+                })}
+            </div>
+          </section>
+        ))}
       </div>
       {s.widgets.length >= maxCanvasWidgets && (
         <p className="canvas-field-error">

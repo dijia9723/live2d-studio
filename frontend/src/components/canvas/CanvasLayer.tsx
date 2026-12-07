@@ -8,6 +8,7 @@ import type {
   CanvasResizeDirection,
   CanvasWidget,
 } from '../../types/canvas'
+import type { LiveState } from '../../api/live'
 import { useCanvas } from '../../store/canvas'
 import { useCanvasClock } from '../../hooks/useCanvasClock'
 import {
@@ -50,10 +51,12 @@ export default function CanvasLayer({
   onInspect,
   controlsVisible = true,
   scale = 1,
+  liveState,
 }: {
   onInspect: () => void
   controlsVisible?: boolean
   scale?: number
+  liveState?: LiveState
 }) {
   const s = useCanvas()
   const draggingFromLibrary = !!s.dragPreset && controlsVisible
@@ -67,7 +70,10 @@ export default function CanvasLayer({
   const [showHint, setShowHint] = useState(false)
   const hintTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const hasClock = s.widgets.some(
-    (widget) => widget.visible && /\{\{\s*(?:time|date)\s*\}\}/.test(widget.html),
+    (widget) =>
+      widget.visible &&
+      (/\{\{\s*(?:time|date)\s*\}\}/.test(widget.html) ||
+        /\{\{\s*liveElapsed\s*\}\}/.test(widget.html)),
   )
   const now = useCanvasClock(s.counters, hasClock)
   const canAdd = s.widgets.length < maxCanvasWidgets
@@ -349,7 +355,12 @@ export default function CanvasLayer({
                     {widget.text}
                   </div>
                 ) : (
-                  <CanvasHTML widget={widget} counters={s.counters} now={now} />
+                  <CanvasHTML
+                    widget={widget}
+                    counters={s.counters}
+                    now={now}
+                    liveState={liveState}
+                  />
                 )}
               </div>
               {editing && (

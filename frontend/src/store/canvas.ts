@@ -7,10 +7,18 @@ import {
   canvasPresetSizes,
   clampCanvasRect,
   clockHTML,
+  commandListHTML,
   counterValue,
   defaultCounterHTML,
   doubleCounterHTML,
   finiteNumber,
+  giftMenuHTML,
+  giftThanksHTML,
+  liveClockHTML,
+  liveDanmakuHTML,
+  liveFundHTML,
+  liveStatsHTML,
+  liveWelcomeHTML,
   statusHTML,
   maxCanvasCounters,
   maxCanvasWidgets,
@@ -83,11 +91,15 @@ export const useCanvas = create<CanvasState>()(
         const { widgets, counters } = get()
         if (widgets.length >= maxCanvasWidgets) return null
         const isTitle = preset === 'title'
-        const needsCounters = preset === 'counter' || preset === 'double'
-        const required = preset === 'double' ? 2 : needsCounters ? 1 : 0
+        const needsCounters = ['counter', 'double', 'fund'].includes(preset)
+        const required = preset === 'double' || preset === 'fund' ? 2 : needsCounters ? 1 : 0
         const nextCounters = [...counters]
-        while (nextCounters.length < required && nextCounters.length < maxCanvasCounters)
-          nextCounters.push(newCounter(nextCounters.length + 1))
+        while (nextCounters.length < required && nextCounters.length < maxCanvasCounters) {
+          const counter = newCounter(nextCounters.length + 1)
+          if (preset === 'fund')
+            counter.name = nextCounters.length === 0 ? '干饭基金' : '本场入账'
+          nextCounters.push(counter)
+        }
         const id = crypto.randomUUID()
         const size = canvasPresetSizes[preset]
         const offset = widgets.length % 6
@@ -96,7 +108,12 @@ export const useCanvas = create<CanvasState>()(
           y: point?.y ?? 9 + offset * 6,
           ...size,
         })
-        const aliases = preset === 'double' ? ['count', 'second'] : needsCounters ? ['count'] : []
+        const aliases =
+          preset === 'double' || preset === 'fund'
+            ? ['count', 'second']
+            : needsCounters
+              ? ['count']
+              : []
         const names: Record<CanvasInsertPreset, string> = {
           title: '标题',
           counter: '数据卡片',
@@ -105,6 +122,14 @@ export const useCanvas = create<CanvasState>()(
           status: '直播状态',
           note: '留言便签',
           html: 'HTML 卡片',
+          stats: '互动统计',
+          fund: '干饭基金',
+          liveClock: 'LIVE 时钟',
+          giftMenu: '礼物玩法表',
+          giftThanks: '礼物感谢',
+          welcome: '进场欢迎',
+          danmaku: '互动弹幕',
+          commands: '互动指令单',
         }
         const templates: Record<CanvasInsertPreset, string> = {
           title: '',
@@ -114,6 +139,14 @@ export const useCanvas = create<CanvasState>()(
           status: statusHTML,
           note: announcementHTML,
           html: starterHTML,
+          stats: liveStatsHTML,
+          fund: liveFundHTML,
+          liveClock: liveClockHTML,
+          giftMenu: giftMenuHTML,
+          giftThanks: giftThanksHTML,
+          welcome: liveWelcomeHTML,
+          danmaku: liveDanmakuHTML,
+          commands: commandListHTML,
         }
         const widget: CanvasWidget = {
           id,

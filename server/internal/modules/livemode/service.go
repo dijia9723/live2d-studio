@@ -61,6 +61,7 @@ type Snapshot struct {
 	Pending      int             `json:"pending"`
 	AutoReady    bool            `json:"auto_ready"`
 	Draft        string          `json:"draft,omitempty"`
+	StartedAt    *time.Time      `json:"started_at,omitempty"`
 	RecordingID  string          `json:"recording_id,omitempty"`
 	ArchiveError string          `json:"archive_error,omitempty"`
 }
@@ -219,6 +220,8 @@ func (s *Service) Snapshot() Snapshot {
 		state.ArchiveError = run.archiveError
 		if run.archive != nil && run.archive.EndedAt == nil {
 			state.RecordingID = run.archive.ID
+			startedAt := run.archive.StartedAt
+			state.StartedAt = &startedAt
 		}
 		if state.Busy {
 			state.Draft = run.draft

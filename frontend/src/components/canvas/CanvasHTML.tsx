@@ -1,7 +1,8 @@
 /** 文件职责：隔离渲染自定义 HTML，通过 DOM 文本绑定更新计数，保留 CSS 动画。 */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CanvasCounter, CanvasWidget } from '../../types/canvas'
-import { bindCanvasText, widgetDocument } from '../../utils/canvas'
+import type { LiveState } from '../../api/live'
+import { bindCanvasText, liveCanvasValues, widgetDocument } from '../../utils/canvas'
 
 interface TemplateTarget {
   node: Node
@@ -14,22 +15,25 @@ export default function CanvasHTML({
   widget,
   counters,
   now,
+  liveState,
 }: {
   widget: CanvasWidget
   counters: CanvasCounter[]
   now: number
+  liveState?: LiveState
 }) {
   const iframe = useRef<HTMLIFrameElement>(null)
   const targets = useRef<TemplateTarget[]>([])
   const [failed, setFailed] = useState(false)
   const document = useMemo(() => widgetDocument(widget.html), [widget.html])
-  const values = useRef({ bindings: widget.bindings, counters, now })
-  values.current = { bindings: widget.bindings, counters, now }
+  const values = useRef({ bindings: widget.bindings, counters, now, liveState })
+  values.current = { bindings: widget.bindings, counters, now, liveState }
 
   const refresh = () => {
-    const { bindings, counters, now } = values.current
+    const { bindings, counters, now, liveState } = values.current
+    const liveValues = liveCanvasValues(liveState, now)
     for (const target of targets.current) {
-      const value = bindCanvasText(target.template, bindings, counters, now)
+      const value = bindCanvasText(target.template, bindings, counters, now, liveValues)
       if (target.attribute && target.node.nodeType === Node.ELEMENT_NODE) {
         const element = target.node as Element
         if (element.getAttribute(target.attribute) !== value)
@@ -37,7 +41,7 @@ export default function CanvasHTML({
       } else if (target.node.nodeValue !== value) target.node.nodeValue = value
     }
   }
-  useEffect(refresh, [widget.bindings, counters, now])
+  useEffect(refresh, [widget.bindings, counters, now, liveState])
 
   return (
     <>

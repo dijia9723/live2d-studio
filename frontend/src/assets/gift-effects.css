@@ -1,0 +1,425 @@
+/* 礼物一次性动画独立于常驻氛围层，位于画布与角色上方、直播字幕下方。 */
+.gift-effect-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  contain: layout paint;
+}
+.gift-cue {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  animation: gift-cue-in 420ms ease-out forwards;
+  color: #fff;
+  font-family: 'DM Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --gift-strength: 0.7;
+}
+.gift-cue.is-leaving {
+  animation: gift-cue-out 360ms ease-in forwards;
+}
+.gift-scene {
+  position: absolute;
+  inset: 0;
+}
+.gift-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--gift-primary) 26%, transparent), transparent 65%);
+  opacity: calc(0.22 + var(--gift-strength) * 0.38);
+  animation: gift-flash 1.5s ease-out both;
+}
+.gift-shout {
+  position: absolute;
+  z-index: 8;
+  top: 13%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 210px;
+  max-width: 82%;
+  padding: 9px 15px 9px 9px;
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb, var(--gift-secondary) 40%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(120deg, rgba(24, 18, 31, 0.9), rgba(47, 26, 43, 0.76));
+  box-shadow: 0 14px 38px #0005, 0 0 28px color-mix(in srgb, var(--gift-primary) 16%, transparent);
+  backdrop-filter: blur(16px);
+  animation: gift-shout-in 620ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.gift-shout-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 11px;
+  background: linear-gradient(145deg, var(--gift-primary), var(--gift-secondary));
+  font-size: 21px;
+  filter: saturate(1.2);
+}
+.gift-shout strong {
+  display: block;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+}
+.gift-shout p {
+  margin: 2px 0 0;
+  color: #ffffffa6;
+  font-size: 10px;
+}
+.gift-shout > small {
+  margin-left: auto;
+  padding-left: 10px;
+  color: var(--gift-secondary);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.gift-particles {
+  position: absolute;
+  inset: 0;
+}
+.gift-particles > i {
+  position: absolute;
+  left: var(--particle-x);
+  top: var(--particle-y);
+  width: var(--particle-size);
+  height: var(--particle-size);
+  border-radius: 50%;
+  background: var(--gift-secondary);
+  box-shadow: 0 0 12px var(--gift-primary);
+  opacity: 0;
+  animation: gift-particle-rise 2.8s ease-out var(--particle-delay) infinite;
+}
+
+/* 抖音一号：火箭从舞台下方穿云上升，尾焰与速度线制造冲击。 */
+.gift-rocket {
+  position: absolute;
+  left: 50%;
+  bottom: -24%;
+  z-index: 4;
+  font-size: clamp(82px, 18vmin, 170px);
+  filter: drop-shadow(0 0 24px #75e4ff88) drop-shadow(0 18px 22px #0006);
+  transform-origin: 50% 80%;
+  animation: gift-rocket-launch 3.4s cubic-bezier(0.25, 0.1, 0.35, 1) 240ms both;
+}
+.gift-rocket-body {
+  display: block;
+  transform: rotate(-42deg);
+}
+.gift-rocket-flame {
+  position: absolute;
+  left: 11%;
+  bottom: 4%;
+  width: 26%;
+  height: 65%;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, #fff7c2, #ff9d45 42%, #ff5e7500 78%);
+  filter: blur(7px);
+  transform: rotate(42deg);
+  transform-origin: top;
+  animation: gift-flame 160ms ease-in-out infinite alternate;
+}
+.gift-cloud {
+  position: absolute;
+  z-index: 3;
+  width: 55%;
+  height: 18%;
+  bottom: -5%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #d8efffcc, #9eb5d422 58%, transparent 72%);
+  filter: blur(10px);
+  animation: gift-cloud 3.8s ease-out both;
+}
+.gift-cloud--one {
+  left: 4%;
+}
+.gift-cloud--two {
+  right: -4%;
+  animation-delay: 180ms;
+}
+.gift-speed-lines {
+  position: absolute;
+  inset: 15% 12% 5%;
+  background: repeating-linear-gradient(108deg, transparent 0 46px, #bcecff24 47px 49px, transparent 50px 96px);
+  mask-image: linear-gradient(to top, #000, transparent 75%);
+  animation: gift-speed 700ms linear infinite;
+}
+
+/* 嘉年华：摩天轮、霓虹灯和彩带构成舞台中央的庆祝场景。 */
+.gift-ferris-wheel {
+  position: absolute;
+  left: 50%;
+  top: 23%;
+  transform: translateX(-50%);
+  font-size: clamp(105px, 24vmin, 220px);
+  filter: drop-shadow(0 0 24px #ff70c888);
+  animation: gift-wheel-in 1s cubic-bezier(0.2, 1.3, 0.4, 1) both, gift-wheel-spin 16s linear 1s infinite;
+}
+.gift-carnival-stage {
+  position: absolute;
+  left: 50%;
+  bottom: 15%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 13px 38px;
+  border-top: 2px solid var(--gift-secondary);
+  border-radius: 50% 50% 12px 12px;
+  background: linear-gradient(#69315cbb, #251526dd);
+  box-shadow: 0 0 40px #ff70c844;
+}
+.gift-carnival-stage span {
+  font-size: clamp(24px, 5vmin, 42px);
+  font-weight: 800;
+  color: #ffe7a1;
+  text-shadow: 0 0 16px #ffb84d;
+}
+.gift-carnival-stage small {
+  color: #ffb8df;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+}
+.gift-carnival-lights i {
+  position: absolute;
+  left: calc(4% + var(--bulb) * 5.3%);
+  top: 7%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gift-secondary);
+  box-shadow: 0 0 12px var(--gift-primary);
+  animation: gift-bulb 900ms ease-in-out calc(var(--bulb) * -90ms) infinite alternate;
+}
+.gift-confetti i {
+  position: absolute;
+  left: var(--particle-x);
+  top: -8%;
+  width: 8px;
+  height: 15px;
+  border-radius: 2px;
+  background: hsl(calc(var(--particle-rotate) + 180deg), 90%, 68%);
+  animation: gift-confetti-fall 3.2s linear var(--particle-delay) both;
+}
+
+/* 城堡与烟花。 */
+.gift-castle {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  font-size: clamp(115px, 27vmin, 250px);
+  filter: drop-shadow(0 0 30px #b79cff99);
+  animation: gift-castle-rise 1.6s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+}
+.gift-castle-halo {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 75%;
+  height: 55%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #b79cff44, transparent 68%);
+  animation: gift-halo 2.6s ease-in-out infinite alternate;
+}
+.gift-fireworks > span {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: scale(var(--firework-scale));
+  animation: gift-firework-bloom 1.8s ease-out var(--firework-delay) both;
+}
+.gift-fireworks i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: clamp(48px, 10vmin, 90px);
+  transform-origin: 50% 0;
+  transform: rotate(calc(var(--ray) * 30deg)) translateY(8px);
+  border-radius: 999px;
+  background: linear-gradient(to bottom, var(--gift-secondary), color-mix(in srgb, var(--gift-primary) 55%, transparent) 55%, transparent);
+  filter: drop-shadow(0 0 5px var(--gift-primary));
+}
+
+/* 跑车：横向驶入，车身阴影与速度线同步。 */
+.gift-car {
+  position: absolute;
+  z-index: 4;
+  left: -45%;
+  bottom: 24%;
+  font-size: clamp(90px, 21vmin, 190px);
+  filter: drop-shadow(0 18px 18px #0007) drop-shadow(0 0 22px #ff5e7566);
+  animation: gift-car-drive 3.4s cubic-bezier(0.25, 0.65, 0.25, 1) 200ms both;
+}
+.gift-car-glow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 18%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #ff5e7566, transparent 70%);
+  filter: blur(12px);
+}
+.gift-car-lines i {
+  position: absolute;
+  left: -30%;
+  top: calc(25% + var(--line) * 5%);
+  width: calc(18% + var(--line) * 3%);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffd36eaa, transparent);
+  animation: gift-car-speed 850ms linear calc(var(--line) * -110ms) infinite;
+}
+
+/* 爱心花海。 */
+.gift-heart-core {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(76px, 17vmin, 150px);
+  filter: drop-shadow(0 0 30px #ff78a8aa);
+  animation: gift-heart-beat 1.3s ease-in-out infinite;
+}
+.gift-hearts i {
+  position: absolute;
+  left: var(--particle-x);
+  top: 80%;
+  font-style: normal;
+  font-size: var(--particle-size);
+  filter: drop-shadow(0 0 7px #ff78a866);
+  opacity: 0;
+  animation: gift-heart-float 3s ease-out var(--particle-delay) both;
+}
+
+@keyframes gift-cue-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes gift-cue-out {
+  to { opacity: 0; transform: scale(1.035); }
+}
+@keyframes gift-flash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0.12; }
+}
+@keyframes gift-shout-in {
+  from { opacity: 0; transform: translate(-50%, -18px) scale(0.82); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes gift-particle-rise {
+  0% { opacity: 0; transform: translate3d(0, 30px, 0) scale(0.4); }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(var(--particle-drift), -180px, 0) scale(0); }
+}
+@keyframes gift-rocket-launch {
+  0% { transform: translate(-50%, 0) scale(0.72); opacity: 0; }
+  12% { transform: translate(-50%, -12vh) scale(0.9); opacity: 1; }
+  48% { transform: translate(-30%, -43vh) scale(1); opacity: 1; }
+  78% { transform: translate(4%, -72vh) scale(0.8); opacity: 1; }
+  100% { transform: translate(22%, -105vh) scale(0.55); opacity: 0; }
+}
+@keyframes gift-flame {
+  from { transform: rotate(42deg) scaleY(0.82); opacity: 0.72; }
+  to { transform: rotate(42deg) scaleY(1.18); opacity: 1; }
+}
+@keyframes gift-cloud {
+  from { transform: translateY(25px) scale(0.7); opacity: 0; }
+  30% { opacity: 0.9; }
+  to { transform: translateY(-30px) scale(1.5); opacity: 0; }
+}
+@keyframes gift-speed {
+  to { background-position: -190px 0; }
+}
+@keyframes gift-wheel-in {
+  from { opacity: 0; transform: translateX(-50%) scale(0.5) rotate(-20deg); }
+  to { opacity: 1; transform: translateX(-50%) scale(1) rotate(0); }
+}
+@keyframes gift-wheel-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes gift-bulb {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+@keyframes gift-confetti-fall {
+  0% { opacity: 0; transform: translateY(-10px) rotate(0); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(105vh) translateX(var(--particle-drift)) rotate(720deg); }
+}
+@keyframes gift-castle-rise {
+  from { opacity: 0; transform: translateX(-50%) translateY(70px) scale(0.8); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+@keyframes gift-halo {
+  from { opacity: 0.45; transform: translateX(-50%) scale(0.9); }
+  to { opacity: 0.9; transform: translateX(-50%) scale(1.12); }
+}
+@keyframes gift-firework-bloom {
+  0% { opacity: 0; transform: scale(0.05); }
+  25% { opacity: 1; }
+  75% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+@keyframes gift-car-drive {
+  0% { left: -45%; opacity: 0; }
+  14% { opacity: 1; }
+  72% { left: 48%; opacity: 1; }
+  100% { left: 110%; opacity: 0; }
+}
+@keyframes gift-car-speed {
+  from { left: -25%; opacity: 0; }
+  30% { opacity: 1; }
+  to { left: 105%; opacity: 0; }
+}
+@keyframes gift-heart-beat {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  25% { transform: translate(-50%, -50%) scale(1.12); }
+  45% { transform: translate(-50%, -50%) scale(0.98); }
+  65% { transform: translate(-50%, -50%) scale(1.08); }
+}
+@keyframes gift-heart-float {
+  0% { opacity: 0; transform: translateY(0) scale(0.5) rotate(0); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--particle-drift), -330px) scale(1.25) rotate(var(--particle-rotate)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-cue,
+  .gift-cue.is-leaving,
+  .gift-shout,
+  .gift-rocket,
+  .gift-ferris-wheel,
+  .gift-castle,
+  .gift-car,
+  .gift-heart-core {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .gift-rocket {
+    bottom: 20%;
+    transform: translateX(-50%) scale(0.8);
+  }
+  .gift-car {
+    left: 30%;
+  }
+  .gift-particles,
+  .gift-speed-lines,
+  .gift-confetti,
+  .gift-car-lines,
+  .gift-hearts {
+    display: none;
+  }
+}
