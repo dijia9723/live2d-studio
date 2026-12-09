@@ -9,6 +9,7 @@ import type { Live2DStageHandle } from '../components/stage/Live2DStage'
 import { streamMessage } from '../api/client'
 import { notify, useStudio } from '../store/studio'
 import type { Message, ScreenContext, StreamEvent } from '../types/api'
+import { inferCompanionMood } from '../utils/live2d'
 
 /**
  * @param onReply 流结束后收到完整助手回复（用于自动朗读）
@@ -43,6 +44,8 @@ export function useChat(
       let finished = false
       // pending 是本地占位助手消息的临时 ID，服务端返回最终消息后替换。
       let pending = ''
+      // 显式表情工具优先于客户端根据文本推断的自动情绪。
+      let moodControlled = false
 
       // 仅对当前占位消息应用更新，避免影响其他历史消息。
       const updateReply = (update: (message: Message) => Message) => {
@@ -85,6 +88,7 @@ export function useChat(
               break
             case 'stage_action': {
               const action = event.stage_action
+              if (action?.type === 'expression') moodControlled = true
               if (!action || abort.signal.aborted) break
               const studio = useStudio.getState()
               const character =
@@ -128,7 +132,8 @@ export function useChat(
               updateReply((reply) => ({ ...reply, content: reply.content + (event.text ?? '') }))
               break
             case 'expression':
-              useStudio.getState().setMood(event.expression || 'neutral')
+              moodControlled = true
+              useStudio.getState().setMood(event.expression || 'neutral', 'ai')
               break
             case 'character': {
               const character = event.character
@@ -163,13 +168,38 @@ export function useChat(
                   !abort.signal.aborted &&
                   useStudio.getState().characterID === state.characterID
                 ) {
+                  // 未调用表情工具时，仅用文本中的明确情绪词补充舞台反馈；
+                  // 原生表情优先，不支持对应参数的模型也不会收到无效切换。
+                  const studio = useStudio.getState()
+                  const mood = inferCompanionMood(message.content)
+                  const stage = stageRef?.current
+                  if (
+                    !moodControlled &&
+                    studio.autoMood &&
+                    !studio.moodManual &&
+                    stage &&
+                    !stage.isNativeExpressionActive()
+                  ) {
+                    // 没有明确情绪线索时回到自然表情，避免上一轮情绪一直停留。
+                    if (mood !== 'neutral' && stage?.canSetMood(mood)) studio.setMood(mood, 'auto')
+                    else if (mood === 'neutral' && studio.expression !== 'neutral')
+                      studio.setMood('neutral', 'auto')
+                  }
                   onReply(message.content)
                 }
               }
               break
           }
         }
-        await streamMessage(id, text, image, abort.signal, onEvent, !!onScreenSnipRequest && !screenContext, screenContext)
+        await streamMessage(
+          id,
+          text,
+          image,
+          abort.signal,
+          onEvent,
+          !!onScreenSnipRequest && !screenContext,
+          screenContext,
+        )
       } catch (cause) {
         if (finished) return
         const interrupted = abort.signal.aborted

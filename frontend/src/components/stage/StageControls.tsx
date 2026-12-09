@@ -93,14 +93,14 @@ export default function StageControls({
   const mood = (value: string) => {
     ++nativeRequest.current
     setExpression('')
-    s.setMood(value)
+    s.setMood(value, 'manual')
     stageRef.current?.setMood(value)
   }
   const reset = () => {
     ++nativeRequest.current
     setExpression('')
     stageRef.current?.resetModelView()
-    s.setMood('neutral')
+    s.setMood('neutral', 'reset')
     stageRef.current?.reset()
   }
   return (

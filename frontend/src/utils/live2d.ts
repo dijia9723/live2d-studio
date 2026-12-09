@@ -157,6 +157,25 @@ const moods: Record<string, Record<string, number>> = {
   },
 }
 
+/**
+ * 从助手回复中保守地推断即时情绪，仅用于未显式调用表情工具时的舞台反馈。
+ * 否定式的“不开心”优先归入难过，避免被其中的“开心”误判为积极情绪。
+ */
+export function inferCompanionMood(text: string): 'neutral' | 'happy' | 'sad' | 'surprised' {
+  // 代码里的变量名和示例字符串不代表角色情绪。
+  const value = text
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`\n]*`/g, ' ')
+    .trim()
+  if (!value) return 'neutral'
+  if (/不开心|不高兴|不快乐|难过|伤心|失落|沮丧|抱歉|遗憾|焦虑|疲惫|好累|很累|失败/.test(value))
+    return 'sad'
+  if (/惊讶|震惊|吃惊|真的吗|没想到|居然|竟然|哇|天哪|惊喜/.test(value)) return 'surprised'
+  if (/开心|高兴|快乐|喜欢|太好了|真棒|哈哈|嘻嘻|可爱|谢谢|欢迎|期待|放松|晚安|早安/.test(value))
+    return 'happy'
+  return 'neutral'
+}
+
 /** 把某情绪的预设值转换为可直接写入的参数列表，并钳制到模型合法区间。 */
 export function moodParameters(mood: string, bindings: Map<string, ParameterBinding>) {
   return Object.entries(moods[mood] || {}).flatMap(([id, value]) => {

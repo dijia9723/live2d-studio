@@ -64,6 +64,220 @@
   font-size: 9px;
   color: var(--muted);
 }
+
+/* 舞台内即时互动：操作条固定在底部，状态与动作反馈向上浮一层。 */
+.stage-interaction-layer {
+  position: absolute;
+  z-index: 6;
+  right: 14px;
+  bottom: 53px;
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+.stage-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin-right: auto;
+  pointer-events: auto;
+  padding: 3px 4px;
+  border: 1px solid #ffffff17;
+  border-radius: 9px;
+  background: #121218d9;
+  color: #a4a1b2;
+  box-shadow: 0 6px 20px #00000024;
+  backdrop-filter: blur(12px);
+}
+.stage-quick-actions > span,
+.stage-quick-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 27px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  white-space: nowrap;
+  transition:
+    color 150ms ease,
+    background 150ms ease;
+}
+.stage-quick-actions > .stage-quick-label {
+  padding-inline: 5px 6px;
+  color: #686575;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.stage-quick-actions > button:hover:not(:disabled) {
+  background: #2a2743;
+  color: #d2c9ff;
+}
+.stage-quick-actions > button[aria-pressed='true'] {
+  background: #302a4a;
+  color: #c2b7ff;
+}
+.stage-quick-actions > button:disabled {
+  opacity: 0.35;
+}
+.stage-quick-actions > i {
+  width: 1px;
+  height: 14px;
+  margin-inline: 2px;
+  background: #ffffff14;
+}
+.stage-quick-actions .stage-auto-mood {
+  color: #777382;
+}
+.stage-quick-actions .stage-auto-mood.is-on {
+  color: #a99ce7;
+}
+.stage-quick-actions .stage-auto-mood.is-paused {
+  color: #8f8068;
+}
+.stage-companion-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(78%, 330px);
+  padding: 6px 9px;
+  border: 1px solid #ffffff10;
+  border-radius: 8px;
+  background: #121218a6;
+  color: #858190;
+  font-size: 9px;
+  line-height: 1.4;
+  backdrop-filter: blur(8px);
+}
+.stage-companion-state > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stage-companion-state.is-active {
+  border-color: #665a963d;
+  color: #c0b6ee;
+}
+.companion-equalizer {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.companion-equalizer i {
+  width: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.5;
+}
+.stage-companion-state.is-active .companion-equalizer i {
+  animation: companion-levels 900ms ease-in-out infinite alternate;
+  opacity: 1;
+}
+.stage-companion-state.is-active .companion-equalizer i:nth-child(2) {
+  animation-delay: -300ms;
+}
+.stage-companion-state.is-active .companion-equalizer i:nth-child(3) {
+  animation-delay: -600ms;
+}
+@keyframes companion-levels {
+  from {
+    height: 3px;
+  }
+  to {
+    height: 11px;
+  }
+}
+.stage-action-toast {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(86%, 380px);
+  padding: 7px 10px;
+  border: 1px solid #5c518566;
+  border-radius: 8px;
+  background: #211d31ed;
+  color: #c5bcec;
+  box-shadow: 0 6px 22px #00000033;
+  font-size: 10px;
+  line-height: 1.5;
+  animation: stage-feedback-in 180ms ease-out both;
+}
+.stage-action-toast svg {
+  flex: none;
+}
+.stage-action-toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes stage-feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@container stage-frame (max-width: 390px) {
+  .stage-quick-actions > .stage-quick-label,
+  .stage-quick-actions .stage-motion-button,
+  .stage-quick-actions .stage-auto-mood {
+    width: 27px;
+    padding: 0;
+    font-size: 0;
+  }
+  .stage-quick-actions > .stage-quick-label {
+    display: none;
+  }
+  .stage-quick-actions > button {
+    padding-inline: 6px;
+  }
+  .stage-interaction-layer {
+    right: 9px;
+    bottom: 49px;
+    left: 9px;
+  }
+  .stage-companion-state {
+    max-width: 88%;
+  }
+}
+
+@media (max-width: 690px) {
+  .stage-interaction-layer {
+    bottom: 47px;
+  }
+}
+
+/* 放在手机媒体查询之后，确保极窄画布换行时仍有足够空间。 */
+@container stage-frame (max-width: 350px) {
+  .stage-interaction-layer {
+    bottom: 88px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-quick-actions > button,
+  .stage-action-toast {
+    transition: none;
+    animation: none;
+  }
+  .stage-companion-state.is-active .companion-equalizer i {
+    animation: none;
+    height: 8px;
+    opacity: 1;
+  }
+}
 .stage-feedback {
   font-size: 10px;
   color: #9a9aa4;

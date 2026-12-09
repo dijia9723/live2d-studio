@@ -20,7 +20,12 @@ import {
 import type { Live2DCapabilities } from '../../utils/live2d'
 import { loadLive2DRuntime } from '../../utils/live2dRuntime'
 import type { ActionNames } from '../../types/api'
-import { clampModelPosition, clampModelZoom, defaultModelPosition, type ModelPosition } from '../../types/stage'
+import {
+  clampModelPosition,
+  clampModelZoom,
+  defaultModelPosition,
+  type ModelPosition,
+} from '../../types/stage'
 import { actionDisplayName, moodNames } from '../../utils/actionNames'
 import {
   createCameraParameterDriver,
@@ -33,6 +38,10 @@ export type { Live2DCapabilities } from '../../utils/live2d'
 /** 通过 ref 暴露给父组件的舞台控制接口。 */
 export interface Live2DStageHandle {
   setMood(mood: string): void
+  /** 当前模型是否可应用指定通用情绪；自动反馈据此避免产生无效提示。 */
+  canSetMood(mood: string): boolean
+  /** 手动或 AI 启用模型原生表情后，不使用推断情绪覆盖它。 */
+  isNativeExpressionActive(): boolean
   setExpression(name: string | null): Promise<boolean>
   playMotion(id?: string): Promise<boolean>
   moveModel(dx: number, dy: number): void
@@ -83,6 +92,7 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
   const host = useRef<HTMLDivElement>(null)
   const model = useRef<Live2DModel | null>(null)
   const capabilities = useRef(emptyCapabilities())
+  const parameterBindings = useRef(createParameterBindings([], [], []))
   const namesRef = useRef(actionNames)
   namesRef.current = actionNames
   // 摄像头样本用 ref 读取，切换页面或开关摄像头时不重建模型与画布。
@@ -92,7 +102,7 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
   const [loaded, setLoaded] = useState(false)
   const [revision, setRevision] = useState(0)
   const zoom = useStudio((s) => (stagePlacement ? s.zoom : 1))
-  const position = useStudio((s) => stagePlacement ? s.modelPosition : defaultModelPosition)
+  const position = useStudio((s) => (stagePlacement ? s.modelPosition : defaultModelPosition))
   const expression = useStudio((s) => s.expression)
   const expressionRevision = useStudio((s) => s.expressionRevision)
   const speaking = useStudio((s) => s.speaking)
@@ -154,6 +164,10 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
   }
 
   useImperativeHandle(ref, () => ({
+    canSetMood: (mood) =>
+      capabilities.current.ready &&
+      (mood === 'neutral' || moodParameters(mood, parameterBindings.current).length > 0),
+    isNativeExpressionActive: () => nativeExpressionRef.current,
     setMood: (mood) => {
       applyMood(mood)
       if (!capabilities.current.ready) report('角色仍在加载，请稍后再试')
@@ -281,7 +295,11 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
         Live2DModel.registerTicker(Ticker)
         const view = document.createElement('canvas')
         const context = legacy
-          ? (view.getContext('webgl', { alpha: true, stencil: true, antialias: true }) as IRenderingContext | null)
+          ? (view.getContext('webgl', {
+              alpha: true,
+              stencil: true,
+              antialias: true,
+            }) as IRenderingContext | null)
           : undefined
         if (context === null) throw new Error('旧版 Live2D 模型需要 WebGL 1 支持')
         pixi = new Application({
@@ -318,7 +336,7 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
               (miniature ? 1 : zoomRef.current),
           )
           const { x, y } = stagePlacement
-            ? pendingPosition.current ?? useStudio.getState().modelPosition
+            ? (pendingPosition.current ?? useStudio.getState().modelPosition)
             : defaultModelPosition
           live.position.set(w * x, h * y)
         }
@@ -339,6 +357,7 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
               parameters.maximumValues,
             )
           : createParameterBindings([], [], [])
+        parameterBindings.current = bindings
         capabilities.current = modelCapabilities(
           internal.motionManager.expressionManager?.definitions,
           internal.motionManager.definitions,
@@ -465,6 +484,7 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
       observer?.disconnect()
       model.current = null
       capabilities.current = emptyCapabilities()
+      parameterBindings.current = createParameterBindings([], [], [])
       callbacks.current.onCapabilitiesChange?.(capabilities.current)
       layoutRef.current = () => {}
       pixi?.destroy(true, { children: true, texture: false, baseTexture: false })

@@ -9,6 +9,7 @@ import { liveAPI } from '../api/live'
 import type { LiveConfig, LiveMode, LiveState } from '../api/live'
 import type { Live2DStageHandle } from '../components/stage/Live2DStage'
 import type { Character } from '../types/api'
+import { useStudio } from '../store/studio'
 
 /** useLiveMode 的外部依赖。 */
 interface Options {
@@ -50,7 +51,8 @@ export function useLiveMode({
   const sameCharacter = state?.config.character_id === character?.id
   // 只有进入直播页或直播正在运行时才轮询，避免后台常驻请求。
   const polling = selected || !!state?.running
-  const ready = state?.running && !!state.recording_id && sameCharacter && state.config.mode !== 'paused'
+  const ready =
+    state?.running && !!state.recording_id && sameCharacter && state.config.mode !== 'paused'
 
   useEffect(() => {
     mounted.current = true
@@ -123,7 +125,10 @@ export function useLiveMode({
     if (last.error) return
     if (state.config.actions && character) {
       const model = stage.current
-      if (last.expression) model?.setMood(last.expression)
+      if (last.expression) {
+        model?.setMood(last.expression)
+        useStudio.getState().setMood(last.expression, 'ai')
+      }
       for (const item of last.stage ?? []) {
         if (item.character_id !== character.id || item.model_path !== character.model_path) continue
         if (item.type === 'motion') void model?.playMotion(item.id)

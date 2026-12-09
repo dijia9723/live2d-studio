@@ -11,6 +11,7 @@ import {
   ArrowDownToLine,
   ArrowDown,
   ArrowUpRight,
+  AudioLines,
   Brain,
   Check,
   ChevronDown,
@@ -34,6 +35,7 @@ import {
   ScanLine,
   Send,
   Settings2,
+  Shuffle,
   Sparkles,
   Square,
   Video,
@@ -75,6 +77,7 @@ import { useChat } from '../../hooks/useChat'
 import { useDesktopSnip } from '../../hooks/useDesktopSnip'
 import { useCameraTracking } from '../../hooks/useCameraTracking'
 import { useLiveMode } from '../../hooks/useLiveMode'
+import { actionDisplayName } from '../../utils/actionNames'
 import { giftEffectByID, matchGiftEffect, newGiftTriggers } from '../../utils/giftEffects'
 import { useStageFrame } from '../../hooks/useStageFrame'
 import { useStageOutput } from '../../hooks/useStageOutput'
@@ -88,6 +91,28 @@ const messageLimit = 32000
 const dateFormat = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long' })
 const timeFormat = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit' })
 const promptSuggestions = ['陪我聊聊今天', '给我一个放松的小建议', '你记得我哪些偏好？']
+const stageMoods = [
+  { id: 'neutral', label: '自然' },
+  { id: 'happy', label: '开心' },
+  { id: 'sad', label: '难过' },
+  { id: 'surprised', label: '惊讶' },
+] as const
+const chatActivity: Record<string, string> = {
+  listening: '正在聆听，说完后可继续补充',
+  thinking: '正在理解你的话…',
+  generating: '正在组织回复…',
+  tool: '正在调用舞台或记忆能力…',
+  speaking: '正在朗读回复',
+  live: '直播伙伴正在回应',
+}
+const chatPresence: Record<string, string> = {
+  listening: '正在聆听',
+  thinking: '正在思考',
+  generating: '正在回复',
+  tool: '正在使用工具',
+  speaking: '正在朗读',
+  live: '直播回应中',
+}
 const workspacePanels = [
   { id: 'chat', label: '对话', icon: MessageCircle },
   { id: 'history', label: '对话记录', icon: History },
@@ -131,6 +156,15 @@ export default function StudioPage() {
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [capabilities, setCapabilities] = useState<Live2DCapabilities | null>(null)
   const [interaction, setInteraction] = useState('')
+  const [stageNotice, setStageNotice] = useState('')
+  const stageNoticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const stageFeedback = useCallback((message: string) => {
+    setInteraction(message)
+    setStageNotice(message)
+    clearTimeout(stageNoticeTimer.current)
+    stageNoticeTimer.current = setTimeout(() => setStageNotice(''), 3600)
+  }, [])
+  useEffect(() => () => clearTimeout(stageNoticeTimer.current), [])
   // 与模型工作台共享同一个舞台；本页只注册画布落点。
   const { stageRef, stageSlotRef } = useSharedLive2DStage({
     enabled: !!character,
@@ -138,7 +172,7 @@ export default function StudioPage() {
     actionNames: character?.action_names,
     cameraSample: camera.sample,
     onCapabilitiesChange: setCapabilities,
-    onInteraction: setInteraction,
+    onInteraction: stageFeedback,
   })
   const requestedPanel = search.get('panel')
   const [rightPanel, setRightPanel] = useState<WorkspacePanel>(() =>
@@ -280,15 +314,39 @@ export default function StudioPage() {
       if (effect) pushGiftCue(effect, event)
     }
   }, [live.state, pushGiftCue])
-  const activity = voice.listening
-    ? '正在录音'
+  const lastMessage = s.messages.at(-1)
+  const pendingAssistant =
+    lastMessage?.role === 'assistant' && lastMessage.status === 'streaming'
+      ? lastMessage
+      : undefined
+  const activeTool = pendingAssistant?.tool_runs?.at(-1)
+  const activityKey = voice.listening
+    ? 'listening'
     : s.busy
-      ? '正在生成'
+      ? activeTool?.status === 'running'
+        ? 'tool'
+        : pendingAssistant?.content
+          ? 'generating'
+          : 'thinking'
       : s.speaking
-        ? '正在朗读'
+        ? 'speaking'
         : live.state?.busy && live.state.config.character_id === character?.id
-          ? '直播 AI 正在回应'
+          ? 'live'
           : ''
+  const activity = activityKey ? chatActivity[activityKey] : ''
+  const autoMoodActive = s.autoMood && !s.moodManual
+  const performMood = (mood: string) => {
+    if (!capabilities?.ready) {
+      notify('角色仍在加载，请稍后再试')
+      return
+    }
+    if (!stageRef.current?.canSetMood(mood)) {
+      notify('当前模型没有对应的通用面部参数，可在左侧选择模型自带表情')
+      return
+    }
+    stageRef.current.setMood(mood)
+    s.setMood(mood, 'manual')
+  }
   const reply = useCallback(
     (t: string) => {
       if (!useStudio.getState().speechEnabled) return
@@ -336,16 +394,28 @@ export default function StudioPage() {
     if (list) list.scrollTop = list.scrollHeight
   }
   // 发送前停止朗读；消息被服务端接收后再清空对应草稿，避免失败时丢失输入。
-  const send = async () => {
-    if (!text.trim() || draftTooLong || s.busy) return
+  const send = async (value = text, attachedImage = image) => {
+    if (!value.trim() || new TextEncoder().encode(value).length > messageLimit || s.busy) return
     voice.stopSpeaking()
     scrollToLatest()
-    await chat.send(text, image, (conversationID) => {
+    await chat.send(value, attachedImage, (conversationID) => {
       updateDraft(conversationID, (draft) => ({
-        text: draft.text === text ? '' : draft.text,
-        image: draft.image === image ? '' : draft.image,
+        text: draft.text === value ? '' : draft.text,
+        image: draft.image === attachedImage ? '' : draft.image,
       }))
     })
+  }
+  // 空草稿时话题可直接发送；已有输入时追加到草稿，避免覆盖用户正在编辑的内容。
+  const chooseSuggestion = (suggestion: string) => {
+    if (text.trim()) {
+      updateDraft(draftID, (draft) => ({
+        ...draft,
+        text: draft.text.trim() ? `${draft.text}\n${suggestion}` : suggestion,
+      }))
+      composer.current?.focus()
+      return
+    }
+    void send(suggestion, image)
   }
   const stop = () => {
     chat.stop()
@@ -663,13 +733,86 @@ export default function StudioPage() {
                 </div>
               )}
               {showStageControls && (
-                <div className="stage-bottom">
-                  {activity && (
-                    <div className="stage-status">
-                      <span className="status-dot pulse" />
-                      {activity}
+                <div className="stage-interaction-layer">
+                  <div className={`stage-companion-state ${activityKey ? 'is-active' : ''}`}>
+                    <span className="companion-equalizer" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span>
+                      {activity ||
+                        (capabilities?.ready ? '我在听，点击角色也有惊喜' : '正在连接角色…')}
+                    </span>
+                  </div>
+                  {stageNotice && (
+                    <div className="stage-action-toast" role="status" aria-live="polite">
+                      <AudioLines size={13} aria-hidden="true" />
+                      <span>{stageNotice}</span>
                     </div>
                   )}
+                </div>
+              )}
+              {showStageControls && (
+                <div className="stage-bottom">
+                  <div className="stage-quick-actions" role="group" aria-label="与角色互动">
+                    <span className="stage-quick-label">互动</span>
+                    {stageMoods.map((mood) => (
+                      <button
+                        key={mood.id}
+                        type="button"
+                        disabled={
+                          !capabilities?.ready ||
+                          (mood.id !== 'neutral' && !capabilities.supportsMoods)
+                        }
+                        title={`让角色${mood.label}`}
+                        onClick={() => performMood(mood.id)}
+                      >
+                        {actionDisplayName(character.action_names, 'moods', mood.id, mood.label)}
+                      </button>
+                    ))}
+                    <i aria-hidden="true" />
+                    <button
+                      type="button"
+                      className="stage-motion-button"
+                      aria-label="随机播放角色动作"
+                      disabled={!capabilities?.ready || !capabilities.motions.length}
+                      title="随机播放角色动作"
+                      onClick={() => void stageRef.current?.playMotion()}
+                    >
+                      <Shuffle size={13} aria-hidden="true" />
+                      动作
+                    </button>
+                    <button
+                      type="button"
+                      className={`stage-auto-mood ${autoMoodActive ? 'is-on' : ''} ${s.moodManual ? 'is-paused' : ''}`}
+                      aria-label={
+                        s.moodManual
+                          ? '恢复回复自动表情'
+                          : autoMoodActive
+                            ? '关闭回复自动表情'
+                            : '开启回复自动表情'
+                      }
+                      aria-pressed={autoMoodActive}
+                      title={
+                        s.moodManual
+                          ? '手动表情优先，点击恢复自动跟随'
+                          : autoMoodActive
+                            ? '关闭回复自动表情'
+                            : '开启回复自动表情'
+                      }
+                      onClick={() =>
+                        s.patch(
+                          s.moodManual
+                            ? { moodManual: false, autoMood: true }
+                            : { autoMood: !s.autoMood },
+                        )
+                      }
+                    >
+                      <Sparkles size={13} aria-hidden="true" />
+                      {s.moodManual ? '已暂停' : '自动'}
+                    </button>
+                  </div>
                   <div className="zoom-controls" role="group" aria-label="角色缩放">
                     <button
                       aria-label="缩小"
@@ -691,7 +834,7 @@ export default function StudioPage() {
                       aria-label="重置视图"
                       onClick={() => {
                         stageRef.current?.resetModelView()
-                        s.setMood('neutral')
+                        s.setMood('neutral', 'reset')
                         stageRef.current?.reset()
                       }}
                     >
@@ -767,8 +910,10 @@ export default function StudioPage() {
               <div className="chat-identity">
                 <h2>{character.name}</h2>
                 <p title={s.settings?.llm.model || '本地 AI 伙伴'}>
-                  <span className="status-dot" />
-                  {s.settings?.llm.model || '本地 AI 伙伴'}
+                  <span className={`status-dot ${activityKey ? 'pulse' : ''}`} />
+                  {activityKey
+                    ? chatPresence[activityKey]
+                    : s.settings?.llm.model || '本地 AI 伙伴'}
                 </p>
               </div>
               <div className="chat-heading-actions">
@@ -852,13 +997,8 @@ export default function StudioPage() {
                       {promptSuggestions.map((suggestion) => (
                         <button
                           key={suggestion}
-                          onClick={() => {
-                            updateDraft(draftID, (draft) => ({
-                              ...draft,
-                              text: draft.text.trim() ? `${draft.text}\n${suggestion}` : suggestion,
-                            }))
-                            composer.current?.focus()
-                          }}
+                          disabled={s.busy}
+                          onClick={() => chooseSuggestion(suggestion)}
                         >
                           {suggestion}
                           <ArrowUpRight size={14} aria-hidden="true" />
@@ -1012,10 +1152,8 @@ export default function StudioPage() {
                     <button
                       type="button"
                       key={prompt}
-                      onClick={() => {
-                        updateDraft(draftID, (draft) => ({ ...draft, text: prompt }))
-                        composer.current?.focus()
-                      }}
+                      disabled={s.busy}
+                      onClick={() => chooseSuggestion(prompt)}
                     >
                       {prompt}
                     </button>
@@ -1206,9 +1344,10 @@ export default function StudioPage() {
                   )}
                 </div>
               </form>
-              {activity && (
+              {activityKey && (
                 <div className="composer-footer">
                   <span className="composer-activity" role="status">
+                    <span className="status-dot pulse" aria-hidden="true" />
                     {activity}
                   </span>
                 </div>

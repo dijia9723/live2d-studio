@@ -167,7 +167,7 @@ export default function CharacterStudioPage() {
 
   const applyMood = (mood: string) => {
     setExpression('')
-    s.setMood(mood)
+    s.setMood(mood, 'manual')
     stageRef.current?.setMood(mood)
   }
   const applyExpression = async (name: string | null) => {
@@ -196,7 +196,7 @@ export default function CharacterStudioPage() {
   const reset = () => {
     setExpression('')
     setActiveMotion('')
-    s.setMood('neutral')
+    s.setMood('neutral', 'reset')
     stageRef.current?.reset()
     stageRef.current?.resetModelView()
   }

@@ -33,6 +33,10 @@ interface State extends StageAppearance {
   busy: boolean
   speaking: boolean
   speechEnabled: boolean
+  /** 回复未显式控制表情时，是否根据回复内容给出自动情绪反馈。 */
+  autoMood: boolean
+  /** 用户手动选过情绪后，自动回复不再覆盖；AI 显式表情或重置可解除。 */
+  moodManual: boolean
   expression: string
   expressionRevision: number
   sceneAssets: SceneAsset[]
@@ -44,7 +48,7 @@ interface State extends StageAppearance {
   patch: (p: Partial<State>) => void
   setModelZoomLimits: (limits: ModelZoomLimits) => void
   setModelDragLimits: (limits: ModelDragLimits) => void
-  setMood: (mood: string) => void
+  setMood: (mood: string, source?: 'manual' | 'ai' | 'auto' | 'reset') => void
   initialize: () => Promise<void>
   refreshConversations: () => Promise<void>
   refreshSceneAssets: () => Promise<void>
@@ -107,6 +111,8 @@ export const useStudio = create<State>()(
       busy: false,
       speaking: false,
       speechEnabled: true,
+      autoMood: true,
+      moodManual: false,
       expression: 'neutral',
       expressionRevision: 0,
       stage: 'lavender',
@@ -154,8 +160,18 @@ export const useStudio = create<State>()(
         }
       },
       // revision 自增用于通知舞台重新应用表情（相同表情也能触发一次过渡）。
-      setMood: (expression) =>
-        set((s) => ({ expression, expressionRevision: s.expressionRevision + 1 })),
+      // 手动选择会暂停本轮会话的自动情绪；AI 显式表情和重置恢复自动跟随。
+      setMood: (expression, source = 'manual') =>
+        set((s) => ({
+          expression,
+          expressionRevision: s.expressionRevision + 1,
+          moodManual:
+            source === 'manual'
+              ? true
+              : source === 'ai' || source === 'reset'
+                ? false
+                : s.moodManual,
+        })),
       initialize: async () => {
         const version = ++initializeVersion
         try {
@@ -226,6 +242,7 @@ export const useStudio = create<State>()(
           conversationID: c.id,
           expression: 'neutral',
           expressionRevision: state.expressionRevision + 1,
+          moodManual: false,
           chatError: '',
         })
         rememberConversation(c.id)
@@ -255,6 +272,7 @@ export const useStudio = create<State>()(
           messages: [],
           expression: 'neutral',
           expressionRevision: get().expressionRevision + 1,
+          moodManual: false,
           chatError: '',
         })
         rememberConversation(null)
@@ -266,6 +284,7 @@ export const useStudio = create<State>()(
       partialize: (s) => ({
         characterID: s.characterID,
         speechEnabled: s.speechEnabled,
+        autoMood: s.autoMood,
         stage: s.stage,
         aspect: s.aspect,
         controlsVisible: s.controlsVisible,

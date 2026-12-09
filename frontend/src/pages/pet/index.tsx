@@ -623,7 +623,10 @@ export default function PetPage() {
                       <ContextMenu.Item
                         key={id}
                         className="pet-menu-item"
-                        onSelect={() => stageRef.current?.setMood(id)}
+                        onSelect={() => {
+                          stageRef.current?.setMood(id)
+                          s.setMood(id, 'manual')
+                        }}
                       >
                         {actionDisplayName(char?.action_names, 'moods', id, label)}
                       </ContextMenu.Item>
@@ -635,7 +638,7 @@ export default function PetPage() {
             className="pet-menu-item"
             disabled={!capabilities?.ready}
             onSelect={() => {
-              s.setMood('neutral')
+              s.setMood('neutral', 'reset')
               stageRef.current?.reset()
               reportAction('已恢复默认动作和表情')
             }}
@@ -643,6 +646,16 @@ export default function PetPage() {
             <RotateCcw size={16} /> 重置动作和表情
           </ContextMenu.Item>
           <ContextMenu.Separator className="pet-menu-divider" />
+          <ContextMenu.CheckboxItem
+            className="pet-menu-item"
+            checked={s.autoMood && !s.moodManual}
+            onCheckedChange={(enabled) => s.patch({ autoMood: enabled, moodManual: !enabled })}
+          >
+            <Sparkles size={16} /> 回复自动表情
+            <ContextMenu.ItemIndicator className="pet-menu-end">
+              <Check size={14} />
+            </ContextMenu.ItemIndicator>
+          </ContextMenu.CheckboxItem>
           <ContextMenu.CheckboxItem
             className="pet-menu-item"
             checked={s.speechEnabled}

@@ -8,6 +8,7 @@ import test from 'node:test'
 import {
   chooseMotion,
   createParameterBindings,
+  inferCompanionMood,
   lipSyncParameters,
   modelCapabilities,
   moodParameters,
@@ -86,6 +87,17 @@ test('Mao retains named native expressions and valid empty-group motions', async
   assert.equal(chooseMotion(caps.motions, undefined, () => 0).group, '')
   assert.equal(chooseMotion(caps.motions, JSON.stringify(['', 5])).index, 5)
   assert.equal(chooseMotion([], undefined), undefined)
+})
+
+// 场景：自动情绪只识别明确线索，否定的“不开心”不能被误判为开心。
+test('reply mood inference handles obvious emotional cues and negation', () => {
+  assert.equal(inferCompanionMood('今天见到你真开心，谢谢你来陪我。'), 'happy')
+  assert.equal(inferCompanionMood('听到这个消息我很难过，我会陪着你。'), 'sad')
+  assert.equal(inferCompanionMood('没想到居然会这样，太惊讶了！'), 'surprised')
+  assert.equal(inferCompanionMood('我今天有点不开心。'), 'sad')
+  assert.equal(inferCompanionMood('别担心，事情会顺利解决的。'), 'neutral')
+  assert.equal(inferCompanionMood('这是一段普通的操作说明。'), 'neutral')
+  assert.equal(inferCompanionMood('```\nconst happy = true\n```'), 'neutral')
 })
 
 // 场景：口型同步优先使用模型声明的参数 ID，并兼容旧命名且不虚构参数。
