@@ -15,6 +15,7 @@ type Module struct {
 	Characters *character.Service
 	Settings   *settings.Service
 	TTS        *tts.Runtime
+	IndexTTS   *IndexTTSService
 }
 
 // Register 挂载语音识别与语音合成接口。
@@ -23,4 +24,5 @@ func (m *Module) Register(r *gin.RouterGroup) {
 	r.POST("/speech/synthesize", m.synthesize)
 	r.GET("/speech/tts/models", m.ttsModels)
 	r.POST("/speech/tts/synthesize", m.synthesizeLocal)
+	m.registerIndexTTS(r)
 }

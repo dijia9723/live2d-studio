@@ -223,7 +223,7 @@ export default function StudioPage() {
   const background =
     findBuiltinBackground(s.backgroundAssetID || s.stage) ??
     backgroundHTMLPresets.find((item) => item.id === s.backgroundAssetID) ??
-    s.sceneAssets.find((item) => item.id === s.backgroundAssetID)
+    s.sceneAssets.find((item) => item.id === s.backgroundAssetID && item.kind !== 'audio')
   // 两栏配比跟随画布比例：宽画布偏舞台，竖画布偏右侧面板。
   const aspectRatio = stageAspectPresets.find((preset) => preset.id === s.aspect)?.ratio ?? 0
   const aspectShape =
@@ -633,6 +633,7 @@ export default function StudioPage() {
             cameraEnabled={camera.enabled}
             onToggleCamera={toggleStageCamera}
             onResetModelView={() => stageRef.current?.resetModelView()}
+            onReloadModel={() => stageRef.current?.reload()}
             onTemplates={() => openAssets('templates')}
           />
           {rightPanel !== 'camera' && camera.message && (
@@ -649,7 +650,7 @@ export default function StudioPage() {
           >
             <div
               ref={outputTarget}
-              className={`stage stage-${s.stage} ${background ? 'has-media' : ''} ${s.stageTransparent ? 'stage-transparent' : ''}`}
+              className={`stage stage-${s.stage} ${background ? 'has-media' : ''} ${s.stageTransparent ? 'stage-transparent' : ''} ${stageOutput.state.phase === 'starting' || stageOutput.state.phase === 'live' ? 'is-outputting' : ''}`}
               style={stageFrame.style}
               data-aspect={s.aspect}
             >
@@ -851,11 +852,15 @@ export default function StudioPage() {
             </div>
           </div>
           <div className="canvas-footer">
-            <span title={s.stageTransparent ? '背景已隐藏，透明通道取决于采集方式' : background?.name || '内置背景'}>
+            <span
+              title={
+                s.stageTransparent
+                  ? '背景已隐藏，透明通道取决于采集方式'
+                  : background?.name || '内置背景'
+              }
+            >
               <Layers size={13} />
-              <span>
-                {s.stageTransparent ? '透明背景' : background?.name || '内置背景'}
-              </span>
+              <span>{s.stageTransparent ? '透明背景' : background?.name || '内置背景'}</span>
             </span>
             {activeEffects > 0 && (
               <span>

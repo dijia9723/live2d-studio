@@ -11,7 +11,9 @@ import { overlayHTMLPresets } from './stageHTMLPresets'
 export default function StageOverlay() {
   const { sceneAssets, overlayAssetID, overlayOpacity, overlayBlendMode, overlayLayer } =
     useStudio()
-  const asset = sceneAssets.find((item) => item.id === overlayAssetID && item.kind !== 'html')
+  const asset = sceneAssets.find(
+    (item) => item.id === overlayAssetID && (item.kind === 'image' || item.kind === 'video'),
+  )
   const preset = overlayHTMLPresets.find((item) => item.id === overlayAssetID)
   const [failedID, setFailedID] = useState('')
   // 切换素材时清除上一次的加载失败记录。

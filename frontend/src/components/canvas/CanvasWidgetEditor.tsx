@@ -13,13 +13,7 @@ import {
   templateAliases,
 } from '../../utils/canvas'
 import CanvasNumberField from './CanvasNumberField'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 import { Textarea } from '../ui/textarea'
 
 /** 所有外观和绑定变更即时预览，位置值以画布百分比表示。 */
@@ -28,6 +22,9 @@ export default function CanvasWidgetEditor({ widget }: { widget: CanvasWidget })
   const upload = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
   const update = (patch: Partial<CanvasWidget>) => s.updateWidget(widget.id, patch)
+  const siblings = s.widgets.filter(
+    (item) => (item.layer ?? 'behind') === (widget.layer ?? 'behind'),
+  )
   const missing = templateAliases(widget.html).filter(
     (alias) =>
       !widget.bindings.some(
@@ -342,8 +339,9 @@ export default function CanvasWidgetEditor({ widget }: { widget: CanvasWidget })
               底板不透明度
               <output>
                 {Math.round(
-                  (Number.isFinite(widget.surfaceOpacity) ? widget.surfaceOpacity : 1) * 100,
+                  (Number.isFinite(widget.surfaceOpacity) ? widget.surfaceOpacity : 0) * 100,
                 )}
+                %
               </output>
             </span>
             <input
@@ -351,7 +349,7 @@ export default function CanvasWidgetEditor({ widget }: { widget: CanvasWidget })
               min={0}
               max={1}
               step={0.05}
-              value={Number.isFinite(widget.surfaceOpacity) ? widget.surfaceOpacity : 1}
+              value={Number.isFinite(widget.surfaceOpacity) ? widget.surfaceOpacity : 0}
               onChange={(event) => update({ surfaceOpacity: Number(event.target.value) })}
             />
             <small>向左拖动让底板更透明，只淡化背景、边框与阴影，文字保持清晰。</small>
@@ -371,10 +369,25 @@ export default function CanvasWidgetEditor({ widget }: { widget: CanvasWidget })
           />
         </label>
       </div>
+      <label className="canvas-field">
+        <span>相对皮套层级</span>
+        <Select
+          value={widget.layer ?? 'behind'}
+          onValueChange={(layer) => update({ layer: layer as CanvasWidget['layer'] })}
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="behind">背景之上 · 皮套之下</SelectItem>
+            <SelectItem value="front">皮套之上</SelectItem>
+          </SelectContent>
+        </Select>
+      </label>
       <div className="canvas-editor-actions">
         <button
           className="canvas-small-button"
-          disabled={s.widgets.at(-1)?.id === widget.id}
+          disabled={siblings.at(-1)?.id === widget.id}
           onClick={() => s.moveWidget(widget.id, 1)}
         >
           <ArrowUp size={13} />
@@ -382,7 +395,7 @@ export default function CanvasWidgetEditor({ widget }: { widget: CanvasWidget })
         </button>
         <button
           className="canvas-small-button"
-          disabled={s.widgets[0]?.id === widget.id}
+          disabled={siblings[0]?.id === widget.id}
           onClick={() => s.moveWidget(widget.id, -1)}
         >
           <ArrowDown size={13} />

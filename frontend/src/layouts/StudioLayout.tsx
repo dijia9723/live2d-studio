@@ -1,14 +1,7 @@
 /**
  * 文件职责：主应用外壳布局，包含顶部栏、左侧导航、内容区和帮助弹窗。
  */
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -29,9 +22,11 @@ import {
   Settings2,
   Sparkles,
   Users,
+  Volume2,
   X,
 } from 'lucide-react'
 import { SharedLive2DStageProvider } from '../components/stage/SharedLive2DStage'
+import BackgroundMusicPlayer from '../components/stage/BackgroundMusicPlayer'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../components/ui/dialog'
 import { useStudio } from '../store/studio'
 
@@ -116,6 +111,7 @@ export default function StudioLayout() {
         value={{ assetsOpen, stageCategory, setAssetsOpen, setStageCategory, openAssets }}
       >
         <SharedLive2DStageProvider>
+          <BackgroundMusicPlayer />
           <div className="app-shell">
             <header className="app-topbar">
               <NavLink
@@ -176,7 +172,9 @@ export default function StudioLayout() {
                 </button>
                 <NavLink
                   to="/settings"
-                  className={({ isActive }) => `icon-button topbar-icon${isActive ? ' active' : ''}`}
+                  className={({ isActive }) =>
+                    `icon-button topbar-icon${isActive ? ' active' : ''}`
+                  }
                   aria-label="设置"
                   title="设置"
                 >
@@ -229,6 +227,15 @@ export default function StudioLayout() {
                   })}
                 </nav>
                 <nav className="shell-nav shell-nav-bottom" aria-label="系统导航">
+                  <NavLink
+                    to="/indextts"
+                    className={({ isActive }) => `shell-nav-link${isActive ? ' active' : ''}`}
+                    aria-label="Qwen3-TTS 工作台"
+                    title="Qwen3-TTS 工作台"
+                  >
+                    <Volume2 size={19} aria-hidden="true" />
+                    <span>语音</span>
+                  </NavLink>
                   <button
                     type="button"
                     className="shell-nav-link"
@@ -266,88 +273,89 @@ export default function StudioLayout() {
               </main>
             </div>
 
-        <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-          <DialogContent className="modal shell-dialog" showCloseButton={false}>
-            <button
-              className="modal-close icon-button"
-              aria-label="关闭帮助"
-              onClick={() => setHelpOpen(false)}
-            >
-              <X size={18} />
-            </button>
-            <DialogTitle>关于 Live2D Studio</DialogTitle>
-            <DialogDescription>
-              开源桌面 AI 伙伴工作室。在设置中连接 OpenAI 兼容模型服务，即可与角色对话；图片输入需要模型支持视觉。
-            </DialogDescription>
-            <dl className="shell-meta">
-              <div>
-                <dt>项目地址</dt>
-                <dd>
-                  <a
-                    href="https://github.com/dijia9723/live2d-studio"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Github size={13} aria-hidden="true" />
-                    github.com/dijia9723/live2d-studio
-                    <ArrowUpRight size={12} aria-hidden="true" />
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt>官网地址</dt>
-                <dd>
-                  <a href="https://syhappy.top/" target="_blank" rel="noreferrer">
-                    <Globe size={13} aria-hidden="true" />
-                    MIMIKU · Live2D 创作者委托平台
-                    <ArrowUpRight size={12} aria-hidden="true" />
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt>下载更新</dt>
-                <dd>
-                  <a
-                    href="https://github.com/dijia9723/live2d-studio/releases"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Download size={13} aria-hidden="true" />
-                    GitHub Releases
-                    <ArrowUpRight size={12} aria-hidden="true" />
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt>问题反馈</dt>
-                <dd>
-                  <a
-                    href="https://github.com/dijia9723/live2d-studio/issues"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Bug size={13} aria-hidden="true" />
-                    GitHub Issues
-                    <ArrowUpRight size={12} aria-hidden="true" />
-                  </a>
-                </dd>
-              </div>
-            </dl>
-            <p>
-              This content uses sample data owned and copyrighted by Live2D Inc. The sample data
-              are utilized in accordance with terms and conditions set by Live2D Inc. This content
-              itself is created at the author’s sole discretion.
-            </p>
-            <a
-              className="text-link"
-              href="/live2d-models/LICENSE-Live2D.md"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Live2D 样本模型使用条款 <ArrowUpRight size={14} />
-            </a>
-          </DialogContent>
-        </Dialog>
+            <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
+              <DialogContent className="modal shell-dialog" showCloseButton={false}>
+                <button
+                  className="modal-close icon-button"
+                  aria-label="关闭帮助"
+                  onClick={() => setHelpOpen(false)}
+                >
+                  <X size={18} />
+                </button>
+                <DialogTitle>关于 Live2D Studio</DialogTitle>
+                <DialogDescription>
+                  开源桌面 AI 伙伴工作室。在设置中连接 OpenAI
+                  兼容模型服务，即可与角色对话；图片输入需要模型支持视觉。
+                </DialogDescription>
+                <dl className="shell-meta">
+                  <div>
+                    <dt>项目地址</dt>
+                    <dd>
+                      <a
+                        href="https://github.com/dijia9723/live2d-studio"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Github size={13} aria-hidden="true" />
+                        github.com/dijia9723/live2d-studio
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>官网地址</dt>
+                    <dd>
+                      <a href="https://syhappy.top/" target="_blank" rel="noreferrer">
+                        <Globe size={13} aria-hidden="true" />
+                        MIMIKU · Live2D 创作者委托平台
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>下载更新</dt>
+                    <dd>
+                      <a
+                        href="https://github.com/dijia9723/live2d-studio/releases"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Download size={13} aria-hidden="true" />
+                        GitHub Releases
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>问题反馈</dt>
+                    <dd>
+                      <a
+                        href="https://github.com/dijia9723/live2d-studio/issues"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Bug size={13} aria-hidden="true" />
+                        GitHub Issues
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
+                <p>
+                  This content uses sample data owned and copyrighted by Live2D Inc. The sample data
+                  are utilized in accordance with terms and conditions set by Live2D Inc. This
+                  content itself is created at the author’s sole discretion.
+                </p>
+                <a
+                  className="text-link"
+                  href="/live2d-models/LICENSE-Live2D.md"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Live2D 样本模型使用条款 <ArrowUpRight size={14} />
+                </a>
+              </DialogContent>
+            </Dialog>
           </div>
         </SharedLive2DStageProvider>
       </StudioAssetsContext.Provider>

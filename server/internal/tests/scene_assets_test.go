@@ -77,6 +77,10 @@ func TestSceneAssetsUploadListDeleteAndContentTypes(t *testing.T) {
 		{"image.gif", "image", "image/gif", ".gif", []byte("GIF89a\x01\x00\x01\x00\x00\x00\x00")},
 		{"video.mp4", "video", "video/mp4", ".mp4", mp4Sample()},
 		{"video.webm", "video", "video/webm", ".webm", []byte{0x1a, 0x45, 0xdf, 0xa3, 0x87, 0x42, 0x82, 0x84, 'w', 'e', 'b', 'm'}},
+		{"music.mp3", "audio", "audio/mpeg", ".mp3", append([]byte("ID3"), make([]byte, 20)...)},
+		{"music.wav", "audio", "audio/wav", ".wav", append([]byte("RIFF\x14\x00\x00\x00WAVE"), make([]byte, 12)...)},
+		{"music.ogg", "audio", "audio/ogg", ".ogg", append([]byte("OggS"), make([]byte, 20)...)},
+		{"music.flac", "audio", "audio/flac", ".flac", append([]byte("fLaC"), make([]byte, 20)...)},
 	}
 	var uploaded []model.SceneAsset
 	for _, sample := range samples {
@@ -205,7 +209,7 @@ func sizedSceneUpload(t *testing.T, app *bootstrap.App, name string, prefix []by
 	return w
 }
 
-// TestSceneAssetSizeLimitsAndLargeVideo 覆盖图片与视频各自的体积上限，并确认
+// TestSceneAssetSizeLimitsAndLargeVideo 覆盖图片、视频和音频各自的体积上限，并确认
 // 大视频不会被通用 JSON 请求体限制误拦。
 func TestSceneAssetSizeLimitsAndLargeVideo(t *testing.T) {
 	app := newApp(t)
@@ -215,6 +219,9 @@ func TestSceneAssetSizeLimitsAndLargeVideo(t *testing.T) {
 	}
 	if w := sizedSceneUpload(t, app, "background.mp4", mp4Sample(), sceneassets.VideoLimit+1); w.Code != 413 {
 		t.Fatalf("oversized video returned %d", w.Code)
+	}
+	if w := sizedSceneUpload(t, app, "music.mp3", []byte("ID3"), sceneassets.AudioLimit+1); w.Code != 413 {
+		t.Fatalf("oversized audio returned %d", w.Code)
 	}
 	if w := sizedSceneUpload(t, app, "background.html", []byte("<!doctype html>"), sceneassets.HTMLLimit+1); w.Code != 413 {
 		t.Fatalf("oversized HTML returned %d", w.Code)

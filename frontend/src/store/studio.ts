@@ -62,12 +62,7 @@ let initializeVersion = 0
 const activeConversationKey = 'live2d-studio-active-conversation'
 
 /** 旧版本偏好缺少新字段或写入异常值时，回落到安全的显示范围。 */
-function preferenceNumber(
-  value: number | undefined,
-  fallback: number,
-  min: number,
-  max: number,
-) {
+function preferenceNumber(value: number | undefined, fallback: number, min: number, max: number) {
   return typeof value === 'number' && Number.isFinite(value)
     ? Math.max(min, Math.min(max, value))
     : fallback
@@ -140,6 +135,9 @@ export const useStudio = create<State>()(
       backgroundVignette: 0.24,
       stageTransparent: false,
       videoPlaying: true,
+      backgroundMusicAssetID: null,
+      backgroundMusicEnabled: false,
+      backgroundMusicVolume: 0.6,
       effects: [],
       overlayAssetID: null,
       overlayOpacity: 0.7,
@@ -312,6 +310,9 @@ export const useStudio = create<State>()(
         backgroundVignette: s.backgroundVignette,
         stageTransparent: s.stageTransparent,
         videoPlaying: s.videoPlaying,
+        backgroundMusicAssetID: s.backgroundMusicAssetID,
+        backgroundMusicEnabled: s.backgroundMusicEnabled,
+        backgroundMusicVolume: s.backgroundMusicVolume,
         effects: s.effects,
         overlayAssetID: s.overlayAssetID,
         overlayOpacity: s.overlayOpacity,
@@ -333,7 +334,12 @@ export const useStudio = create<State>()(
         return {
           ...state,
           ...saved,
-          backgroundOpacity: preferenceNumber(saved?.backgroundOpacity, state.backgroundOpacity, 0, 1),
+          backgroundOpacity: preferenceNumber(
+            saved?.backgroundOpacity,
+            state.backgroundOpacity,
+            0,
+            1,
+          ),
           backgroundBlur: preferenceNumber(saved?.backgroundBlur, state.backgroundBlur, 0, 30),
           backgroundDim: preferenceNumber(saved?.backgroundDim, state.backgroundDim, 0, 0.8),
           backgroundVignette: preferenceNumber(
@@ -341,6 +347,12 @@ export const useStudio = create<State>()(
             state.backgroundVignette,
             0,
             1,
+          ),
+          backgroundMusicVolume: preferenceNumber(
+            saved?.backgroundMusicVolume,
+            state.backgroundMusicVolume,
+            0,
+            2,
           ),
           zoom: clampModelZoom(saved?.zoom ?? state.zoom, modelZoomLimits),
           modelPosition: clampModelPosition(saved?.modelPosition, modelDragLimits),

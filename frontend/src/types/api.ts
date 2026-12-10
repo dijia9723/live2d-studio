@@ -76,7 +76,7 @@ export interface LocalTTSOptions {
 
 export type CharacterSpeech =
   | { mode: 'inherit' }
-  | { mode: 'browser' | 'api'; voice?: string }
+  | { mode: 'browser' | 'api' | 'indextts'; voice?: string }
   | { mode: 'local'; local_tts?: LocalTTSOptions }
 
 export interface TTSModel {
@@ -125,6 +125,8 @@ export interface Settings {
     voice: string
     language: string
     local_tts?: LocalTTSOptions | null
+    tts_provider?: '' | 'indextts'
+    index_tts?: IndexTTSConfig
   }
   has_llm_key: boolean
   llm_profile_saved?: boolean
@@ -133,6 +135,36 @@ export interface Settings {
 }
 
 export type LLMProvider = Settings['llm']['provider']
+
+export interface IndexTTSConfig {
+  directory: string
+  base_url: string
+  voice: string
+  speed: number
+  language: 'auto' | 'zh' | 'en' | 'ja' | 'ko' | 'de' | 'fr' | 'ru' | 'pt' | 'es' | 'it'
+}
+
+export interface IndexTTSStatus {
+  config: IndexTTSConfig
+  default_tts: boolean
+  ready: boolean
+  managed: boolean
+  can_choose: boolean
+  busy: boolean
+  device: string
+  model: string
+  message: string
+  logs: string
+}
+
+export interface IndexTTSVoice {
+  id: string
+  name: string
+  description: string
+  builtin: boolean
+  has_ref_text?: boolean | null
+  created_at?: number | null
+}
 export interface ScreenModel {
   provider: LLMProvider
   model: string
@@ -173,7 +205,16 @@ export interface OllamaModel {
  * stage_action 模型动作/原生表情请求、character 已保存的角色设定、tool 工具状态、done 最终消息、error 失败。
  */
 export interface StreamEvent {
-  type: 'user' | 'delta' | 'expression' | 'character' | 'stage_action' | 'done' | 'error' | 'tool' | 'screen_snip_request'
+  type:
+    | 'user'
+    | 'delta'
+    | 'expression'
+    | 'character'
+    | 'stage_action'
+    | 'done'
+    | 'error'
+    | 'tool'
+    | 'screen_snip_request'
   text?: string
   expression?: string
   message?: Message
@@ -193,7 +234,7 @@ export interface StageAction {
 export interface SceneAsset {
   id: string
   name: string
-  kind: 'image' | 'video' | 'html'
+  kind: 'image' | 'video' | 'audio' | 'html'
   mime_type: string
   size: number
   url: string

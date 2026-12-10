@@ -50,7 +50,7 @@ export default function OverlayManager() {
   const [progress, setProgress] = useState(0)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-  const overlayAssets = s.sceneAssets.filter((asset) => asset.kind !== 'html')
+  const overlayAssets = s.sceneAssets.filter((asset) => asset.kind === 'image' || asset.kind === 'video')
   const selected = overlayAssets.find((asset) => asset.id === s.overlayAssetID)
   const selectedPreset = overlayHTMLPresets.find((preset) => preset.id === s.overlayAssetID)
   const selectedName = selectedPreset?.name ?? selected?.name

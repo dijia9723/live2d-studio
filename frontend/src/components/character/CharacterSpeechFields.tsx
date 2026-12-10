@@ -5,13 +5,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CharacterSpeech } from '../../types/api'
 import TTSWorkbench from '../speech/TTSWorkbench'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../ui/select'
+import { Link } from 'react-router-dom'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 
 /** 角色朗读表单属性。 */
 interface Props {
@@ -60,6 +55,7 @@ export default function CharacterSpeechFields({ value, active, disabled, onChang
             <SelectItem value="browser">系统语音</SelectItem>
             <SelectItem value="api">语音 API</SelectItem>
             <SelectItem value="local">本地 TTS</SelectItem>
+            <SelectItem value="indextts">Qwen3-TTS 本地服务</SelectItem>
           </SelectContent>
         </Select>
       </label>
@@ -100,6 +96,20 @@ export default function CharacterSpeechFields({ value, active, disabled, onChang
             onChange={(event) => onChange({ mode: 'api', voice: event.target.value })}
           />
           <small>留空时使用全局语音服务的默认音色。</small>
+        </label>
+      )}
+      {value?.mode === 'indextts' && (
+        <label className="form-field">
+          Qwen3-TTS 音色 ID
+          <input
+            value={value.voice ?? ''}
+            maxLength={160}
+            placeholder="留空使用工作台默认音色"
+            onChange={(event) => onChange({ mode: 'indextts', voice: event.target.value })}
+          />
+          <small>
+            <Link to="/indextts">打开 Qwen3-TTS 工作台选择音色与试听</Link>
+          </small>
         </label>
       )}
       {value?.mode === 'local' && (

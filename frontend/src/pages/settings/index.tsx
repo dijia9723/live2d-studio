@@ -102,9 +102,11 @@ export default function SettingsPage({ modelOnly = false }: { modelOnly?: boolea
   const s = useStudio()
   const [params] = useSearchParams()
   const visibleSections = modelOnly ? sections.slice(0, 1) : sections
-  const currentSection = visibleSections.find(({ id }) => params.get('section') === id) ?? sections[0]
+  const currentSection =
+    visibleSections.find(({ id }) => params.get('section') === id) ?? sections[0]
   const tab = currentSection.id
-  const localSection = tab === 'stage' || tab === 'hotkeys' || tab === 'screen-watch' || tab === 'storage'
+  const localSection =
+    tab === 'stage' || tab === 'hotkeys' || tab === 'screen-watch' || tab === 'storage'
   const page = useRef<HTMLDivElement>(null)
   const profiles = useLLMProfiles(s.settings!)
   const { form, setForm, clearLLM, setClearLLM } = profiles
@@ -209,13 +211,12 @@ export default function SettingsPage({ modelOnly = false }: { modelOnly?: boolea
       )}
     </>
   )
-  if (!modelOnly && params.get('section') === 'tts') return <Navigate replace to={characterVoicePath} />
+  if (!modelOnly && params.get('section') === 'tts')
+    return <Navigate replace to={characterVoicePath} />
 
   return (
     <div className="settings-page" ref={page}>
-      <header
-        className={`page-header settings-page-header${modelOnly ? ' model-only' : ''}`}
-      >
+      <header className={`page-header settings-page-header${modelOnly ? ' model-only' : ''}`}>
         <div>
           <span className="page-eyebrow">PREFERENCES</span>
           <h1>{modelOnly ? '语言模型' : '设置'}</h1>
@@ -502,6 +503,17 @@ export default function SettingsPage({ modelOnly = false }: { modelOnly?: boolea
                   </SelectContent>
                 </Select>
               </label>
+              <div className="settings-note">
+                <Volume2 size={18} />
+                <p>
+                  {form.speech.tts_provider === 'indextts'
+                    ? '当前默认朗读使用本地 Qwen3-TTS。'
+                    : '可连接本地 Qwen3-TTS 预置或克隆音色。'}
+                  <Link className="settings-text-link" to="/indextts">
+                    Qwen3-TTS 工作台 <ChevronRight size={14} />
+                  </Link>
+                </p>
+              </div>
               {form.speech.mode === 'browser' && (
                 <div className="settings-note">
                   <Info size={18} />

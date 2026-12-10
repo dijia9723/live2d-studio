@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { baseURL, http } from '../api/client'
+import { mixBackgroundMusicAudio, mixSpeechAudio } from '../utils/speechAudio'
 
 const mimeType = 'video/webm;codecs=vp8,opus'
 const targetFactory = () =>
@@ -15,7 +16,14 @@ type OutputMessage = ({ type: 'ready' } & SourceURLs) | { type: 'error'; message
 type OutputState =
   | { phase: 'idle' | 'starting' }
   | { phase: 'error'; message: string }
-  | { phase: 'live'; sources: SourceURLs }
+  | { phase: 'live'; sources: SourceURLs; width: number; height: number }
+
+export interface OutputOptions {
+  audioSource: 'studio' | 'tab' | 'none'
+  microphone: boolean
+  volume: number
+  microphoneVolume: number
+}
 
 interface Capture {
   streams: MediaStream[]
@@ -23,6 +31,11 @@ interface Capture {
   socket?: WebSocket
   recorder?: MediaRecorder
   timeout?: ReturnType<typeof setTimeout>
+  meter?: ReturnType<typeof setInterval>
+  releaseSpeech?: () => void
+  releaseMusic?: () => void
+  volume?: GainNode
+  microphoneVolume?: GainNode
 }
 
 export async function outputDependencies(signal: AbortSignal) {
@@ -38,6 +51,9 @@ export const outputBrowserURL = () => new URL('/', new URL(baseURL, window.locat
 function closeCapture(capture: Capture | null) {
   if (!capture) return
   clearTimeout(capture.timeout)
+  clearInterval(capture.meter)
+  capture.releaseSpeech?.()
+  capture.releaseMusic?.()
   if (capture.recorder && capture.recorder.state !== 'inactive') capture.recorder.stop()
   capture.socket?.close()
   for (const stream of capture.streams) for (const track of stream.getTracks()) track.stop()
@@ -55,15 +71,18 @@ function outputSocket(element: HTMLElement) {
     width: String(even(width)),
     height: String(even(height)),
   }).toString()
-  return new WebSocket(url)
+  return { socket: new WebSocket(url), width: even(width), height: even(height) }
 }
 
 export function useStageOutput(target: RefObject<HTMLDivElement | null>) {
   const [state, setState] = useState<OutputState>({ phase: 'idle' })
   const active = useRef<Capture | null>(null)
+  const [levels, setLevels] = useState({ audio: 0, microphone: 0 })
+  const speechSupported = 'captureStream' in HTMLMediaElement.prototype
+  const desktopShell = !!(window as Window & { __STUDIO_API_BASE_URL__?: string })
+    .__STUDIO_API_BASE_URL__
   const supported =
-    window.location.origin === new URL(baseURL, window.location.href).origin &&
-    !!targetFactory() &&
+    (desktopShell || window.location.origin === new URL(baseURL, window.location.href).origin) &&
     !!navigator.mediaDevices?.getDisplayMedia &&
     typeof MediaRecorder !== 'undefined' &&
     MediaRecorder.isTypeSupported(mimeType)
@@ -72,24 +91,42 @@ export function useStageOutput(target: RefObject<HTMLDivElement | null>) {
     const old = active.current
     active.current = null
     closeCapture(old)
+    document.body.classList.remove('stage-desktop-capture')
+    setLevels({ audio: 0, microphone: 0 })
     setState({ phase: 'idle' })
   }, [])
 
   useEffect(() => {
     // 离开工作台或关闭页面时断开流，并释放本次授权的采集轨道。
     window.addEventListener('pagehide', stop)
+    const stopFromKeyboard = (event: KeyboardEvent) => {
+      if (active.current && event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        stop()
+      }
+    }
+    window.addEventListener('keydown', stopFromKeyboard)
     return () => {
       window.removeEventListener('pagehide', stop)
+      window.removeEventListener('keydown', stopFromKeyboard)
       const old = active.current
       active.current = null
       closeCapture(old)
+      document.body.classList.remove('stage-desktop-capture')
     }
   }, [stop])
 
-  const start = async (includeMicrophone: boolean) => {
+  const setVolume = (source: 'audio' | 'microphone', value: number) => {
+    const capture = active.current
+    const gain = source === 'audio' ? capture?.volume : capture?.microphoneVolume
+    if (gain && capture?.mixer)
+      gain.gain.setTargetAtTime(Math.max(0, Math.min(2, value)), capture.mixer.currentTime, 0.02)
+  }
+
+  const start = async (options: OutputOptions) => {
     const element = target.current
     const factory = targetFactory()
-    if (!supported || !element || !factory || active.current) return
+    if (!supported || !element || active.current) return
     const capture: Capture = { streams: [] }
     active.current = capture
     const current = () => active.current === capture
@@ -107,34 +144,71 @@ export function useStageOutput(target: RefObject<HTMLDivElement | null>) {
       return true
     }
     setState({ phase: 'starting' })
+    if (desktopShell) document.body.classList.add('stage-desktop-capture')
     try {
+      if (options.audioSource === 'studio' && !speechSupported)
+        throw new Error('当前浏览器无法直接采集合成语音，请选择标签页声音。')
+      const mixer = new AudioContext({ sampleRate: 48000 })
+      capture.mixer = mixer
+      // 在点击事件中激活混音器，共享授权完成后即可持续输出。
+      void mixer.resume().catch(() => {})
       // getDisplayMedia 必须在用户点击后的同一轮调用，先让浏览器显示授权选择。
       const display = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: { ideal: 30, max: 30 }, displaySurface: 'browser' },
-        audio: true,
-        preferCurrentTab: true,
-        selfBrowserSurface: 'include',
+        video: {
+          frameRate: { ideal: 30, max: 30 },
+          displaySurface: desktopShell ? 'window' : 'browser',
+        },
+        audio: options.audioSource === 'tab',
+        preferCurrentTab: !desktopShell,
+        selfBrowserSurface: desktopShell ? 'exclude' : 'include',
         surfaceSwitching: 'exclude',
         systemAudio: 'exclude',
         monitorTypeSurfaces: 'exclude',
       } as DisplayMediaStreamOptions)
       if (!keepStream(display)) return
       const video = display.getVideoTracks()[0] as DisplayTrack | undefined
-      if (!video?.restrictTo || video.getSettings().displaySurface !== 'browser')
-        throw new Error('请选择当前 Live2D Studio 标签页，并开启标签页音频。')
-      try {
-        await video.restrictTo(await factory.fromElement(element))
-      } catch {
-        throw new Error('无法限定到舞台画布，请重新共享当前 Live2D Studio 标签页。')
+      if (!video) throw new Error('没有获取到共享画面，请重新选择 Studio 窗口。')
+      if (factory && video.restrictTo && video.getSettings().displaySurface === 'browser') {
+        try {
+          await video.restrictTo(await factory.fromElement(element))
+        } catch {
+          throw new Error('无法限定到舞台画布，请重新共享当前 Live2D Studio 标签页。')
+        }
+      } else if (!desktopShell) {
+        throw new Error('请选择当前 Live2D Studio 标签页。')
       }
       if (!current()) return
-      let audio = display.getAudioTracks()[0]
-      if (!audio) throw new Error('标签页音频未共享。请重新开始，并勾选「同时分享标签页音频」。')
+      const mix = mixer.createMediaStreamDestination()
+      if (!keepStream(mix.stream)) return
+      const limiter = mixer.createDynamicsCompressor()
+      limiter.connect(mix)
+      const volume = mixer.createGain()
+      volume.gain.value = options.volume
+      capture.volume = volume
+      const audioMeter = mixer.createAnalyser()
+      audioMeter.fftSize = 256
+      volume.connect(audioMeter)
+      audioMeter.connect(limiter)
+      // 保持一条连续静音轨，语音间隙和仅画面输出也能稳定编码。
+      const silence = mixer.createConstantSource()
+      silence.offset.value = 0
+      silence.connect(limiter)
+      silence.start()
+      const sharedAudio = display.getAudioTracks()[0]
+      if (options.audioSource === 'tab' && sharedAudio) {
+        const audio = sharedAudio
+        audio.addEventListener('ended', () => fail('标签页音频共享已结束。'), { once: true })
+        mixer.createMediaStreamSource(new MediaStream([audio])).connect(volume)
+      }
+      if (options.audioSource === 'tab' && !sharedAudio)
+        throw new Error('标签页音频未共享。请重新开始，并勾选「同时分享标签页音频」。')
+      if (options.audioSource === 'studio') capture.releaseSpeech = mixSpeechAudio(mixer, volume)
+      if (options.audioSource !== 'tab' || !sharedAudio)
+        capture.releaseMusic = mixBackgroundMusicAudio(mixer, volume)
       video.addEventListener('ended', () => fail('标签页共享已结束。'), { once: true })
-      audio.addEventListener('ended', () => fail('标签页音频共享已结束。'), { once: true })
-      if (includeMicrophone) {
-        const mixer = new AudioContext()
-        capture.mixer = mixer
+      const microphoneMeter = mixer.createAnalyser()
+      microphoneMeter.fftSize = 256
+      if (options.microphone) {
         const microphone = await navigator.mediaDevices
           .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
           .catch(() => {
@@ -144,20 +218,28 @@ export function useStageOutput(target: RefObject<HTMLDivElement | null>) {
         microphone
           .getAudioTracks()[0]
           ?.addEventListener('ended', () => fail('麦克风共享已结束。'), { once: true })
-        const mix = mixer.createMediaStreamDestination()
-        const limiter = mixer.createDynamicsCompressor()
-        limiter.connect(mix)
-        mixer.createMediaStreamSource(new MediaStream([audio])).connect(limiter)
-        mixer.createMediaStreamSource(microphone).connect(limiter)
-        await mixer.resume()
-        if (!keepStream(mix.stream)) return
-        audio = mix.stream.getAudioTracks()[0]
+        const gain = mixer.createGain()
+        gain.gain.value = options.microphoneVolume
+        capture.microphoneVolume = gain
+        mixer.createMediaStreamSource(microphone).connect(gain)
+        gain.connect(microphoneMeter)
+        microphoneMeter.connect(limiter)
       }
+      await mixer.resume()
       if (!current()) return
-      const socket = outputSocket(element)
+      const samples = new Uint8Array(256)
+      const level = (analyser: AnalyserNode) => {
+        analyser.getByteTimeDomainData(samples)
+        const power = samples.reduce((sum, value) => sum + ((value - 128) / 128) ** 2, 0)
+        return Math.min(100, Math.round(Math.sqrt(power / samples.length) * 280))
+      }
+      capture.meter = setInterval(() => {
+        if (current()) setLevels({ audio: level(audioMeter), microphone: level(microphoneMeter) })
+      }, 150)
+      const { socket, width, height } = outputSocket(element)
       capture.socket = socket
       capture.timeout = setTimeout(() => fail('画布输出启动超时，请检查本机转码服务。'), 28_000)
-      const recorder = new MediaRecorder(new MediaStream([video, audio]), {
+      const recorder = new MediaRecorder(new MediaStream([video, ...mix.stream.getAudioTracks()]), {
         mimeType,
         videoBitsPerSecond: 3_500_000,
         audioBitsPerSecond: 128_000,
@@ -183,11 +265,15 @@ export function useStageOutput(target: RefObject<HTMLDivElement | null>) {
       }
       socket.onmessage = ({ data }) => {
         if (!current()) return
-        const message = JSON.parse(data) as OutputMessage
-        if (message.type === 'error') fail(message.message)
-        if (message.type === 'ready') {
-          clearTimeout(capture.timeout)
-          setState({ phase: 'live', sources: message })
+        try {
+          const message = JSON.parse(data) as OutputMessage
+          if (message.type === 'error') fail(message.message)
+          if (message.type === 'ready') {
+            clearTimeout(capture.timeout)
+            setState({ phase: 'live', sources: message, width, height })
+          }
+        } catch {
+          fail('画布输出服务返回了无效状态。')
         }
       }
       socket.onerror = () => fail('无法连接本机画布输出服务。')
@@ -201,5 +287,14 @@ export function useStageOutput(target: RefObject<HTMLDivElement | null>) {
     }
   }
 
-  return { state, start, stop, supported }
+  return {
+    state,
+    start,
+    stop,
+    supported,
+    speechSupported,
+    levels,
+    setVolume,
+    isDesktop: desktopShell,
+  }
 }

@@ -146,7 +146,7 @@ export const api = {
   },
   // 文本转语音，返回音频 Blob；支持 AbortSignal 以便打断播放。
   synthesize: async (text: string, character_id: string, signal: AbortSignal): Promise<Blob> =>
-    (await http.post('/speech/synthesize', { text, character_id }, { responseType: 'blob', signal })).data,
+    (await http.post('/speech/synthesize', { text, character_id }, { responseType: 'blob', signal, timeout: 180000 })).data,
   ttsModels: (signal?: AbortSignal) => get<TTSCatalog>('/speech/tts/models', signal),
   synthesizeLocal: async (text: string, options: LocalTTSOptions, signal: AbortSignal) =>
     (await http.post<Blob>('/speech/tts/synthesize', { text, ...options }, { responseType: 'blob', signal })).data,

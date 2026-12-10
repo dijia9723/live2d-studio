@@ -9,6 +9,7 @@ import { backgroundHTMLPresets, overlayHTMLPresets } from '../components/stage/s
 import { builtinBackgrounds } from '../components/stage/stageBuiltins'
 
 interface StageSnapshot {
+  canvasDefaultsVersion?: number
   appearance: StageAppearance
   widgets: CanvasWidget[]
   counters: CanvasCounter[]
@@ -62,6 +63,7 @@ function captureStage(): StageSnapshot {
   const canvas = useCanvas.getState()
   const now = Date.now()
   return structuredClone({
+    canvasDefaultsVersion: 1,
     appearance: {
       stage: s.stage,
       aspect: s.aspect,
@@ -74,6 +76,9 @@ function captureStage(): StageSnapshot {
       backgroundVignette: s.backgroundVignette,
       stageTransparent: s.stageTransparent,
       videoPlaying: s.videoPlaying,
+      backgroundMusicAssetID: s.backgroundMusicAssetID,
+      backgroundMusicEnabled: s.backgroundMusicEnabled,
+      backgroundMusicVolume: s.backgroundMusicVolume,
       effects: s.effects,
       overlayAssetID: s.overlayAssetID,
       overlayOpacity: s.overlayOpacity,
@@ -100,9 +105,23 @@ function restoreStage(snapshot: StageSnapshot) {
   appearance.backgroundDim ??= 0.08
   appearance.backgroundVignette ??= 0.24
   appearance.stageTransparent ??= false
+  appearance.backgroundMusicAssetID ??= null
+  appearance.backgroundMusicEnabled ??= false
+  appearance.backgroundMusicVolume ??= 0.6
   const assets = useStudio.getState().sceneAssets
   let missing = false
-  for (const key of ['backgroundAssetID', 'overlayAssetID'] as const) {
+  for (const key of ['backgroundAssetID', 'overlayAssetID', 'backgroundMusicAssetID'] as const) {
+    if (key === 'backgroundMusicAssetID') {
+      if (
+        appearance[key] &&
+        !assets.some((asset) => asset.id === appearance[key] && asset.kind === 'audio')
+      ) {
+        appearance[key] = null
+        appearance.backgroundMusicEnabled = false
+        missing = true
+      }
+      continue
+    }
     const presets = key === 'backgroundAssetID' ? backgroundHTMLPresets : overlayHTMLPresets
     const builtin =
       key === 'backgroundAssetID' && builtinBackgrounds.some((item) => item.id === appearance[key])
@@ -125,7 +144,14 @@ function restoreStage(snapshot: StageSnapshot) {
   })
   const now = Date.now()
   useCanvas.setState({
-    widgets,
+    widgets: widgets.map((widget) => ({
+      ...widget,
+      layer: widget.layer ?? 'behind',
+      surfaceOpacity:
+        !snapshot.canvasDefaultsVersion && widget.surfaceOpacity === 1
+          ? 0
+          : (widget.surfaceOpacity ?? 0),
+    })),
     counters: counters.map((counter) => ({ ...counter, startedAt: now })),
     editing: false,
     selectedID: null,

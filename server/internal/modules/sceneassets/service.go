@@ -20,17 +20,19 @@ import (
 
 // ImageLimit 是单张图片允许的最大字节数。
 // VideoLimit 是单个视频允许的最大字节数。
+// AudioLimit 是单首背景音乐允许的最大字节数。
 const (
 	ImageLimit int64 = 15 << 20
 	VideoLimit int64 = 150 << 20
+	AudioLimit int64 = 100 << 20
 	HTMLLimit  int64 = 5 << 20
 )
 
 var (
-	// ErrUnsupported 表示文件头不属于允许的图片或视频类型。
-	ErrUnsupported = errors.New("请选择 PNG、JPEG、WebP、GIF 图片，MP4、WebM 视频或 HTML 文件")
+	// ErrUnsupported 表示文件头不属于允许的图片、视频、音频或 HTML 类型。
+	ErrUnsupported = errors.New("请选择 PNG、JPEG、WebP、GIF 图片，MP4、WebM 视频，MP3、WAV、OGG、FLAC 音频或 HTML 文件")
 	// ErrTooLarge 表示文件超过了对应类型的大小上限。
-	ErrTooLarge = errors.New("图片最大 15MB，视频最大 150MB，HTML 最大 5MB")
+	ErrTooLarge = errors.New("图片最大 15MB，视频最大 150MB，音频最大 100MB，HTML 最大 5MB")
 )
 
 // Service 负责素材落盘、类型校验与数据库记录维护，MediaDir 中只存放随机 UUID 文件名。
@@ -56,6 +58,18 @@ func mediaURL(name string) string { return "/scene-media/" + name }
 // 避免把浏览器无法播放的普通 MKV 当作视频接受。
 func mediaType(header []byte) (kind, mime, extension string) {
 	mime = http.DetectContentType(header)
+	if len(header) >= 12 && string(header[:4]) == "RIFF" && string(header[8:12]) == "WAVE" {
+		return "audio", "audio/wav", ".wav"
+	}
+	if len(header) >= 4 && string(header[:4]) == "fLaC" {
+		return "audio", "audio/flac", ".flac"
+	}
+	if len(header) >= 4 && string(header[:4]) == "OggS" {
+		return "audio", "audio/ogg", ".ogg"
+	}
+	if len(header) >= 3 && string(header[:3]) == "ID3" || isMP3Frame(header) {
+		return "audio", "audio/mpeg", ".mp3"
+	}
 	switch mime {
 	case "image/png":
 		return "image", mime, ".png"
@@ -75,6 +89,10 @@ func mediaType(header []byte) (kind, mime, extension string) {
 		}
 	}
 	return "", "", ""
+}
+
+func isMP3Frame(header []byte) bool {
+	return len(header) >= 2 && header[0] == 0xff && header[1]&0xe0 == 0xe0 && header[1]&0x06 != 0
 }
 
 // displayName 从上传文件名提取展示名：去掉路径与控制字符并限制为 120 个字符，
@@ -124,6 +142,8 @@ func (s *Service) Create(ctx context.Context, name string, input io.Reader) (mod
 	}
 	if kind == "video" {
 		limit = VideoLimit
+	} else if kind == "audio" {
+		limit = AudioLimit
 	}
 	file, err := os.CreateTemp(s.MediaDir, ".upload-*")
 	if err != nil {
@@ -161,7 +181,7 @@ func (s *Service) Create(ctx context.Context, name string, input io.Reader) (mod
 func validFilename(name string) bool {
 	ext := filepath.Ext(name)
 	switch ext {
-	case ".png", ".jpg", ".webp", ".gif", ".mp4", ".webm", ".html":
+	case ".png", ".jpg", ".webp", ".gif", ".mp4", ".webm", ".mp3", ".wav", ".ogg", ".flac", ".html":
 	default:
 		return false
 	}

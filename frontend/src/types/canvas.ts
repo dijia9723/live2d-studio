@@ -57,6 +57,8 @@ export interface CanvasWidget extends CanvasRect {
   opacity: number
   /** 仅卡片底板、边框与阴影的不透明度，文字保持清晰。 */
   surfaceOpacity: number
+  /** 相对于皮套的显示层级，缺省为皮套下方。 */
+  layer?: 'behind' | 'front'
   text: string
   fontSize: number
   color: string

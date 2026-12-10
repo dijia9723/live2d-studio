@@ -2,13 +2,16 @@
 .canvas-elements {
   position: absolute;
   inset: 64px 12px 56px;
-  z-index: 5;
   pointer-events: none;
 }
-.canvas-elements.is-dragging-from-library {
+.canvas-drop-capture {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
   pointer-events: auto;
 }
-.canvas-element {
+.canvas-element,
+.canvas-element-editor {
   position: absolute;
   min-width: 0;
   outline: 1px solid transparent;
@@ -17,12 +20,17 @@
     outline-color 140ms ease,
     box-shadow 140ms ease;
 }
-.canvas-element.is-dragging {
+.canvas-element-editor {
+  z-index: 6;
+}
+.canvas-element-editor.is-dragging {
   transition: none;
 }
 .canvas-element-content {
-  width: 100%;
-  height: 100%;
+  width: calc(100% / var(--canvas-scale, 1));
+  height: calc(100% / var(--canvas-scale, 1));
+  transform: scale(var(--canvas-scale, 1));
+  transform-origin: top left;
   overflow: hidden;
 }
 .canvas-element iframe {
@@ -47,7 +55,7 @@
     0 2px 4px #09061666,
     0 6px 22px #0906164d;
 }
-.canvas-elements.is-editing .canvas-element {
+.canvas-elements.is-editing .canvas-element-editor {
   pointer-events: auto;
   touch-action: none;
   cursor: grab;
@@ -55,29 +63,29 @@
   outline-style: dashed;
   user-select: none;
 }
-.canvas-elements.is-editing .canvas-element:hover {
+.canvas-elements.is-editing .canvas-element-editor:hover {
   outline-color: rgba(189, 179, 255, 0.7);
 }
-.canvas-elements.is-editing .canvas-element.is-dragging {
+.canvas-elements.is-editing .canvas-element-editor.is-dragging {
   cursor: grabbing;
   outline-style: solid;
   outline-color: #a99fff;
   box-shadow: 0 18px 50px #09061666;
 }
-.canvas-elements.is-editing .canvas-element.is-locked {
+.canvas-elements.is-editing .canvas-element-editor.is-locked {
   cursor: default;
   outline-style: dashed;
   outline-color: rgba(133, 133, 144, 0.45);
 }
-.canvas-elements.is-editing .canvas-element.is-selected,
-.canvas-elements.is-editing .canvas-element:focus-visible {
+.canvas-elements.is-editing .canvas-element-editor.is-selected,
+.canvas-elements.is-editing .canvas-element-editor:focus-visible {
   outline: 2px solid #a99fff;
   outline-offset: 2px;
   box-shadow:
     0 0 0 4px #8b7cf61a,
     0 16px 40px #09061640;
 }
-.canvas-elements.is-dragging-from-library .canvas-element {
+.canvas-elements.is-dragging-from-library .canvas-element-editor {
   pointer-events: none;
 }
 .canvas-elements.is-drop-target::before {
@@ -88,6 +96,7 @@
   border-radius: 12px;
   background: #7164d50a;
   pointer-events: none;
+  z-index: 7;
 }
 .canvas-element-label {
   position: absolute;
@@ -114,7 +123,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.canvas-element.is-locked .canvas-element-label {
+.canvas-element-editor.is-locked .canvas-element-label {
   border-color: #4a4a55;
   background: #24242bf2;
   color: #a6a6b0;
@@ -237,6 +246,7 @@
 }
 .canvas-edit-hint {
   position: absolute;
+  z-index: 7;
   bottom: -2px;
   left: 50%;
   transform: translateX(-50%);

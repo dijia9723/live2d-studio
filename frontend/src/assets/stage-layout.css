@@ -83,15 +83,83 @@
 }
 .studio-workbench .stage-viewport > .stage {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  /* 采集目标使用无 transform 的居中方式，保持元素采集持续产帧。 */
+  inset: 0;
+  margin: auto;
   width: 100%;
   height: 100%;
   min-height: 0;
   flex: none;
   container: stage-frame / inline-size;
-  box-shadow: 0 18px 60px #00000080, 0 0 0 1px #55506655;
+  box-shadow:
+    0 18px 60px #00000080,
+    0 0 0 1px #55506655;
+}
+.studio-workbench .stage-viewport > .stage.is-outputting {
+  /* 元素采集会包含阴影外扩区域，输出时收回到舞台边界。 */
+  box-shadow: none;
+}
+/* WebView2 的窗口采集没有元素裁切能力，采集期间让 Studio 窗口只显示舞台。 */
+body.stage-desktop-capture .app-shell > header,
+body.stage-desktop-capture .app-shell > .shell-body > .app-rail,
+body.stage-desktop-capture .app-shell > .shell-body > .workspace > .studio-workbench .studio-assets,
+body.stage-desktop-capture
+  .app-shell
+  > .shell-body
+  > .workspace
+  > .studio-workbench
+  .studio-right-dock,
+body.stage-desktop-capture
+  .app-shell
+  > .shell-body
+  > .workspace
+  > .studio-workbench
+  .stage-view-toolbar {
+  display: none !important;
+}
+body.stage-desktop-capture [data-slot='dialog-portal'] {
+  display: none !important;
+}
+body.stage-desktop-capture .app-shell,
+body.stage-desktop-capture .shell-body,
+body.stage-desktop-capture .workspace,
+body.stage-desktop-capture .studio-workbench,
+body.stage-desktop-capture .studio-scene,
+body.stage-desktop-capture .stage-column,
+body.stage-desktop-capture .stage-viewport {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+body.stage-desktop-capture .studio-workbench .stage-column {
+  display: block !important;
+  height: 100vh !important;
+}
+body.stage-desktop-capture .studio-workbench .stage-viewport {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999;
+  border: 0;
+  border-radius: 0;
+}
+body.stage-desktop-capture .studio-scene {
+  display: block !important;
+  padding: 0 !important;
+}
+body.stage-desktop-capture .studio-workbench .stage-viewport > .stage {
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+}
+body.stage-desktop-capture .studio-workbench .stage-top,
+body.stage-desktop-capture .studio-workbench .stage-bottom,
+body.stage-desktop-capture .studio-workbench .canvas-footer {
+  visibility: hidden;
+  pointer-events: none;
 }
 .stage-viewport.is-panning,
 .stage-viewport.is-panning .stage * {

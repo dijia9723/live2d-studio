@@ -24,7 +24,7 @@ export default function StageBackground() {
     stageTransparent,
     videoPlaying,
   } = useStudio()
-  const asset = sceneAssets.find((item) => item.id === backgroundAssetID)
+  const asset = sceneAssets.find((item) => item.id === backgroundAssetID && item.kind !== 'audio')
   const preset = backgroundHTMLPresets.find((item) => item.id === backgroundAssetID)
   const builtin = findBuiltinBackground(backgroundAssetID || stage)
   const video = useRef<HTMLVideoElement>(null)

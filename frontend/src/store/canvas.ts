@@ -96,8 +96,7 @@ export const useCanvas = create<CanvasState>()(
         const nextCounters = [...counters]
         while (nextCounters.length < required && nextCounters.length < maxCanvasCounters) {
           const counter = newCounter(nextCounters.length + 1)
-          if (preset === 'fund')
-            counter.name = nextCounters.length === 0 ? '干饭基金' : '本场入账'
+          if (preset === 'fund') counter.name = nextCounters.length === 0 ? '干饭基金' : '本场入账'
           nextCounters.push(counter)
         }
         const id = crypto.randomUUID()
@@ -156,7 +155,8 @@ export const useCanvas = create<CanvasState>()(
           visible: true,
           locked: false,
           opacity: 1,
-          surfaceOpacity: 1,
+          surfaceOpacity: 0,
+          layer: 'behind',
           text: '在这里写下你的标题',
           fontSize: 32,
           color: '#ffffff',
@@ -209,8 +209,14 @@ export const useCanvas = create<CanvasState>()(
         set((state) => {
           const widgets = [...state.widgets]
           const index = widgets.findIndex((item) => item.id === id)
-          const target = Math.max(0, Math.min(widgets.length - 1, index + direction))
           if (index < 0) return state
+          const siblings = widgets.filter(
+            (item) => (item.layer ?? 'behind') === (widgets[index].layer ?? 'behind'),
+          )
+          const siblingIndex = siblings.findIndex((item) => item.id === id)
+          const next =
+            siblings[Math.max(0, Math.min(siblings.length - 1, siblingIndex + direction))]
+          const target = widgets.findIndex((item) => item.id === next.id)
           ;[widgets[index], widgets[target]] = [widgets[target], widgets[index]]
           return { widgets }
         }),
@@ -295,17 +301,21 @@ export const useCanvas = create<CanvasState>()(
     }),
     {
       name: 'live2d-studio-canvas',
-      version: 6,
+      version: 7,
       partialize: ({ widgets, counters }) => ({ widgets, counters }),
       migrate: (persisted, version) => {
         const state = persisted as { widgets?: CanvasWidget[]; counters?: CanvasCounter[] }
         return {
           ...state,
-          widgets: state.widgets?.map((widget) => ({
+          counters: state.counters ?? [],
+          widgets: (state.widgets ?? []).map((widget): CanvasWidget => ({
             ...widget,
             surfaceOpacity: Number.isFinite(widget.surfaceOpacity)
-              ? Math.max(0, Math.min(1, widget.surfaceOpacity))
-              : 1,
+              ? version < 7 && widget.surfaceOpacity === 1
+                ? 0
+                : Math.max(0, Math.min(1, widget.surfaceOpacity))
+              : 0,
+            layer: widget.layer === 'front' ? 'front' : 'behind',
             // 仅升级未修改的内置计数卡，用户自定义模板保持不变。
             html: version < 5 ? refreshLegacyWidgetTemplate(widget.html) : widget.html,
           })),

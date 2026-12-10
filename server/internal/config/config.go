@@ -32,14 +32,16 @@ type LLM struct {
 
 // Speech 的 Mode 控制语音识别及默认朗读方式；LocalTTS 可单独覆盖朗读方式。
 type Speech struct {
-	Mode     string       `json:"mode" yaml:"mode"`
-	BaseURL  string       `json:"base_url" yaml:"base_url"`
-	APIKey   string       `json:"api_key" yaml:"api_key"`
-	ASRModel string       `json:"asr_model" yaml:"asr_model"`
-	TTSModel string       `json:"tts_model" yaml:"tts_model"`
-	Voice    string       `json:"voice" yaml:"voice"`
-	Language string       `json:"language" yaml:"language"`
-	LocalTTS *tts.Options `json:"local_tts" yaml:"local_tts,omitempty"`
+	Mode        string       `json:"mode" yaml:"mode"`
+	BaseURL     string       `json:"base_url" yaml:"base_url"`
+	APIKey      string       `json:"api_key" yaml:"api_key"`
+	ASRModel    string       `json:"asr_model" yaml:"asr_model"`
+	TTSModel    string       `json:"tts_model" yaml:"tts_model"`
+	Voice       string       `json:"voice" yaml:"voice"`
+	Language    string       `json:"language" yaml:"language"`
+	LocalTTS    *tts.Options `json:"local_tts" yaml:"local_tts,omitempty"`
+	TTSProvider string       `json:"tts_provider,omitempty" yaml:"tts_provider,omitempty"`
+	IndexTTS    *IndexTTS    `json:"index_tts,omitempty" yaml:"index_tts,omitempty"`
 }
 
 // Settings 是持久化到数据库、并可通过接口热更新的那部分配置。
@@ -182,7 +184,15 @@ func Validate(s Settings) error {
 		return fmt.Errorf("语音模型和音色不能为空")
 	}
 	if s.Speech.LocalTTS != nil {
-		return s.Speech.LocalTTS.Validate()
+		if err := s.Speech.LocalTTS.Validate(); err != nil {
+			return err
+		}
+	}
+	if s.Speech.TTSProvider != "" && s.Speech.TTSProvider != "indextts" {
+		return fmt.Errorf("不支持的朗读服务")
+	}
+	if s.Speech.IndexTTS != nil {
+		return s.Speech.IndexTTS.Validate()
 	}
 	return nil
 }

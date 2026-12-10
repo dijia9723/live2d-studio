@@ -12,6 +12,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 	"github.com/gin-gonic/gin"
+	"server/internal/middleware"
 	"server/internal/pkg"
 )
 
@@ -22,9 +23,10 @@ const (
 )
 
 type Module struct {
-	mu     sync.Mutex
-	active *session
-	closed bool
+	mu               sync.Mutex
+	active           *session
+	closed           bool
+	DesktopAvailable func() bool
 }
 
 type session struct {
@@ -72,7 +74,7 @@ func (m *Module) status(c *gin.Context) {
 
 func (m *Module) stream(c *gin.Context) {
 	origin := c.GetHeader("Origin")
-	if origin != "http://"+c.Request.Host && origin != "https://"+c.Request.Host {
+	if origin != "http://"+c.Request.Host && origin != "https://"+c.Request.Host && !middleware.IsDesktopOrigin(origin, m.DesktopAvailable) {
 		pkg.Fail(c, http.StatusForbidden, "画布输出仅接受工作台同源连接")
 		return
 	}
@@ -87,7 +89,11 @@ func (m *Module) stream(c *gin.Context) {
 		pkg.Fail(c, http.StatusInternalServerError, "当前 HTTP 服务不支持画布输出连接")
 		return
 	}
-	conn, err := websocket.Accept(upgradeWriter{writer.Unwrap(), c.Writer}, c.Request, nil)
+	// Origin 已由上方的本地/桌面来源校验完成，禁用 WebSocket 库按 URL 主机
+	// 重做同源检查，否则 wails.localhost 无法连接回环 API。
+	conn, err := websocket.Accept(upgradeWriter{writer.Unwrap(), c.Writer}, c.Request, &websocket.AcceptOptions{
+		InsecureSkipVerify: true,
+	})
 	if err != nil {
 		slog.Debug("画布输出 WebSocket 升级失败", "error", err)
 		return
@@ -129,10 +135,13 @@ func (m *Module) stream(c *gin.Context) {
 	kind, first, err := conn.Read(firstCtx)
 	firstCancel()
 	if err != nil {
+		if ctx.Err() == nil {
+			report("error", "未收到画布音视频数据，请保持舞台可见并重新共享标签页")
+		}
 		return
 	}
 	if kind != websocket.MessageBinary || len(first) < 4 || string(first[:4]) != "\x1a\x45\xdf\xa3" {
-		report("error", "画布采集数据无效，请使用 Chrome 或 Edge 重新开始")
+		report("error", "画布采集数据无效，请重新选择 Studio 窗口或工作台标签页")
 		return
 	}
 	publish(ctx, conn, ffmpeg, media, width, height, first, func() {

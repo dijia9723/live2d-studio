@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
 import { notify, useStudio } from '../store/studio'
+import { registerSpeechAudio } from '../utils/speechAudio'
 
 // 以下类型描述 Web Speech API 的最小可用子集，避免依赖浏览器的实验性类型声明。
 interface RecognitionResult {
@@ -39,6 +40,7 @@ export function useSpeech(onTranscript: (text: string) => void, onInterrupt: () 
   const tracks = useRef<MediaStream | null>(null)
   const audio = useRef<HTMLAudioElement | null>(null)
   const audioURL = useRef('')
+  const releaseAudio = useRef<(() => void) | null>(null)
   const request = useRef<AbortController | null>(null)
   // mounted 防止异步回调在组件卸载后更新状态。
   const mounted = useRef(true)
@@ -50,6 +52,8 @@ export function useSpeech(onTranscript: (text: string) => void, onInterrupt: () 
     request.current = null
     window.speechSynthesis?.cancel()
     audio.current?.pause()
+    releaseAudio.current?.()
+    releaseAudio.current = null
     audio.current = null
     if (audioURL.current) {
       URL.revokeObjectURL(audioURL.current)
@@ -64,7 +68,12 @@ export function useSpeech(onTranscript: (text: string) => void, onInterrupt: () 
       if (!settings || settings.speech.mode === 'off' || !text.trim()) return
       const character = characters.find((item) => item.id === characterID) ?? characters[0]
       const speech = character?.speech
-      const defaultMode = settings.speech.local_tts ? 'local' : settings.speech.mode
+      const defaultMode =
+        settings.speech.tts_provider === 'indextts'
+          ? 'indextts'
+          : settings.speech.local_tts
+            ? 'local'
+            : settings.speech.mode
       const mode = speech && speech.mode !== 'inherit' ? speech.mode : defaultMode
       // 去掉代码块与 Markdown 标记，避免朗读出无意义的符号。
       const clean = text
@@ -77,9 +86,10 @@ export function useSpeech(onTranscript: (text: string) => void, onInterrupt: () 
           return
         }
         const utterance = new SpeechSynthesisUtterance(clean)
-        const systemVoice = speech?.mode === 'browser' && speech.voice
-          ? window.speechSynthesis.getVoices().find((item) => item.voiceURI === speech.voice)
-          : undefined
+        const systemVoice =
+          speech?.mode === 'browser' && speech.voice
+            ? window.speechSynthesis.getVoices().find((item) => item.voiceURI === speech.voice)
+            : undefined
         if (systemVoice) utterance.voice = systemVoice
         utterance.lang = systemVoice?.lang || settings.speech.language
         // speaking 状态用于驱动 Live2D 口型动画。
@@ -101,6 +111,7 @@ export function useSpeech(onTranscript: (text: string) => void, onInterrupt: () 
           audioURL.current = URL.createObjectURL(blob)
           const player = new Audio(audioURL.current)
           audio.current = player
+          releaseAudio.current = registerSpeechAudio(player)
           player.onended = stopSpeaking
           player.onerror = () => {
             stopSpeaking()

@@ -50,6 +50,8 @@ export interface Live2DStageHandle {
   resetModelView(): void
   /** 跨页面移动画布后重新测量容器，避免停留在旧的零尺寸。 */
   refreshView(): void
+  /** 重建渲染器并重新加载当前模型。 */
+  reload(): void
   reset(): void
 }
 
@@ -117,6 +119,7 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
   const expressionVersion = useRef(0)
   const motionVersion = useRef(0)
   const layoutRef = useRef<() => void>(() => {})
+  const renderRef = useRef<() => void>(() => {})
   const pendingPosition = useRef<ModelPosition | null>(null)
   const callbacks = useRef({ onCapabilitiesChange, onInteraction })
   callbacks.current = { onCapabilitiesChange, onInteraction }
@@ -263,7 +266,11 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
       patch({ zoom: zoomRef.current, modelPosition: defaultModelPosition })
       layoutRef.current()
     },
-    refreshView: () => layoutRef.current(),
+    refreshView: () => {
+      layoutRef.current()
+      renderRef.current()
+    },
+    reload: () => setRevision((current) => current + 1),
     reset: () => {
       ++motionVersion.current
       model.current?.internalModel.motionManager.stopAllMotions()
@@ -339,9 +346,15 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
             ? (pendingPosition.current ?? useStudio.getState().modelPosition)
             : defaultModelPosition
           live.position.set(w * x, h * y)
+          // 尺寸从 0 变为可见尺寸时，ResizeObserver 只会重排 renderer，
+          // 这里同步补一帧，避免首次显示停留在空白缓冲区。
+          renderRef.current()
         }
         layoutRef.current = layout
+        renderRef.current = () => pixi?.render()
         layout()
+        // 页面刷新或跨路由移动画布后，先主动绘制一帧，避免等待 ticker 导致空白。
+        pixi.render()
         observer = new ResizeObserver(layout)
         observer.observe(target)
 
@@ -471,6 +484,7 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
           callbacks.current.onCapabilitiesChange?.(capabilities.current)
           pixi?.destroy(true, { children: true, texture: false, baseTexture: false })
           pixi = undefined
+          renderRef.current = () => {}
         }
       }
     }
@@ -487,6 +501,7 @@ const Live2DStage = forwardRef<Live2DStageHandle, Props>(function Live2DStage(
       parameterBindings.current = createParameterBindings([], [], [])
       callbacks.current.onCapabilitiesChange?.(capabilities.current)
       layoutRef.current = () => {}
+      renderRef.current = () => {}
       pixi?.destroy(true, { children: true, texture: false, baseTexture: false })
     }
   }, [path, miniature, isolated, revision, stagePlacement, tapActions])

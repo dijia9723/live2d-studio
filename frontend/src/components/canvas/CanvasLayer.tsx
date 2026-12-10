@@ -1,6 +1,6 @@
 /** 文件职责：自由画布的拖放接收、卡片移动、八向缩放、层叠与键盘操作。 */
-import { useEffect, useRef, useState } from 'react'
-import type { DragEvent as ReactDragEvent, KeyboardEvent, PointerEvent } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import type { CSSProperties, DragEvent as ReactDragEvent, KeyboardEvent, PointerEvent } from 'react'
 import { Copy, Grip, LockKeyhole, Trash2, UnlockKeyhole } from 'lucide-react'
 import type {
   CanvasInsertPreset,
@@ -271,13 +271,14 @@ export default function CanvasLayer({
       ref={layer}
       className={`canvas-elements ${editing ? 'is-editing' : ''} ${draggingFromLibrary ? 'is-dragging-from-library' : ''} ${dropPoint ? 'is-drop-target' : ''}`}
       aria-label="自由画布组件"
-      style={{
-        inset: `${64 * scale}px auto auto ${12 * scale}px`,
-        width: `calc((100% - ${24 * scale}px) / ${scale})`,
-        height: `calc((100% - ${120 * scale}px) / ${scale})`,
-        transform: `scale(${scale})`,
-        transformOrigin: 'top left',
-      }}
+      style={
+        {
+          inset: `${64 * scale}px auto auto ${12 * scale}px`,
+          width: `calc(100% - ${24 * scale}px)`,
+          height: `calc(100% - ${120 * scale}px)`,
+          '--canvas-scale': scale,
+        } as CSSProperties
+      }
       onDragOver={dragOver}
       onDragLeave={(event) => {
         const bounds = layer.current?.getBoundingClientRect()
@@ -293,136 +294,147 @@ export default function CanvasLayer({
       }}
       onDrop={drop}
     >
+      {draggingFromLibrary && <div className="canvas-drop-capture" />}
       {s.widgets
         .filter((widget) => widget.visible)
         .map((widget) => {
           const rect = draft?.id === widget.id ? draft.rect : widget
           const selected = s.selectedID === widget.id && editing
+          const position = {
+            left: `${rect.x}%`,
+            top: `${rect.y}%`,
+            width: `${rect.width}%`,
+            height: `${rect.height}%`,
+          }
           return (
-            <div
-              key={widget.id}
-              data-widget-id={widget.id}
-              className={`canvas-element canvas-element-${widget.kind} ${selected ? 'is-selected' : ''} ${widget.locked ? 'is-locked' : ''} ${draft?.id === widget.id ? 'is-dragging' : ''}`}
-              style={{
-                left: `${rect.x}%`,
-                top: `${rect.y}%`,
-                width: `${rect.width}%`,
-                height: `${rect.height}%`,
-              }}
-              role="group"
-              tabIndex={editing ? 0 : -1}
-              aria-label={`${widget.name}${widget.locked ? '，已锁定' : '，方向键移动，Shift 加速，Delete 删除'}`}
-              onFocus={() => {
-                if (editing) s.selectWidget(widget.id)
-              }}
-              onPointerDown={(event) => begin(event, widget, 'move')}
-              onPointerMove={move}
-              onPointerUp={(event) => finish(event)}
-              onPointerCancel={(event) => finish(event, true)}
-              onLostPointerCapture={(event) => finish(event, true)}
-              onKeyDown={(event) => {
-                if (event.target !== event.currentTarget) return
-                nudge(event, widget)
-                if (
-                  editing &&
-                  !widget.locked &&
-                  (event.key === 'Delete' || event.key === 'Backspace')
-                ) {
-                  event.preventDefault()
-                  s.removeWidget(widget.id)
-                }
-                if (
-                  editing &&
-                  (event.ctrlKey || event.metaKey) &&
-                  event.key.toLowerCase() === 'd'
-                ) {
-                  event.preventDefault()
-                  s.duplicateWidget(widget.id)
-                }
-              }}
-            >
-              <div className="canvas-element-content" style={{ opacity: widget.opacity }}>
-                {widget.kind === 'title' ? (
-                  <div
-                    className="canvas-title"
-                    style={{
-                      color: widget.color,
-                      fontSize: widget.fontSize,
-                      fontWeight: widget.bold ? 700 : 400,
-                      textAlign: widget.align,
-                    }}
-                  >
-                    {widget.text}
-                  </div>
-                ) : (
-                  <CanvasHTML
-                    widget={widget}
-                    counters={s.counters}
-                    now={now}
-                    liveState={liveState}
-                  />
-                )}
+            <Fragment key={widget.id}>
+              <div
+                data-widget-content={widget.id}
+                className={`canvas-element canvas-element-${widget.kind}`}
+                style={{ ...position, zIndex: widget.layer === 'front' ? 4 : 0 }}
+              >
+                <div className="canvas-element-content" style={{ opacity: widget.opacity }}>
+                  {widget.kind === 'title' ? (
+                    <div
+                      className="canvas-title"
+                      style={{
+                        color: widget.color,
+                        fontSize: widget.fontSize,
+                        fontWeight: widget.bold ? 700 : 400,
+                        textAlign: widget.align,
+                      }}
+                    >
+                      {widget.text}
+                    </div>
+                  ) : (
+                    <CanvasHTML
+                      widget={widget}
+                      counters={s.counters}
+                      now={now}
+                      liveState={liveState}
+                    />
+                  )}
+                </div>
               </div>
               {editing && (
-                <span className="canvas-element-label">
-                  {widget.locked ? <LockKeyhole size={10} /> : <Grip size={10} />}
-                  <span>{widget.name}</span>
-                </span>
-              )}
-              {selected && (
                 <div
-                  className="canvas-card-actions"
-                  role="toolbar"
-                  aria-label={`${widget.name} 快捷操作`}
+                  data-widget-id={widget.id}
+                  className={`canvas-element-editor ${selected ? 'is-selected' : ''} ${widget.locked ? 'is-locked' : ''} ${draft?.id === widget.id ? 'is-dragging' : ''}`}
+                  style={position}
+                  role="group"
+                  tabIndex={editing ? 0 : -1}
+                  aria-label={`${widget.name}${widget.locked ? '，已锁定' : '，方向键移动，Shift 加速，Delete 删除'}`}
+                  onFocus={() => {
+                    if (editing) s.selectWidget(widget.id)
+                  }}
+                  onPointerDown={(event) => begin(event, widget, 'move')}
+                  onPointerMove={move}
+                  onPointerUp={(event) => finish(event)}
+                  onPointerCancel={(event) => finish(event, true)}
+                  onLostPointerCapture={(event) => finish(event, true)}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return
+                    nudge(event, widget)
+                    if (
+                      editing &&
+                      !widget.locked &&
+                      (event.key === 'Delete' || event.key === 'Backspace')
+                    ) {
+                      event.preventDefault()
+                      s.removeWidget(widget.id)
+                    }
+                    if (
+                      editing &&
+                      (event.ctrlKey || event.metaKey) &&
+                      event.key.toLowerCase() === 'd'
+                    ) {
+                      event.preventDefault()
+                      s.duplicateWidget(widget.id)
+                    }
+                  }}
                 >
-                  <button
-                    type="button"
-                    aria-label={`复制 ${widget.name}`}
-                    title="复制（Ctrl+D）"
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={() => s.duplicateWidget(widget.id)}
-                  >
-                    <Copy size={11} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={widget.locked ? `解锁 ${widget.name}` : `锁定 ${widget.name}`}
-                    title={widget.locked ? '解锁位置' : '锁定位置'}
-                    aria-pressed={widget.locked}
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={() => s.updateWidget(widget.id, { locked: !widget.locked })}
-                  >
-                    {widget.locked ? <UnlockKeyhole size={11} /> : <LockKeyhole size={11} />}
-                  </button>
-                  <button
-                    type="button"
-                    className="danger"
-                    aria-label={`删除 ${widget.name}`}
-                    title="删除（Delete）"
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={() => s.removeWidget(widget.id)}
-                  >
-                    <Trash2 size={11} />
-                  </button>
+                  {editing && (
+                    <span className="canvas-element-label">
+                      {widget.locked ? <LockKeyhole size={10} /> : <Grip size={10} />}
+                      <span>{widget.name}</span>
+                    </span>
+                  )}
+                  {selected && (
+                    <div
+                      className="canvas-card-actions"
+                      role="toolbar"
+                      aria-label={`${widget.name} 快捷操作`}
+                    >
+                      <button
+                        type="button"
+                        aria-label={`复制 ${widget.name}`}
+                        title="复制（Ctrl+D）"
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onClick={() => s.duplicateWidget(widget.id)}
+                      >
+                        <Copy size={11} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={widget.locked ? `解锁 ${widget.name}` : `锁定 ${widget.name}`}
+                        title={widget.locked ? '解锁位置' : '锁定位置'}
+                        aria-pressed={widget.locked}
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onClick={() => s.updateWidget(widget.id, { locked: !widget.locked })}
+                      >
+                        {widget.locked ? <UnlockKeyhole size={11} /> : <LockKeyhole size={11} />}
+                      </button>
+                      <button
+                        type="button"
+                        className="danger"
+                        aria-label={`删除 ${widget.name}`}
+                        title="删除（Delete）"
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onClick={() => s.removeWidget(widget.id)}
+                      >
+                        <Trash2 size={11} />
+                      </button>
+                    </div>
+                  )}
+                  {selected &&
+                    !widget.locked &&
+                    resizeDirections.map((direction) => (
+                      <button
+                        key={direction}
+                        type="button"
+                        className={`canvas-resize-handle canvas-resize-${direction}`}
+                        aria-label={`调整 ${widget.name} ${resizeLabels[direction]}大小，方向键微调`}
+                        onPointerDown={(event) => begin(event, widget, 'resize', direction)}
+                        onPointerMove={move}
+                        onPointerUp={(event) => finish(event)}
+                        onPointerCancel={(event) => finish(event, true)}
+                        onLostPointerCapture={(event) => finish(event, true)}
+                        onKeyDown={(event) => nudge(event, widget, true)}
+                      />
+                    ))}
                 </div>
               )}
-              {selected &&
-                !widget.locked &&
-                resizeDirections.map((direction) => (
-                  <button
-                    key={direction}
-                    type="button"
-                    className={`canvas-resize-handle canvas-resize-${direction}`}
-                    aria-label={`调整 ${widget.name} ${resizeLabels[direction]}大小，方向键微调`}
-                    onPointerDown={(event) => begin(event, widget, 'resize', direction)}
-                    onPointerMove={move}
-                    onPointerUp={(event) => finish(event)}
-                    onPointerCancel={(event) => finish(event, true)}
-                    onLostPointerCapture={(event) => finish(event, true)}
-                    onKeyDown={(event) => nudge(event, widget, true)}
-                  />
-                ))}
-            </div>
+            </Fragment>
           )
         })}
       {previewRect && (

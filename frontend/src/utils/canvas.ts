@@ -438,12 +438,22 @@ function mixSurfaceColors(value: string) {
 }
 
 /** 处理 <style> 与内联样式；规则中的 background-clip:text 属于文字填充，必须跳过。 */
-export function applySurfaceOpacity(css: string) {
+export function applySurfaceOpacity(css: string): string {
+  if (!css.includes('{')) {
+    return applySurfaceOpacity(`inline{${css}}`).slice(7, -1)
+  }
   return css.replace(/([^{}]+)\{([^{}]*)\}/g, (_rule, selector: string, body: string) => {
     const textFill = /(?:^|;)\s*(?:-webkit-)?background-clip\s*:\s*text\b/i.test(body)
     const nextBody = body.replace(
       /(^|;)(\s*)([a-z-]+)(\s*:\s*)([^;]*)/gi,
-      (declaration, boundary: string, space: string, property: string, colon: string, value: string) => {
+      (
+        declaration,
+        boundary: string,
+        space: string,
+        property: string,
+        colon: string,
+        value: string,
+      ) => {
         if (backdropProperty.test(property))
           return `${boundary}${space}${property}${colon}${mixBackdropFilter(value)}`
         if (!surfaceProperty.test(property)) return declaration
@@ -483,7 +493,7 @@ export function widgetDocument(html: string) {
   })
   const policy =
     "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https: http:; font-src data: https:; base-uri 'none'; form-action 'none'"
-  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>:root{--canvas-surface-opacity:1;color-scheme:dark}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}*{box-sizing:border-box}body{font-family:system-ui,'Microsoft YaHei',sans-serif;color:#fff}img{max-width:100%}</style>${parsed.head.innerHTML}</head><body>${parsed.body.innerHTML}</body></html>`
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>:root{--canvas-surface-opacity:0;color-scheme:dark}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}*{box-sizing:border-box}body{font-family:system-ui,'Microsoft YaHei',sans-serif;color:#fff}img{max-width:100%}</style>${parsed.head.innerHTML}</head><body>${parsed.body.innerHTML}</body></html>`
 }
 
 export const defaultCounterHTML = `<style>

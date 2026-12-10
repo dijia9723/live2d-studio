@@ -107,6 +107,10 @@ func (m *Module) synthesize(c *gin.Context) {
 		return
 	}
 	voice := cfg.Speech.Voice
+	if cfg.Speech.Mode == "off" {
+		pkg.Fail(c, 400, "请先在设置中开启语音")
+		return
+	}
 	if req.CharacterID != "" {
 		character, err := m.Characters.Get(req.CharacterID)
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -117,18 +121,22 @@ func (m *Module) synthesize(c *gin.Context) {
 			pkg.Fail(c, 500, "读取角色语音配置失败")
 			return
 		}
-		if cfg.Speech.Mode == "off" {
-			pkg.Fail(c, 400, "请先在设置中开启语音")
-			return
-		}
 		mode := cfg.Speech.Mode
 		if character.Speech == nil || character.Speech.Mode == "inherit" {
+			if cfg.Speech.TTSProvider == "indextts" {
+				m.indexAudio(c, req.Text, "")
+				return
+			}
 			if cfg.Speech.LocalTTS != nil {
 				m.localAudio(c, req.Text, *cfg.Speech.LocalTTS)
 				return
 			}
 		} else {
 			mode = character.Speech.Mode
+			if mode == "indextts" {
+				m.indexAudio(c, req.Text, character.Speech.Voice)
+				return
+			}
 			if mode == "local" && character.Speech.LocalTTS != nil {
 				m.localAudio(c, req.Text, *character.Speech.LocalTTS)
 				return
@@ -141,7 +149,10 @@ func (m *Module) synthesize(c *gin.Context) {
 			pkg.Fail(c, 400, "角色使用系统语音，请在客户端朗读")
 			return
 		}
-	} else if cfg.Speech.Mode != "off" && cfg.Speech.LocalTTS != nil {
+	} else if cfg.Speech.TTSProvider == "indextts" {
+		m.indexAudio(c, req.Text, "")
+		return
+	} else if cfg.Speech.LocalTTS != nil {
 		// Older clients can still request the previously saved default without a character ID.
 		m.localAudio(c, req.Text, *cfg.Speech.LocalTTS)
 		return

@@ -11,6 +11,7 @@ import {
   Film,
   ImagePlus,
   LoaderCircle,
+  Music2,
   Pause,
   Play,
   RotateCcw,
@@ -32,10 +33,19 @@ const assetKinds = {
   html: { name: 'HTML', Icon: FileCode },
 }
 
+const musicTypes = ['audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/flac']
+function isBackgroundAsset(
+  asset: SceneAsset,
+): asset is SceneAsset & { kind: 'image' | 'video' | 'html' } {
+  return asset.kind !== 'audio'
+}
+
 export default function BackgroundManager() {
   const s = useStudio()
   const input = useRef<HTMLInputElement>(null)
+  const musicInput = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
+  const [musicUploading, setMusicUploading] = useState(false)
   const [progress, setProgress] = useState(0)
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState('')
@@ -44,6 +54,9 @@ export default function BackgroundManager() {
   const [deleting, setDeleting] = useState(false)
   const selected = s.sceneAssets.find((asset) => asset.id === s.backgroundAssetID)
   const selectedPreset = backgroundHTMLPresets.find((preset) => preset.id === s.backgroundAssetID)
+  const musicAssets = s.sceneAssets.filter((asset) => asset.kind === 'audio')
+  const backgroundAssets = s.sceneAssets.filter(isBackgroundAsset)
+  const selectedMusic = musicAssets.find((asset) => asset.id === s.backgroundMusicAssetID)
   // 进入面板时刷新素材库，兼容其他窗口新增的素材。
   useEffect(() => {
     void s
@@ -83,6 +96,54 @@ export default function BackgroundManager() {
       setUploading(false)
     }
   }
+  const uploadMusic = async (fileList: FileList | null) => {
+    if (!fileList?.length || uploading || musicUploading) return
+    const files = Array.from(fileList)
+    for (const file of files) {
+      const extension = /\.(mp3|wav|ogg|flac)$/i.test(file.name)
+      if ((!extension && !musicTypes.includes(file.type)) || file.size > 100 * 1024 * 1024) {
+        setError(`${file.name} 格式不支持或超过 100MB，请选择 MP3、WAV、OGG 或 FLAC 音频`)
+        return
+      }
+    }
+    setMusicUploading(true)
+    setError('')
+    const imported: SceneAsset[] = []
+    try {
+      for (const file of files) imported.push(await api.uploadSceneAsset(file, () => {}))
+      useStudio.setState((state) => {
+        const selectedID = state.backgroundMusicAssetID || imported[0]?.id || null
+        return {
+          sceneAssets: [
+            ...imported,
+            ...state.sceneAssets.filter((item) => !imported.some((asset) => asset.id === item.id)),
+          ],
+          backgroundMusicAssetID: selectedID,
+          backgroundMusicEnabled: state.backgroundMusicAssetID
+            ? state.backgroundMusicEnabled
+            : false,
+        }
+      })
+      notify(
+        imported.length === 1
+          ? `已添加背景音乐：${imported[0].name}`
+          : `已添加 ${imported.length} 首背景音乐`,
+      )
+    } catch (e) {
+      if (imported.length) {
+        useStudio.setState((state) => ({
+          sceneAssets: [
+            ...imported,
+            ...state.sceneAssets.filter((item) => !imported.some((asset) => asset.id === item.id)),
+          ],
+          backgroundMusicAssetID: state.backgroundMusicAssetID || imported[0].id,
+        }))
+      }
+      setError(e instanceof Error ? e.message : '背景音乐上传失败')
+    } finally {
+      setMusicUploading(false)
+    }
+  }
   // 删除素材后同步清理引用，避免背景/叠加层指向已删除的资源。
   const remove = async () => {
     if (!removing || deleting) return
@@ -93,9 +154,13 @@ export default function BackgroundManager() {
         sceneAssets: state.sceneAssets.filter((asset) => asset.id !== removing.id),
         backgroundAssetID: state.backgroundAssetID === removing.id ? null : state.backgroundAssetID,
         overlayAssetID: state.overlayAssetID === removing.id ? null : state.overlayAssetID,
+        backgroundMusicAssetID:
+          state.backgroundMusicAssetID === removing.id ? null : state.backgroundMusicAssetID,
+        backgroundMusicEnabled:
+          state.backgroundMusicAssetID === removing.id ? false : state.backgroundMusicEnabled,
       }))
       setRemoving(null)
-      notify('背景已删除')
+      notify(removing.kind === 'audio' ? '背景音乐已删除' : '背景已删除')
     } catch (e) {
       setError(e instanceof Error ? e.message : '删除失败')
     } finally {
@@ -108,7 +173,7 @@ export default function BackgroundManager() {
         <div>
           <h3>背景素材</h3>
         </div>
-        <span className="subtle-count">{s.sceneAssets.length} 个素材</span>
+        <span className="subtle-count">{backgroundAssets.length} 个素材</span>
       </div>
       <div className="stage-builtin-heading">
         <h4 className="panel-label">精选场景</h4>
@@ -182,6 +247,92 @@ export default function BackgroundManager() {
           e.target.value = ''
         }}
       />
+      <section className="background-music-panel" aria-labelledby="background-music-title">
+        <div className="panel-section-heading">
+          <div>
+            <h4 id="background-music-title">
+              <Music2 size={14} /> 背景音乐
+            </h4>
+            <span>直播时与语音一起混入输出</span>
+          </div>
+          <button
+            type="button"
+            className="button ghost"
+            disabled={musicUploading}
+            onClick={() => musicInput.current?.click()}
+          >
+            {musicUploading ? <LoaderCircle className="spin" size={13} /> : <Upload size={13} />}
+            {musicUploading ? '导入中' : '添加音乐'}
+          </button>
+        </div>
+        <input
+          ref={musicInput}
+          type="file"
+          hidden
+          accept="audio/mpeg,audio/wav,audio/ogg,audio/flac,.mp3,.wav,.ogg,.flac"
+          multiple
+          onChange={(event) => {
+            void uploadMusic(event.target.files)
+            event.target.value = ''
+          }}
+        />
+        {musicAssets.length ? (
+          <div className="background-music-list" aria-label="背景音乐列表">
+            {musicAssets.map((asset) => (
+              <div
+                className={`background-music-track${selectedMusic?.id === asset.id ? ' selected' : ''}`}
+                key={asset.id}
+              >
+                <button
+                  type="button"
+                  className="background-music-track-select"
+                  aria-pressed={selectedMusic?.id === asset.id}
+                  onClick={() => s.patch({ backgroundMusicAssetID: asset.id })}
+                >
+                  <Music2 size={14} aria-hidden="true" />
+                  <span title={asset.name}>{asset.name}</span>
+                  <small>{(asset.size / 1024 / 1024).toFixed(1)} MB</small>
+                </button>
+                <button
+                  type="button"
+                  className="media-delete"
+                  aria-label={`删除背景音乐 ${asset.name}`}
+                  onClick={() => setRemoving(asset)}
+                >
+                  <Trash2 size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">尚未导入背景音乐</p>
+        )}
+        {selectedMusic && (
+          <>
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={s.backgroundMusicEnabled}
+                onChange={(event) => s.patch({ backgroundMusicEnabled: event.target.checked })}
+              />
+              播放背景音乐
+            </label>
+            <label className="background-range">
+              <span>
+                音乐音量 <output>{Math.round(s.backgroundMusicVolume * 50)}%</output>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={2}
+                step={0.05}
+                value={s.backgroundMusicVolume}
+                onChange={(event) => s.patch({ backgroundMusicVolume: Number(event.target.value) })}
+              />
+            </label>
+          </>
+        )}
+      </section>
       {error && (
         <p className="panel-error" role="alert">
           {error}
@@ -209,7 +360,7 @@ export default function BackgroundManager() {
         </div>
       </div>
       <div className="background-library">
-        {s.sceneAssets
+        {backgroundAssets
           .filter((asset) => filter === 'all' || filter === asset.kind)
           .map((asset) => {
             const { name, Icon } = assetKinds[asset.kind]
@@ -399,7 +550,11 @@ export default function BackgroundManager() {
       {removing && (
         <div className="panel-confirm" role="alertdialog" aria-label="删除背景确认">
           <strong>删除“{removing.name}”？</strong>
-          <p>将从本地素材库移除，正在使用的背景会恢复为内置背景。</p>
+          <p>
+            {removing.kind === 'audio'
+              ? '将从本地素材库移除并停止播放。'
+              : '将从本地素材库移除，正在使用的背景会恢复为内置背景。'}
+          </p>
           <div>
             <button disabled={deleting} className="button ghost" onClick={() => setRemoving(null)}>
               取消

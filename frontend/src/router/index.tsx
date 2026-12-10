@@ -14,6 +14,7 @@ import SettingsPage from '../pages/settings'
 const CodingPage = lazy(() => import('../pages/coding'))
 const CodingPluginsPage = lazy(() => import('../pages/coding-plugins'))
 const CodingEnhancementsPage = lazy(() => import('../pages/coding-enhancements'))
+const IndexTTSPage = lazy(() => import('../pages/indextts'))
 
 export default function Router({
   codingWindow,
@@ -64,6 +65,14 @@ export default function Router({
             <Route path="characters/:id/edit" element={<CharacterStudioPage />} />
             <Route path="live" element={<Navigate to="/?panel=live" replace />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route
+              path="indextts"
+              element={
+                <Suspense fallback={<p role="status">载入语音工作台…</p>}>
+                  <IndexTTSPage />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<StudioPage />} />
           </Route>
         )}

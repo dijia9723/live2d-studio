@@ -119,6 +119,9 @@ export interface StageAppearance {
   /** 隐藏舞台底色与背景素材；Alpha 通道由具体采集链路决定。 */
   stageTransparent: boolean
   videoPlaying: boolean
+  backgroundMusicAssetID: string | null
+  backgroundMusicEnabled: boolean
+  backgroundMusicVolume: number
   effects: StageEffectSetting[]
   overlayAssetID: string | null
   overlayOpacity: number

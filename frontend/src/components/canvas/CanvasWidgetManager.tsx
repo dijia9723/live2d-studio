@@ -160,7 +160,10 @@ export default function CanvasWidgetManager() {
             </div>
           )}
           <div className="canvas-widget-list">
-            {[...s.widgets].reverse().map((widget) => (
+            {[
+              ...s.widgets.filter((widget) => widget.layer === 'front').reverse(),
+              ...s.widgets.filter((widget) => widget.layer !== 'front').reverse(),
+            ].map((widget) => (
               <div
                 className={`canvas-widget-row ${s.selectedID === widget.id ? 'active' : ''}`}
                 key={widget.id}
@@ -214,7 +217,7 @@ export default function CanvasWidgetManager() {
           {selected && <CanvasWidgetEditor key={selected.id} widget={selected} />}
           {!!s.widgets.length && (
             <p className="canvas-help">
-              列表顶部显示在最前面；在画布上点选或拖动卡片会自动置顶。完成后组件不阻挡角色交互，布局与计数自动保存在本机。
+              可在元素设置中调整皮套前后层级，同层组件点选或拖动时自动置顶。布局与计数自动保存在本机。
             </p>
           )}
         </>

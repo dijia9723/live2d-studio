@@ -99,7 +99,7 @@ export default function CharacterStudioPage() {
   const dirty = profileDirty || speechDirty
   // 用 ref 保存最新的随机播放函数，供定时器与快捷键调用，避免反复重建。
   const playRandomRef = useRef<() => void>(() => {})
-  const background = s.sceneAssets.find((item) => item.id === s.backgroundAssetID)
+  const background = s.sceneAssets.find((item) => item.id === s.backgroundAssetID && item.kind !== 'audio')
   const ready = capabilities?.ready ?? false
   const zoomMin = s.modelZoomLimits.min / 100
   const zoomMax = s.modelZoomLimits.max / 100

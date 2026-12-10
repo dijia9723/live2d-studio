@@ -2499,7 +2499,7 @@
     justify-content: flex-end;
   }
 
-  .studio-workbench .stage-view-actions > button:not([aria-label='重置模型位置与缩放']):not([aria-label='隐藏画布按钮']):not([aria-label='显示画布按钮']) {
+  .studio-workbench .stage-view-actions > button:not([aria-label='刷新模型']):not([aria-label='重置模型位置与缩放']):not([aria-label='隐藏画布按钮']):not([aria-label='显示画布按钮']) {
     display: none;
   }
 

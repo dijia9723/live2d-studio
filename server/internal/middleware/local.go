@@ -30,7 +30,7 @@ func loopbackOrigin(hostport string) bool {
 
 // isDesktopOrigin 判断来源是否属于 Wails 桌面外壳本身。只有桌面构建登记了
 // 可用实现时才允许，headless 构建始终返回 false。
-func isDesktopOrigin(origin string, desktopAvailable func() bool) bool {
+func IsDesktopOrigin(origin string, desktopAvailable func() bool) bool {
 	if desktopAvailable == nil || !desktopAvailable() {
 		return false
 	}
@@ -68,7 +68,7 @@ func LocalOnly(desktopAvailable func() bool) gin.HandlerFunc {
 		if origin != "" {
 			u, err := url.Parse(origin)
 			allowed := err == nil && u.User == nil && u.Path == "" && u.RawQuery == "" && u.Fragment == "" && (u.Host == c.Request.Host || loopbackOrigin(u.Host)) && (u.Scheme == "http" || u.Scheme == "https")
-			if isDesktopOrigin(origin, desktopAvailable) {
+			if IsDesktopOrigin(origin, desktopAvailable) {
 				allowed = true
 			}
 			if !allowed {
@@ -103,7 +103,7 @@ func WorkspaceOnly(desktopAvailable func() bool) gin.HandlerFunc {
 			return
 		}
 		origin := c.GetHeader("Origin")
-		if origin != "" && origin != "http://"+c.Request.Host && origin != "https://"+c.Request.Host && !isDesktopOrigin(origin, desktopAvailable) {
+		if origin != "" && origin != "http://"+c.Request.Host && origin != "https://"+c.Request.Host && !IsDesktopOrigin(origin, desktopAvailable) {
 			pkg.Fail(c, 403, "编码工作台仅允许同源页面和桌面客户端访问")
 			return
 		}

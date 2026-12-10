@@ -15,7 +15,7 @@ func normalizeSpeech(speech *model.CharacterSpeech) error {
 	switch speech.Mode {
 	case "inherit":
 		return nil
-	case "browser", "api":
+	case "browser", "api", "indextts":
 		speech.LocalTTS = nil
 		speech.Voice = strings.TrimSpace(speech.Voice)
 		if len(speech.Voice) > 512 || strings.ContainsFunc(speech.Voice, unicode.IsControl) {

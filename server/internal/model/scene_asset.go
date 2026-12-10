@@ -8,7 +8,7 @@ import "time"
 type SceneAsset struct {
 	ID   string `gorm:"primaryKey;size:64" json:"id"`
 	Name string `json:"name"`
-	// Kind 取值为 image、video 或 html，不信任客户端声明的 MIME 类型。
+	// Kind 取值为 image、video、audio 或 html，不信任客户端声明的 MIME 类型。
 	Kind     string `gorm:"size:10" json:"kind"`
 	MIMEType string `gorm:"size:50" json:"mime_type"`
 	Size     int64  `json:"size"`

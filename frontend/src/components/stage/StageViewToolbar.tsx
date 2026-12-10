@@ -1,5 +1,15 @@
 /** 文件职责：画布外的比例与预览入口，隐藏画布按钮后仍能恢复操作。 */
-import { Eye, EyeOff, MoreHorizontal, PanelsTopLeft, Ratio, RotateCcw, Video, VideoOff } from 'lucide-react'
+import {
+  Eye,
+  EyeOff,
+  MoreHorizontal,
+  PanelsTopLeft,
+  Ratio,
+  RefreshCw,
+  RotateCcw,
+  Video,
+  VideoOff,
+} from 'lucide-react'
 import { useHotkeys } from '../../store/hotkeys'
 import { useStudio } from '../../store/studio'
 import { stageAspectPresets, type StageAspect } from '../../types/stage'
@@ -19,6 +29,7 @@ interface Props {
   cameraEnabled: boolean
   onToggleCamera: () => void
   onResetModelView: () => void
+  onReloadModel: () => void
   output: ReturnType<typeof useStageOutput>
 }
 
@@ -28,6 +39,7 @@ export default function StageViewToolbar({
   cameraEnabled,
   onToggleCamera,
   onResetModelView,
+  onReloadModel,
   output,
 }: Props) {
   const { aspect, controlsVisible, patch, zoom } = useStudio()
@@ -69,6 +81,15 @@ export default function StageViewToolbar({
         </DropdownMenu>
       </div>
       <div className="stage-view-actions">
+        <button
+          type="button"
+          aria-label="刷新模型"
+          title="重新加载当前 Live2D 模型"
+          onClick={onReloadModel}
+        >
+          <RefreshCw size={14} aria-hidden="true" />
+          刷新模型
+        </button>
         <button
           type="button"
           aria-label="重置模型位置与缩放"

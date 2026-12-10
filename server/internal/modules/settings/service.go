@@ -147,6 +147,10 @@ func (s *Service) Save(v Values, clearLLM, clearSpeech bool) error {
 	if clearSpeech {
 		v.Speech.APIKey = ""
 	}
+	if v.Speech.IndexTTS == nil {
+		v.Speech.IndexTTS = old.Speech.IndexTTS
+		v.Speech.TTSProvider = old.Speech.TTSProvider
+	}
 	if err = config.Validate(config.Settings{LLM: v.LLM, Speech: v.Speech}); err != nil {
 		return err
 	}
