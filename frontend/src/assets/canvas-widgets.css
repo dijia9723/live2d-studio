@@ -750,6 +750,29 @@
   width: 100%;
   accent-color: #574aa8;
 }
+.canvas-opacity small {
+  color: #6f6f7b;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.canvas-appearance-sliders {
+  display: grid;
+  gap: 13px;
+  padding: 12px;
+  border: 1px solid #302d3b;
+  border-radius: 10px;
+  background: #17171c80;
+}
+.canvas-appearance-sliders .canvas-opacity {
+  gap: 7px;
+}
+.canvas-appearance-sliders .canvas-opacity > span {
+  font-size: 11px;
+}
+.canvas-appearance-sliders output {
+  color: #a99fff;
+  font-variant-numeric: tabular-nums;
+}
 .canvas-counter-card {
   display: flex;
   flex-direction: column;

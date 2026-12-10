@@ -61,6 +61,18 @@ let openVersion = 0
 let initializeVersion = 0
 const activeConversationKey = 'live2d-studio-active-conversation'
 
+/** 旧版本偏好缺少新字段或写入异常值时，回落到安全的显示范围。 */
+function preferenceNumber(
+  value: number | undefined,
+  fallback: number,
+  min: number,
+  max: number,
+) {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(min, Math.min(max, value))
+    : fallback
+}
+
 // 工作台窗口使用 sessionStorage 记住当前会话；桌宠窗口（?pet=1）不共享该记录。
 function workbenchSession() {
   try {
@@ -122,7 +134,11 @@ export const useStudio = create<State>()(
       sceneAssets: [],
       backgroundAssetID: null,
       backgroundFit: 'cover',
+      backgroundOpacity: 1,
+      backgroundBlur: 0,
       backgroundDim: 0.08,
+      backgroundVignette: 0.24,
+      stageTransparent: false,
       videoPlaying: true,
       effects: [],
       overlayAssetID: null,
@@ -290,7 +306,11 @@ export const useStudio = create<State>()(
         controlsVisible: s.controlsVisible,
         backgroundAssetID: s.backgroundAssetID,
         backgroundFit: s.backgroundFit,
+        backgroundOpacity: s.backgroundOpacity,
+        backgroundBlur: s.backgroundBlur,
         backgroundDim: s.backgroundDim,
+        backgroundVignette: s.backgroundVignette,
+        stageTransparent: s.stageTransparent,
         videoPlaying: s.videoPlaying,
         effects: s.effects,
         overlayAssetID: s.overlayAssetID,
@@ -313,6 +333,15 @@ export const useStudio = create<State>()(
         return {
           ...state,
           ...saved,
+          backgroundOpacity: preferenceNumber(saved?.backgroundOpacity, state.backgroundOpacity, 0, 1),
+          backgroundBlur: preferenceNumber(saved?.backgroundBlur, state.backgroundBlur, 0, 30),
+          backgroundDim: preferenceNumber(saved?.backgroundDim, state.backgroundDim, 0, 0.8),
+          backgroundVignette: preferenceNumber(
+            saved?.backgroundVignette,
+            state.backgroundVignette,
+            0,
+            1,
+          ),
           zoom: clampModelZoom(saved?.zoom ?? state.zoom, modelZoomLimits),
           modelPosition: clampModelPosition(saved?.modelPosition, modelDragLimits),
           modelZoomLimits,

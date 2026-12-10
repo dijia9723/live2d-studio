@@ -2,8 +2,9 @@
  * 文件职责：舞台设置面板，组合角色控制、背景、特效与自由画布组件。
  * 包含完整的方向键/Home/End 键盘导航与 ARIA tab 语义。
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
+import type { Live2DModel } from 'pixi-live2d-display'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowDownToLine,
@@ -28,7 +29,9 @@ import CanvasWidgetManager from '../canvas/CanvasWidgetManager'
 import StageTemplateManager from './StageTemplateManager'
 import { effectPresets, stageEffectPresets } from './StageEffects'
 import { Switch } from '../ui/switch'
-import { mediaURL } from '../../api/client'
+import { createCharacterPreviewRenderer } from '../../utils/characterPreviewRenderer'
+import type { CharacterPreviewRenderer } from '../../utils/characterPreviewRenderer'
+import { loadLive2DRuntime } from '../../utils/live2dRuntime'
 import { useStudio } from '../../store/studio'
 import type { Character } from '../../types/api'
 import type { Live2DCapabilities, Live2DStageHandle } from './Live2DStage'
@@ -41,40 +44,91 @@ export const stageCategories = [
   { id: 'templates', name: '模板', Icon: PanelsTopLeft },
 ]
 
-/** 读取模型清单中的第一张纹理，作为角色列表的轻量缩略图。 */
-function CharacterAvatar({ character }: { character: Character }) {
-  const [texture, setTexture] = useState('')
+/** 渲染模型上半身作为头像；模型未就绪或加载失败时显示角色名首字。 */
+function LiveAvatar({
+  character,
+  renderer,
+}: {
+  character: Character
+  renderer: CharacterPreviewRenderer
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [ready, setReady] = useState(false)
   useEffect(() => {
+    const target = canvas.current
+    if (!target || !character.model_path) return
     let cancelled = false
-    const controller = new AbortController()
-    setTexture('')
+    let model: Live2DModel | undefined
+    let detach: (() => void) | undefined
+    setReady(false)
+    const release = () => {
+      if (detach) detach()
+      else if (model) renderer.release(model)
+      detach = undefined
+      model = undefined
+    }
     const load = async () => {
       try {
-        if (!character.model_path) return
-        const manifestURL = mediaURL(character.model_path)
-        const response = await fetch(manifestURL, { signal: controller.signal })
-        if (!response.ok) return
-        const manifest = await response.json()
-        const file = manifest?.FileReferences?.Textures?.[0]
-        if (typeof file === 'string' && !cancelled) {
-          setTexture(new URL(file.replaceAll('\\', '/'), manifestURL).href)
+        const { Live2DModel: Model } = await loadLive2DRuntime(character.model_path)
+        if (cancelled) return
+        model = await Model.from(character.model_path, { autoInteract: false, autoUpdate: false })
+        if (cancelled) {
+          release()
+          return
         }
+        detach = renderer.attach(
+          target,
+          model,
+          () => setReady(true),
+          () => {
+            release()
+            if (!cancelled) setReady(false)
+          },
+          { zoom: 2.1 },
+        )
       } catch {
-        // 读取失败时使用角色名首字，不影响模型加载和选择。
+        // 保持首字占位，不影响角色选择。
       }
     }
     void load()
     return () => {
       cancelled = true
-      controller.abort()
+      release()
     }
-  }, [character.model_path])
+  }, [character.model_path, renderer])
+  return (
+    <>
+      {!ready && <span className="asset-character-initial">{Array.from(character.name)[0]}</span>}
+      <canvas
+        ref={canvas}
+        className="asset-character-live"
+        style={{ visibility: ready ? 'visible' : 'hidden' }}
+        aria-hidden="true"
+      />
+    </>
+  )
+}
+
+/** 优先使用模型目录中的预览图；没有预览图时用模型实时渲染代替纹理图层。 */
+function CharacterAvatar({
+  character,
+  renderer,
+}: {
+  character: Character
+  renderer: CharacterPreviewRenderer
+}) {
+  const [broken, setBroken] = useState(false)
+  useEffect(() => setBroken(false), [character.thumbnail])
   return (
     <span
       className="asset-character-avatar"
       style={{ '--character-color': character.color } as CSSProperties}
     >
-      {texture ? <img src={texture} alt="" loading="lazy" /> : Array.from(character.name)[0]}
+      {character.thumbnail && !broken ? (
+        <img src={character.thumbnail} alt="" loading="lazy" onError={() => setBroken(true)} />
+      ) : (
+        <LiveAvatar character={character} renderer={renderer} />
+      )}
     </span>
   )
 }
@@ -83,6 +137,8 @@ function CharacterLibrary({ onSelect }: { onSelect: (id: string) => void }) {
   const s = useStudio()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
+  // 共享一个预览渲染器，避免每个头像各建一个 WebGL 上下文。
+  const [previewRenderer] = useState(createCharacterPreviewRenderer)
   const characters = s.characters.filter((character) =>
     `${character.name} ${character.description}`.toLowerCase().includes(query.trim().toLowerCase()),
   )
@@ -114,7 +170,7 @@ function CharacterLibrary({ onSelect }: { onSelect: (id: string) => void }) {
               disabled={s.busy}
               onClick={() => onSelect(character.id)}
             >
-              <CharacterAvatar character={character} />
+              <CharacterAvatar character={character} renderer={previewRenderer} />
               <span className="asset-character-copy">
                 <strong>{character.name}</strong>
                 <small>{character.description || 'Live2D 角色'}</small>
@@ -181,7 +237,13 @@ export default function StageSettingsPanel({
   // 合并写入单个特效设置：不存在时创建，已存在时覆盖指定字段。
   const setEffect = (
     id: string,
-    patch: { enabled?: boolean; intensity?: number; layer?: 'behind' | 'front' },
+    patch: {
+      enabled?: boolean
+      intensity?: number
+      scale?: number
+      speed?: number
+      layer?: 'behind' | 'front'
+    },
   ) => {
     const current = s.effects.find((effect) => effect.id === id)
     s.patch({
@@ -376,6 +438,38 @@ export default function StageSettingsPanel({
                           />
                           <span>{Math.round((effect?.intensity ?? 0.5) * 100)}%</span>
                         </label>
+                        <div className="effect-motion-settings">
+                          <label className="effect-intensity">
+                            粒子大小
+                            <input
+                              type="range"
+                              min={0.5}
+                              max={1.6}
+                              step={0.1}
+                              value={effect?.scale ?? 1}
+                              aria-label={`${preset.name}粒子大小`}
+                              onChange={(e) =>
+                                setEffect(preset.id, { scale: Number(e.target.value) })
+                              }
+                            />
+                            <span>{Math.round((effect?.scale ?? 1) * 100)}%</span>
+                          </label>
+                          <label className="effect-intensity">
+                            动画速度
+                            <input
+                              type="range"
+                              min={0.4}
+                              max={1.8}
+                              step={0.1}
+                              value={effect?.speed ?? 1}
+                              aria-label={`${preset.name}动画速度`}
+                              onChange={(e) =>
+                                setEffect(preset.id, { speed: Number(e.target.value) })
+                              }
+                            />
+                            <span>{(effect?.speed ?? 1).toFixed(1)}×</span>
+                          </label>
+                        </div>
                         <div
                           className="effect-layer-row"
                           role="group"

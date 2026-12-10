@@ -89,7 +89,14 @@ export interface StageEffect {
   enabled: boolean
   intensity: number
   layer?: StageEffectLayer
+  /** 粒子缩放与飘散范围，缺省为 1；旧配置无需迁移。 */
+  scale?: number
+  /** 动画速度倍率，缺省为 1。 */
+  speed?: number
 }
+
+const clampEffectValue = (value: number | undefined, fallback: number) =>
+  Number.isFinite(value) ? Math.max(0.25, Math.min(2, value!)) : fallback
 
 export default function StageEffects({
   effects,
@@ -105,7 +112,9 @@ export default function StageEffects({
     const intensity = Number.isFinite(setting.intensity)
       ? Math.max(0, Math.min(1, setting.intensity))
       : 0.5
-    return intensity > 0 ? [{ ...preset, intensity }] : []
+    const scale = clampEffectValue(setting.scale, 1)
+    const speed = clampEffectValue(setting.speed, 1)
+    return intensity > 0 ? [{ ...preset, intensity, scale, speed }] : []
   })
   if (!activeEffects.length) return null
 
@@ -118,6 +127,8 @@ export default function StageEffects({
           style={
             {
               '--effect-strength': effect.intensity,
+              '--effect-scale': effect.scale,
+              '--effect-speed': effect.speed,
               '--effect-delay': `${index * -3.7}s`,
               mixBlendMode: effect.blend,
             } as CSSProperties

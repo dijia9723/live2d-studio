@@ -8,6 +8,8 @@ export interface Character {
   name: string
   description: string
   model_path: string
+  /** 模型目录中的预览图（ico_*.png / *.png / icon.png），由后端补全。 */
+  thumbnail?: string
   system_prompt: string
   action_names?: ActionNames
   speech?: CharacterSpeech

@@ -403,9 +403,62 @@ export function bindCanvasText(
     )
 }
 
+const surfaceProperty =
+  /^(?:background(?:-color|-image)?|border(?:-[a-z]+)*|outline(?:-[a-z]+)*|box-shadow)$/i
+const backdropProperty = /^(?:-webkit-)?backdrop-filter$/i
+const surfaceColor =
+  /(?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{8}\b|#[0-9a-f]{6}\b|#[0-9a-f]{4}\b|#[0-9a-f]{3}\b|\b(?:white|black|red|orange|yellow|green|blue|purple|pink|gray|grey)\b/gi
+
+/** 底板完全透明时取消毛玻璃模糊，避免“没有底色但仍挡住背景”。 */
+function mixBackdropFilter(value: string) {
+  return value.replace(
+    /blur\(\s*([\d.]+)(px|rem|em)\s*\)/gi,
+    (_filter, length: string, unit: string) =>
+      `blur(calc(${length}${unit} * var(--canvas-surface-opacity, 1)))`,
+  )
+}
+
+/** 只把背景、边框和阴影中的颜色交给透明度变量，避免淡化正文与文字渐变。 */
+function mixSurfaceColors(value: string) {
+  // 已有 color-mix 的颜色不再嵌套包装，避免破坏用户自定义的现代 CSS。
+  const protectedMixes: string[] = []
+  const protect = (css: string, pattern: RegExp) =>
+    css.replace(pattern, (mix) => {
+      protectedMixes.push(mix)
+      return `\u0000${protectedMixes.length - 1}\u0000`
+    })
+  const source = protect(protect(value, /color-mix\([^)]*\)/gi), /url\([^)]*\)/gi)
+  return source
+    .replace(surfaceColor, (color) =>
+      color.startsWith('\u0000')
+        ? color
+        : `color-mix(in srgb, ${color} calc(var(--canvas-surface-opacity, 1) * 100%), transparent)`,
+    )
+    .replace(/\u0000(\d+)\u0000/g, (_, index: string) => protectedMixes[Number(index)] ?? '')
+}
+
+/** 处理 <style> 与内联样式；规则中的 background-clip:text 属于文字填充，必须跳过。 */
+export function applySurfaceOpacity(css: string) {
+  return css.replace(/([^{}]+)\{([^{}]*)\}/g, (_rule, selector: string, body: string) => {
+    const textFill = /(?:^|;)\s*(?:-webkit-)?background-clip\s*:\s*text\b/i.test(body)
+    const nextBody = body.replace(
+      /(^|;)(\s*)([a-z-]+)(\s*:\s*)([^;]*)/gi,
+      (declaration, boundary: string, space: string, property: string, colon: string, value: string) => {
+        if (backdropProperty.test(property))
+          return `${boundary}${space}${property}${colon}${mixBackdropFilter(value)}`
+        if (!surfaceProperty.test(property)) return declaration
+        if (textFill && property.toLowerCase().startsWith('background')) return declaration
+        return `${boundary}${space}${property}${colon}${mixSurfaceColors(value)}`
+      },
+    )
+    return `${selector}{${nextBody}}`
+  })
+}
+
 /**
  * HTML 只承载样式和展示，放在禁止脚本的独立 iframe 中。
  * 移除导航和嵌套文档，防止模板跳转；CSP 同时禁止脚本、表单和网络请求接口。
+ * 底板透明度通过 CSS 变量实时调整，拖动滑块不会重建 iframe 或打断动画。
  */
 export function widgetDocument(html: string) {
   const parsed = new DOMParser().parseFromString(html, 'text/html')
@@ -420,11 +473,17 @@ export function widgetDocument(html: string) {
       ) {
         element.removeAttribute(attribute.name)
       }
+      if (attribute.name.toLowerCase() === 'style') {
+        element.setAttribute('style', applySurfaceOpacity(attribute.value))
+      }
     }
+  })
+  parsed.querySelectorAll('style').forEach((style) => {
+    style.textContent = applySurfaceOpacity(style.textContent ?? '')
   })
   const policy =
     "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https: http:; font-src data: https:; base-uri 'none'; form-action 'none'"
-  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}*{box-sizing:border-box}body{font-family:system-ui,'Microsoft YaHei',sans-serif;color:#fff}img{max-width:100%}</style>${parsed.head.innerHTML}</head><body>${parsed.body.innerHTML}</body></html>`
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>:root{--canvas-surface-opacity:1;color-scheme:dark}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}*{box-sizing:border-box}body{font-family:system-ui,'Microsoft YaHei',sans-serif;color:#fff}img{max-width:100%}</style>${parsed.head.innerHTML}</head><body>${parsed.body.innerHTML}</body></html>`
 }
 
 export const defaultCounterHTML = `<style>

@@ -6,12 +6,14 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   Check,
+  EyeOff,
   FileCode,
   Film,
   ImagePlus,
   LoaderCircle,
   Pause,
   Play,
+  RotateCcw,
   Trash2,
   Upload,
   X,
@@ -70,6 +72,7 @@ export default function BackgroundManager() {
       useStudio.setState((state) => ({
         sceneAssets: [asset, ...state.sceneAssets],
         backgroundAssetID: asset.id,
+        stageTransparent: false,
         videoPlaying: true,
       }))
       if (filter !== 'all' && filter !== asset.kind) setFilter(asset.kind)
@@ -120,7 +123,9 @@ export default function BackgroundManager() {
               className={`builtin-background builtin-background-card ${selected ? 'selected' : ''}`}
               aria-pressed={selected}
               title={item.description}
-              onClick={() => s.patch({ stage: item.id, backgroundAssetID: null })}
+              onClick={() =>
+                s.patch({ stage: item.id, backgroundAssetID: null, stageTransparent: false })
+              }
             >
               <img src={item.thumbnail} alt="" loading="lazy" />
               <span className="builtin-background-copy">
@@ -141,7 +146,7 @@ export default function BackgroundManager() {
           label="当前动态背景"
           presets={backgroundHTMLPresets}
           selectedID={s.backgroundAssetID}
-          onSelect={(id) => s.patch({ backgroundAssetID: id })}
+          onSelect={(id) => s.patch({ backgroundAssetID: id, stageTransparent: false })}
         />
       )}
       <button
@@ -217,7 +222,13 @@ export default function BackgroundManager() {
                   className="media-select"
                   aria-label={`应用背景 ${asset.name}`}
                   aria-pressed={s.backgroundAssetID === asset.id}
-                  onClick={() => s.patch({ backgroundAssetID: asset.id, videoPlaying: true })}
+                  onClick={() =>
+                    s.patch({
+                      backgroundAssetID: asset.id,
+                      stageTransparent: false,
+                      videoPlaying: true,
+                    })
+                  }
                 >
                   <div className="media-thumbnail">
                     {asset.kind === 'image' ? (
@@ -258,10 +269,44 @@ export default function BackgroundManager() {
           <p>{filter === 'all' ? '还没有导入素材' : '没有符合筛选的素材'}</p>
         </div>
       )}
-      {(selected || selectedPreset || (!s.backgroundAssetID && s.stage)) && (
-        <div className="background-adjustments">
-          <div className="panel-label">背景显示</div>
-          {selected?.kind === 'html' ? null : selected || !s.backgroundAssetID ? (
+      <div className="background-adjustments">
+        <div className="background-adjustments-heading">
+          <span className="panel-label">背景显示</span>
+          <button
+            type="button"
+            className="background-reset"
+            onClick={() =>
+              s.patch({
+                backgroundOpacity: 1,
+                backgroundBlur: 0,
+                backgroundDim: 0.08,
+                backgroundVignette: 0.24,
+                stageTransparent: false,
+              })
+            }
+          >
+            <RotateCcw size={11} />
+            重置
+          </button>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={s.stageTransparent}
+          className={`stage-transparent-switch ${s.stageTransparent ? 'is-on' : ''}`}
+          onClick={() => s.patch({ stageTransparent: !s.stageTransparent })}
+        >
+          <span className="stage-transparent-icon">
+            <EyeOff size={15} />
+          </span>
+          <span>
+            <strong>透明舞台背景</strong>
+            <small>隐藏底色与素材；是否保留透明通道取决于采集方式</small>
+          </span>
+          <i aria-hidden="true" />
+        </button>
+        <fieldset className="background-fields" disabled={s.stageTransparent}>
+          {selected?.kind === 'html' ? null : (
             <label>
               画面适配
               <Select
@@ -277,9 +322,42 @@ export default function BackgroundManager() {
                 </SelectContent>
               </Select>
             </label>
-          ) : null}
-          <label>
-            背景压暗<span>{Math.round(s.backgroundDim * 100)}%</span>
+          )}
+          <label className="background-range">
+            <span>
+              素材不透明度
+              <output>{Math.round(s.backgroundOpacity * 100)}%</output>
+            </span>
+            <input
+              aria-label="背景不透明度"
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={s.backgroundOpacity}
+              onChange={(e) => s.patch({ backgroundOpacity: Number(e.target.value) })}
+            />
+          </label>
+          <label className="background-range">
+            <span>
+              背景模糊
+              <output>{s.backgroundBlur}px</output>
+            </span>
+            <input
+              aria-label="背景模糊"
+              type="range"
+              min={0}
+              max={30}
+              step={1}
+              value={s.backgroundBlur}
+              onChange={(e) => s.patch({ backgroundBlur: Number(e.target.value) })}
+            />
+          </label>
+          <label className="background-range">
+            <span>
+              背景压暗
+              <output>{Math.round(s.backgroundDim * 100)}%</output>
+            </span>
             <input
               aria-label="背景压暗"
               type="range"
@@ -290,18 +368,34 @@ export default function BackgroundManager() {
               onChange={(e) => s.patch({ backgroundDim: Number(e.target.value) })}
             />
           </label>
-          {selected?.kind === 'video' && (
-            <button
-              className="button ghost video-playback"
-              onClick={() => s.patch({ videoPlaying: !s.videoPlaying })}
-            >
-              {s.videoPlaying ? <Pause size={14} /> : <Play size={14} />}
-              {s.videoPlaying ? '暂停视频背景' : '播放视频背景'}
-              <small>静音循环播放</small>
-            </button>
-          )}
-        </div>
-      )}
+          <label className="background-range">
+            <span>
+              边缘暗角
+              <output>{Math.round(s.backgroundVignette * 100)}%</output>
+            </span>
+            <input
+              aria-label="背景暗角"
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={s.backgroundVignette}
+              onChange={(e) => s.patch({ backgroundVignette: Number(e.target.value) })}
+            />
+          </label>
+        </fieldset>
+        {selected?.kind === 'video' && (
+          <button
+            className="button ghost video-playback"
+            disabled={s.stageTransparent}
+            onClick={() => s.patch({ videoPlaying: !s.videoPlaying })}
+          >
+            {s.videoPlaying ? <Pause size={14} /> : <Play size={14} />}
+            {s.videoPlaying ? '暂停视频背景' : '播放视频背景'}
+            <small>静音循环播放</small>
+          </button>
+        )}
+      </div>
       {removing && (
         <div className="panel-confirm" role="alertdialog" aria-label="删除背景确认">
           <strong>删除“{removing.name}”？</strong>

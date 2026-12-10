@@ -68,7 +68,11 @@ function captureStage(): StageSnapshot {
       controlsVisible: s.controlsVisible,
       backgroundAssetID: s.backgroundAssetID,
       backgroundFit: s.backgroundFit,
+      backgroundOpacity: s.backgroundOpacity,
+      backgroundBlur: s.backgroundBlur,
       backgroundDim: s.backgroundDim,
+      backgroundVignette: s.backgroundVignette,
+      stageTransparent: s.stageTransparent,
       videoPlaying: s.videoPlaying,
       effects: s.effects,
       overlayAssetID: s.overlayAssetID,
@@ -90,6 +94,12 @@ function captureStage(): StageSnapshot {
 /** 丢失的素材回退到内置背景，模板中的其他设置继续恢复。 */
 function restoreStage(snapshot: StageSnapshot) {
   const { appearance, widgets, counters } = structuredClone(snapshot)
+  // 兼容新增透明度字段之前保存的模板。
+  appearance.backgroundOpacity ??= 1
+  appearance.backgroundBlur ??= 0
+  appearance.backgroundDim ??= 0.08
+  appearance.backgroundVignette ??= 0.24
+  appearance.stageTransparent ??= false
   const assets = useStudio.getState().sceneAssets
   let missing = false
   for (const key of ['backgroundAssetID', 'overlayAssetID'] as const) {

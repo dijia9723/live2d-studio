@@ -42,6 +42,11 @@ export default function CanvasHTML({
     }
   }
   useEffect(refresh, [widget.bindings, counters, now, liveState])
+  useEffect(() => {
+    const doc = iframe.current?.contentDocument
+    const opacity = Number.isFinite(widget.surfaceOpacity) ? widget.surfaceOpacity : 1
+    doc?.documentElement.style.setProperty('--canvas-surface-opacity', String(opacity))
+  }, [widget.surfaceOpacity])
 
   return (
     <>
@@ -72,6 +77,8 @@ export default function CanvasHTML({
                 targets.current.push({ node, attribute: attribute.name, template: attribute.value })
             }
           })
+          const opacity = Number.isFinite(widget.surfaceOpacity) ? widget.surfaceOpacity : 1
+          doc.documentElement.style.setProperty('--canvas-surface-opacity', String(opacity))
           refresh()
         }}
       />

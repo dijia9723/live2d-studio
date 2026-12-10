@@ -13,6 +13,11 @@ interface Preview {
   onError: (error: unknown) => void
 }
 
+export interface CharacterPreviewOptions {
+  /** 缩放倍率；大于 1 时聚焦模型上半身，便于小尺寸头像展示。 */
+  zoom?: number
+}
+
 /**
  * 创建共享的角色预览渲染器。
  * @returns attach：把模型挂到指定画布；release：释放模型及其纹理
@@ -27,6 +32,7 @@ export function createCharacterPreviewRenderer() {
     model: Live2DModel,
     onFrame: () => void,
     onError: (error: unknown) => void,
+    options?: CharacterPreviewOptions,
   ) {
     const output = canvas.getContext('2d')
     if (!output) throw new Error('浏览器无法创建预览画布')
@@ -74,8 +80,14 @@ export function createCharacterPreviewRenderer() {
         if (canvas.width !== width || canvas.height !== height || firstFrame) {
           canvas.width = width
           canvas.height = height
-          model.scale.set(Math.min((width * 0.94) / bounds.width, (height * 0.97) / bounds.height))
-          model.position.set(width / 2, height * 0.515)
+          const zoom = options?.zoom && options.zoom > 0 ? options.zoom : 1
+          const scale = Math.min((width * 0.94) / bounds.width, (height * 0.97) / bounds.height)
+          model.scale.set(scale * zoom)
+          // 放大时让模型顶部略高出画布，把头肩区域留在小尺寸头像里。
+          model.position.set(
+            width / 2,
+            zoom === 1 ? height * 0.515 : (bounds.height * scale * zoom) / 2 - height * 0.08,
+          )
         }
         // 相邻列有时相差一个像素。共享画布只扩容，避免在每帧中来回调整尺寸。
         if (sharedRenderer.width < width || sharedRenderer.height < height) {

@@ -38,6 +38,7 @@
   max-width: none;
   object-fit: cover;
   user-select: none;
+  scale: var(--effect-scale, 1);
   will-change: transform, opacity;
 }
 
@@ -51,28 +52,30 @@
 }
 
 .stage-effect--fall .stage-effect-image--back {
-  animation: studio-effect-fall-back 26s linear infinite;
+  animation: studio-effect-fall-back calc(26s / var(--effect-speed, 1)) linear infinite;
 }
 
 .stage-effect--fall .stage-effect-image--front {
-  animation: studio-effect-fall-front 19s linear infinite;
+  animation: studio-effect-fall-front calc(19s / var(--effect-speed, 1)) linear infinite;
 }
 
 .stage-effect--drift .stage-effect-image--back {
-  animation: studio-effect-drift 30s ease-in-out infinite alternate;
+  animation: studio-effect-drift calc(30s / var(--effect-speed, 1)) ease-in-out infinite alternate;
 }
 
 .stage-effect--drift .stage-effect-image--front {
-  animation: studio-effect-drift 22s ease-in-out infinite alternate-reverse;
+  animation: studio-effect-drift calc(22s / var(--effect-speed, 1)) ease-in-out infinite
+    alternate-reverse;
   animation-delay: var(--effect-delay);
 }
 
 .stage-effect--rise .stage-effect-image--back {
-  animation: studio-effect-rise 28s ease-in-out infinite alternate;
+  animation: studio-effect-rise calc(28s / var(--effect-speed, 1)) ease-in-out infinite alternate;
 }
 
 .stage-effect--rise .stage-effect-image--front {
-  animation: studio-effect-rise 21s ease-in-out infinite alternate-reverse;
+  animation: studio-effect-rise calc(21s / var(--effect-speed, 1)) ease-in-out infinite
+    alternate-reverse;
   animation-delay: var(--effect-delay);
 }
 
@@ -82,7 +85,7 @@
   height: 136%;
   opacity: calc(var(--effect-strength) * 0.38);
   filter: blur(20px) saturate(0.8);
-  animation: studio-effect-breathe 14s ease-in-out infinite alternate;
+  animation: studio-effect-breathe calc(14s / var(--effect-speed, 1)) ease-in-out infinite alternate;
 }
 
 .stage-effect--breathe .stage-effect-image--front {

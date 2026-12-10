@@ -335,19 +335,42 @@ export default function CanvasWidgetEditor({ widget }: { widget: CanvasWidget })
           onChange={(height) => update({ height })}
         />
       </div>
-      <label className="canvas-field canvas-opacity">
-        <span>
-          不透明度 <output>{Math.round(widget.opacity * 100)}%</output>
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.05}
-          value={widget.opacity}
-          onChange={(event) => update({ opacity: Number(event.target.value) })}
-        />
-      </label>
+      <div className="canvas-appearance-sliders">
+        {widget.kind !== 'title' && (
+          <label className="canvas-field canvas-opacity">
+            <span>
+              底板不透明度
+              <output>
+                {Math.round(
+                  (Number.isFinite(widget.surfaceOpacity) ? widget.surfaceOpacity : 1) * 100,
+                )}
+              </output>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={Number.isFinite(widget.surfaceOpacity) ? widget.surfaceOpacity : 1}
+              onChange={(event) => update({ surfaceOpacity: Number(event.target.value) })}
+            />
+            <small>向左拖动让底板更透明，只淡化背景、边框与阴影，文字保持清晰。</small>
+          </label>
+        )}
+        <label className="canvas-field canvas-opacity">
+          <span>
+            整体不透明度 <output>{Math.round(widget.opacity * 100)}%</output>
+          </span>
+          <input
+            type="range"
+            min={0.05}
+            max={1}
+            step={0.05}
+            value={widget.opacity}
+            onChange={(event) => update({ opacity: Number(event.target.value) })}
+          />
+        </label>
+      </div>
       <div className="canvas-editor-actions">
         <button
           className="canvas-small-button"

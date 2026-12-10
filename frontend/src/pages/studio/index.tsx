@@ -643,15 +643,20 @@ export default function StudioPage() {
               {camera.message}
             </div>
           )}
-          <div className="stage-viewport" ref={container}>
+          <div
+            className={`stage-viewport ${s.stageTransparent ? 'is-transparent-preview' : ''}`}
+            ref={container}
+          >
             <div
               ref={outputTarget}
-              className={`stage stage-${s.stage} ${background ? 'has-media' : ''}`}
+              className={`stage stage-${s.stage} ${background ? 'has-media' : ''} ${s.stageTransparent ? 'stage-transparent' : ''}`}
               style={stageFrame.style}
               data-aspect={s.aspect}
             >
               <StageBackground />
-              {!background && <div className="stage-light" aria-hidden="true" />}
+              {!background && !s.stageTransparent && (
+                <div className="stage-light" aria-hidden="true" />
+              )}
               {showStageControls && (
                 <div className="stage-top">
                   <div className="character-switch">
@@ -846,9 +851,11 @@ export default function StudioPage() {
             </div>
           </div>
           <div className="canvas-footer">
-            <span title={background?.name || '内置背景'}>
+            <span title={s.stageTransparent ? '背景已隐藏，透明通道取决于采集方式' : background?.name || '内置背景'}>
               <Layers size={13} />
-              <span>{background?.name || '内置背景'}</span>
+              <span>
+                {s.stageTransparent ? '透明背景' : background?.name || '内置背景'}
+              </span>
             </span>
             {activeEffects > 0 && (
               <span>

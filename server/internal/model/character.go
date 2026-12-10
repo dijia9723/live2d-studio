@@ -21,7 +21,9 @@ type Character struct {
 	ActionNames ActionNames      `gorm:"serializer:json;type:text" json:"action_names"`
 	Speech      *CharacterSpeech `gorm:"serializer:json;type:text" json:"speech,omitempty"`
 	// Color 是界面展示该角色时使用的主色。
-	Color     string    `json:"color"`
+	Color string `json:"color"`
+	// Thumbnail 是模型目录中的预览图地址，不落库，由角色列表按目录内容补全。
+	Thumbnail string    `gorm:"-" json:"thumbnail,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 }
 

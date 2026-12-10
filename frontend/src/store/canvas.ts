@@ -156,6 +156,7 @@ export const useCanvas = create<CanvasState>()(
           visible: true,
           locked: false,
           opacity: 1,
+          surfaceOpacity: 1,
           text: '在这里写下你的标题',
           fontSize: 32,
           color: '#ffffff',
@@ -294,7 +295,7 @@ export const useCanvas = create<CanvasState>()(
     }),
     {
       name: 'live2d-studio-canvas',
-      version: 5,
+      version: 6,
       partialize: ({ widgets, counters }) => ({ widgets, counters }),
       migrate: (persisted, version) => {
         const state = persisted as { widgets?: CanvasWidget[]; counters?: CanvasCounter[] }
@@ -302,6 +303,9 @@ export const useCanvas = create<CanvasState>()(
           ...state,
           widgets: state.widgets?.map((widget) => ({
             ...widget,
+            surfaceOpacity: Number.isFinite(widget.surfaceOpacity)
+              ? Math.max(0, Math.min(1, widget.surfaceOpacity))
+              : 1,
             // 仅升级未修改的内置计数卡，用户自定义模板保持不变。
             html: version < 5 ? refreshLegacyWidgetTemplate(widget.html) : widget.html,
           })),

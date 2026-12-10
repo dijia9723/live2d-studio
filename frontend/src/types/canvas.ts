@@ -53,7 +53,10 @@ export interface CanvasWidget extends CanvasRect {
   name: string
   visible: boolean
   locked: boolean
+  /** 整个组件（含文字）的不透明度。 */
   opacity: number
+  /** 仅卡片底板、边框与阴影的不透明度，文字保持清晰。 */
+  surfaceOpacity: number
   text: string
   fontSize: number
   color: string

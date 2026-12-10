@@ -98,11 +98,25 @@
   cursor: grabbing;
   user-select: none;
 }
+.studio-workbench .stage-viewport.is-transparent-preview,
+.character-studio-stage:has(.stage-transparent) {
+  background-color: #15151b;
+  background-image:
+    linear-gradient(45deg, #202028 25%, transparent 25%),
+    linear-gradient(-45deg, #202028 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #202028 75%),
+    linear-gradient(-45deg, transparent 75%, #202028 75%);
+  background-position:
+    0 0,
+    0 9px,
+    9px -9px,
+    -9px 0;
+  background-size: 18px 18px;
+}
 .studio-workbench .stage-viewport:fullscreen {
   width: 100vw;
   height: 100dvh;
   border-radius: 0;
-  background: #0e0e12;
 }
 .studio-workbench .stage-viewport:fullscreen > .stage {
   border-radius: 0;

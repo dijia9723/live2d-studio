@@ -29,11 +29,51 @@ type Service struct {
 	AssetsDir string
 }
 
-// List 按创建时间升序返回全部角色。
+// List 按创建时间升序返回全部角色，并补全模型目录中的预览图地址。
 func (s *Service) List() ([]model.Character, error) {
 	v := []model.Character{}
-	err := s.DB.Order("created_at asc").Find(&v).Error
-	return v, err
+	if err := s.DB.Order("created_at asc").Find(&v).Error; err != nil {
+		return v, err
+	}
+	for i := range v {
+		v[i].Thumbnail = s.thumbnail(v[i].ModelPath)
+	}
+	return v, nil
+}
+
+// thumbnail 在模型目录中查找角色预览图，优先使用与模型同名的图片或 ico_ 前缀版本，
+// 其次使用 VTube Studio 导出的 icon.png。找不到时返回空字符串，由前端回退到模型纹理。
+func (s *Service) thumbnail(modelPath string) string {
+	u, err := url.Parse(modelPath)
+	if err != nil || u.Scheme != "" || u.Host != "" {
+		return ""
+	}
+	rel, ok := strings.CutPrefix(u.Path, "/models/")
+	if !ok {
+		return ""
+	}
+	rel = path.Clean(strings.ReplaceAll(rel, "\\", "/"))
+	if rel == "." || rel == ".." || strings.HasPrefix(rel, "../") || path.IsAbs(rel) || strings.Contains(rel, ":") {
+		return ""
+	}
+	dir := path.Dir(rel)
+	base := modelName(path.Base(rel))
+	if base == "" {
+		return ""
+	}
+	candidates := []string{base + ".png", "ico_" + base + ".png"}
+	if folder := path.Base(dir); folder != "." && folder != base {
+		candidates = append(candidates, folder+".png", "ico_"+folder+".png")
+	}
+	candidates = append(candidates, "icon.png")
+	for _, name := range candidates {
+		joined := path.Join(dir, name)
+		info, err := os.Stat(filepath.Join(s.ModelsDir, filepath.FromSlash(joined)))
+		if err == nil && info.Mode().IsRegular() {
+			return (&url.URL{Path: "/models/" + joined}).EscapedPath()
+		}
+	}
+	return ""
 }
 
 // Get 按 ID 读取单个角色，不存在时返回 gorm.ErrRecordNotFound。

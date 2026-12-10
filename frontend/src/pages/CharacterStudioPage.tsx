@@ -241,9 +241,13 @@ export default function CharacterStudioPage() {
 
       <div className="character-studio-body">
         <section className="character-studio-stage" aria-label="模型预览舞台">
-          <div className={`stage stage-${s.stage} ${background ? 'has-media' : ''}`}>
+          <div
+            className={`stage stage-${s.stage} ${background ? 'has-media' : ''} ${s.stageTransparent ? 'stage-transparent' : ''}`}
+          >
             <StageBackground />
-            {!background && <div className="stage-light" aria-hidden="true" />}
+            {!background && !s.stageTransparent && (
+              <div className="stage-light" aria-hidden="true" />
+            )}
             <div className="stage-top">
               <div className="character-pill character-studio-pill">
                 <span className="avatar-mini" style={{ background: character.color }}>

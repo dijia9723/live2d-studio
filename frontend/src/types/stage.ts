@@ -7,6 +7,9 @@ export interface StageEffectSetting {
   id: string
   enabled: boolean
   intensity: number
+  /** 粒子尺度与动画速度；旧模板缺省时使用 1。 */
+  scale?: number
+  speed?: number
   /** behind 位于模型与背景之间，front 位于模型与画布组件之间。 */
   layer?: 'behind' | 'front'
 }
@@ -109,7 +112,12 @@ export interface StageAppearance {
   controlsVisible: boolean
   backgroundAssetID: string | null
   backgroundFit: 'cover' | 'contain'
+  backgroundOpacity: number
+  backgroundBlur: number
   backgroundDim: number
+  backgroundVignette: number
+  /** 隐藏舞台底色与背景素材；Alpha 通道由具体采集链路决定。 */
+  stageTransparent: boolean
   videoPlaying: boolean
   effects: StageEffectSetting[]
   overlayAssetID: string | null
