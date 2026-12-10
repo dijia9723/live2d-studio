@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FolderOpen, Play, RefreshCw, Save, Square, Upload, Volume2 } from 'lucide-react'
+import { FolderOpen, Play, RefreshCw, Save, Square, Trash2, Upload, Volume2 } from 'lucide-react'
 import { api } from '../../api/client'
 import { indexTTSAPI } from '../../api/indextts'
 import type { IndexTTSConfig, IndexTTSStatus, IndexTTSVoice } from '../../types/api'
@@ -13,6 +13,12 @@ import {
   SelectValue,
 } from '../../components/ui/select'
 import '../../assets/indextts.css'
+
+function normalizeVoices(voices: IndexTTSVoice[]) {
+  return voices.map((voice) =>
+    voice.builtin ? { ...voice, id: voice.id.toLowerCase() } : voice,
+  )
+}
 
 export default function IndexTTSPage() {
   const [status, setStatus] = useState<IndexTTSStatus>()
@@ -47,7 +53,7 @@ export default function IndexTTSPage() {
           initialized.current = true
         }
         if (result.ready) {
-          const list = await indexTTSAPI.voices(controller.signal)
+          const list = normalizeVoices(await indexTTSAPI.voices(controller.signal))
           if (!controller.signal.aborted && startedAt === revision.current) setVoices(list)
         }
       } catch (cause) {
@@ -178,7 +184,7 @@ export default function IndexTTSPage() {
                 onClick={() =>
                   void run('save', async () => {
                     await save()
-                    notify('IndexTTS 设置已保存')
+                    notify('Qwen3-TTS 设置已保存')
                   })
                 }
               >
@@ -247,7 +253,7 @@ export default function IndexTTSPage() {
                 disabled={!!activity}
                 onValueChange={(voice) => setForm({ ...form, voice })}
               >
-                <SelectTrigger aria-label="IndexTTS 音色">
+                <SelectTrigger aria-label="Qwen3-TTS 音色">
                   <SelectValue placeholder="选择音色" />
                 </SelectTrigger>
                 <SelectContent>
@@ -262,6 +268,34 @@ export default function IndexTTSPage() {
                 </SelectContent>
               </Select>
             </label>
+            {form.voice && voices.find((voice) => voice.id === form.voice && !voice.builtin) && (
+              <button
+                type="button"
+                className="button ghost index-tts-delete-voice"
+                disabled={!!activity}
+                onClick={() =>
+                  void run('delete-voice', async () => {
+                    if (!window.confirm('删除当前克隆音色？删除后无法恢复。')) return
+                    await indexTTSAPI.deleteVoice(form.voice)
+                    const remaining = normalizeVoices(await indexTTSAPI.voices())
+                    setVoices(remaining)
+                    const nextForm = {
+                      ...form,
+                      voice: remaining.find((voice) => voice.builtin)?.id ?? '',
+                    }
+                    setForm(nextForm)
+                    const saved = await indexTTSAPI.save(nextForm, status?.default_tts)
+                    setStatus(saved)
+                    setForm(saved.config)
+                    useStudio.getState().patch({ settings: await api.settings() })
+                    notify('克隆音色已删除')
+                  })
+                }
+              >
+                <Trash2 size={14} />
+                删除当前克隆音色
+              </button>
+            )}
             <div className="index-tts-actions">
               <button
                 className="button ghost"
@@ -288,7 +322,7 @@ export default function IndexTTSPage() {
                   }
                   void run('upload', async () => {
                     const voice = await indexTTSAPI.upload(file, file.name.replace(/\.[^.]+$/, ''))
-                    setVoices(await indexTTSAPI.voices())
+                    setVoices(normalizeVoices(await indexTTSAPI.voices()))
                     setForm({ ...form, voice: voice.id })
                     notify('音色已上传，请保存设置')
                   })
@@ -314,8 +348,13 @@ export default function IndexTTSPage() {
                       ['zh', '中文'],
                       ['en', 'English'],
                       ['ja', '日本語'],
+                      ['ko', '한국어'],
+                      ['de', 'Deutsch'],
+                      ['fr', 'Français'],
+                      ['ru', 'Русский'],
+                      ['pt', 'Português'],
                       ['es', 'Español'],
-                      ['ar', 'العربية'],
+                      ['it', 'Italiano'],
                     ].map(([id, label]) => (
                       <SelectItem value={id} key={id}>
                         {label}
@@ -327,7 +366,7 @@ export default function IndexTTSPage() {
               <label className="form-field">
                 语速 <output>{form.speed.toFixed(2)}×</output>
                 <input
-                  aria-label="IndexTTS 语速"
+                  aria-label="Qwen3-TTS 语速"
                   type="range"
                   min={0.5}
                   max={2}
@@ -374,7 +413,7 @@ export default function IndexTTSPage() {
                 onClick={() =>
                   void run('default', async () => {
                     await save(!status?.default_tts)
-                    notify(status?.default_tts ? '已恢复默认朗读方式' : 'IndexTTS 已设为默认朗读')
+                    notify(status?.default_tts ? '已恢复默认朗读方式' : 'Qwen3-TTS 已设为默认朗读')
                   })
                 }
               >

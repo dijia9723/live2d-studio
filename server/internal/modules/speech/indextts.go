@@ -59,7 +59,7 @@ func (m *Module) registerIndexTTS(r *gin.RouterGroup) {
 func (m *Module) indexStatus(c *gin.Context) {
 	cfg, isDefault, err := m.IndexTTS.configuration()
 	if err != nil {
-		pkg.Fail(c, 500, "读取 IndexTTS 设置失败")
+		pkg.Fail(c, 500, "读取 Qwen3-TTS 设置失败")
 		return
 	}
 	health, healthErr := indexHealthCheck(c.Request.Context(), cfg)
@@ -87,7 +87,7 @@ func (m *Module) saveIndexTTS(c *gin.Context) {
 		DefaultTTS *bool           `json:"default_tts"`
 	}
 	if c.ShouldBindJSON(&req) != nil {
-		pkg.Fail(c, 400, "IndexTTS 配置格式无效")
+		pkg.Fail(c, 400, "Qwen3-TTS 配置格式无效")
 		return
 	}
 	req.Config.BaseURL = strings.TrimRight(strings.TrimSpace(req.Config.BaseURL), "/")
@@ -108,10 +108,10 @@ func (m *Module) pickIndexDirectory(c *gin.Context) {
 	defer m.IndexTTS.pickMu.Unlock()
 	cfg, _, err := m.IndexTTS.configuration()
 	if err != nil {
-		pkg.Fail(c, 500, "读取 IndexTTS 设置失败")
+		pkg.Fail(c, 500, "读取 Qwen3-TTS 设置失败")
 		return
 	}
-	directory, err := m.IndexTTS.Desktop.PickDirectory("选择 IndexTTS 项目目录（含 api_server.py）", cfg.Directory)
+	directory, err := m.IndexTTS.Desktop.PickDirectory("选择 Qwen3-TTS 项目目录（含 api_server.py）", cfg.Directory)
 	if err != nil {
 		pkg.Fail(c, 409, err.Error())
 		return
@@ -136,7 +136,7 @@ func indexFailure(c *gin.Context, resp *http.Response) {
 		message = detail.Detail
 	}
 	if message == "" {
-		message = "IndexTTS 请求失败，请检查服务日志"
+		message = "Qwen3-TTS 请求失败，请检查服务日志"
 	}
 	status := resp.StatusCode
 	if status < 400 || status >= 500 {
@@ -148,12 +148,12 @@ func indexFailure(c *gin.Context, resp *http.Response) {
 func (m *Module) indexVoices(c *gin.Context) {
 	cfg, _, err := m.IndexTTS.configuration()
 	if err != nil {
-		pkg.Fail(c, 500, "读取 IndexTTS 设置失败")
+		pkg.Fail(c, 500, "读取 Qwen3-TTS 设置失败")
 		return
 	}
 	resp, err := indexRequest(c.Request.Context(), cfg, "GET", "/v1/voices", nil, "", 5*time.Second)
 	if err != nil {
-		pkg.Fail(c, 502, "无法读取 IndexTTS 音色，请检查服务状态")
+		pkg.Fail(c, 502, "无法读取 Qwen3-TTS 音色，请检查服务状态")
 		return
 	}
 	defer resp.Body.Close()
@@ -165,7 +165,7 @@ func (m *Module) indexVoices(c *gin.Context) {
 		Data []json.RawMessage `json:"data"`
 	}
 	if json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&result) != nil || result.Data == nil {
-		pkg.Fail(c, 502, "IndexTTS 返回了无效音色列表")
+		pkg.Fail(c, 502, "Qwen3-TTS 返回了无效音色列表")
 		return
 	}
 	pkg.OK(c, result.Data)
@@ -179,7 +179,7 @@ func (m *Module) uploadIndexVoice(c *gin.Context) {
 	}
 	cfg, _, err := m.IndexTTS.configuration()
 	if err != nil {
-		pkg.Fail(c, 500, "读取 IndexTTS 设置失败")
+		pkg.Fail(c, 500, "读取 Qwen3-TTS 设置失败")
 		return
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 25<<20)
@@ -195,7 +195,7 @@ func (m *Module) uploadIndexVoice(c *gin.Context) {
 	}
 	var result json.RawMessage
 	if json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&result) != nil {
-		pkg.Fail(c, 502, "IndexTTS 返回了无效音色")
+		pkg.Fail(c, 502, "Qwen3-TTS 返回了无效音色")
 		return
 	}
 	pkg.OK(c, result)
@@ -237,19 +237,19 @@ func (m *Module) indexAudio(c *gin.Context, text, voice string) {
 		return
 	}
 	if m.IndexTTS == nil {
-		pkg.Fail(c, 503, "IndexTTS 工作台未启用")
+		pkg.Fail(c, 503, "Qwen3-TTS 工作台未启用")
 		return
 	}
 	cfg, _, err := m.IndexTTS.configuration()
 	if err != nil {
-		pkg.Fail(c, 500, "读取 IndexTTS 设置失败")
+		pkg.Fail(c, 500, "读取 Qwen3-TTS 设置失败")
 		return
 	}
 	if voice == "" {
 		voice = cfg.Voice
 	}
 	if voice == "" {
-		pkg.Fail(c, 400, "请先在 IndexTTS 工作台选择音色")
+		pkg.Fail(c, 400, "请先在 Qwen3-TTS 工作台选择音色")
 		return
 	}
 	health, healthErr := indexHealthCheck(c.Request.Context(), cfg)
@@ -262,7 +262,7 @@ func (m *Module) indexAudio(c *gin.Context, text, voice string) {
 		"response_format": "wav", "speed": cfg.Speed, "lang": cfg.Language,
 	})
 	if err != nil {
-		pkg.Fail(c, 400, "IndexTTS 配置无效")
+		pkg.Fail(c, 400, "Qwen3-TTS 配置无效")
 		return
 	}
 	resp, err := indexRequest(c.Request.Context(), cfg, "POST", "/v1/audio/speech", bytes.NewReader(body), "application/json", 180*time.Second)
@@ -270,7 +270,7 @@ func (m *Module) indexAudio(c *gin.Context, text, voice string) {
 		if c.Request.Context().Err() != nil {
 			return
 		}
-		pkg.Fail(c, 502, "IndexTTS 合成失败或超时，请查看工作台服务状态")
+		pkg.Fail(c, 502, "Qwen3-TTS 合成失败或超时，请查看工作台服务状态")
 		return
 	}
 	defer resp.Body.Close()
@@ -282,7 +282,7 @@ func (m *Module) indexAudio(c *gin.Context, text, voice string) {
 	if err != nil || len(wav) < 44 || len(wav) > 30<<20 ||
 		!bytes.Equal(wav[:4], []byte("RIFF")) || !bytes.Equal(wav[8:12], []byte("WAVE")) {
 		if c.Request.Context().Err() == nil {
-			pkg.Fail(c, 502, "IndexTTS 返回了无效 WAV 音频")
+			pkg.Fail(c, 502, "Qwen3-TTS 返回了无效 WAV 音频")
 		}
 		return
 	}

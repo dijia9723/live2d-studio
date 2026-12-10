@@ -61,6 +61,10 @@
 .index-tts-actions {
   flex-wrap: wrap;
 }
+.index-tts-delete-voice {
+  align-self: flex-start;
+  color: #d98b96;
+}
 .index-tts-status {
   display: flex;
   align-items: center;

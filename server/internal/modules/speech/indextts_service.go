@@ -88,13 +88,13 @@ func indexHealthCheck(ctx context.Context, cfg config.IndexTTS) (indexHealth, er
 	var health indexHealth
 	response, err := indexRequest(ctx, cfg, http.MethodGet, "/health", nil, "", 1500*time.Millisecond)
 	if err != nil {
-		return health, errors.New("无法连接 IndexTTS 服务，请检查地址或启动服务")
+		return health, errors.New("无法连接 Qwen3-TTS 服务，请检查地址或启动服务")
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK ||
 		json.NewDecoder(io.LimitReader(response.Body, 64<<10)).Decode(&health) != nil ||
 		health.Status != "ok" || strings.TrimSpace(health.Model) == "" {
-		return health, errors.New("IndexTTS 尚未就绪，请查看服务日志")
+		return health, errors.New("Qwen3-TTS 尚未就绪，请查看服务日志")
 	}
 	return health, nil
 }
@@ -115,7 +115,7 @@ func (s *IndexTTSService) start(ctx context.Context) error {
 		return errors.New("Studio 正在退出")
 	}
 	if s.process != nil {
-		return errors.New("IndexTTS 已在启动或运行中")
+		return errors.New("Qwen3-TTS 已在启动或运行中")
 	}
 	cfg, _, err := s.configuration()
 	if err != nil {
@@ -128,18 +128,18 @@ func (s *IndexTTSService) start(ctx context.Context) error {
 		return nil
 	}
 	if !filepath.IsAbs(cfg.Directory) {
-		return errors.New("请先选择 IndexTTS 项目目录")
+		return errors.New("请先选择 Qwen3-TTS 项目目录")
 	}
 	script := filepath.Join(cfg.Directory, "api_server.py")
 	if info, err := os.Stat(script); err != nil || !info.Mode().IsRegular() {
-		return errors.New("所选目录中没有 api_server.py，请选择 IndexTTS API 项目根目录")
+		return errors.New("所选目录中没有 api_server.py，请选择 Qwen3-TTS API 项目根目录")
 	}
 	python := filepath.Join(cfg.Directory, ".venv", "bin", "python")
 	if runtime.GOOS == "windows" {
 		python = filepath.Join(cfg.Directory, ".venv", "Scripts", "python.exe")
 	}
 	if info, err := os.Stat(python); err != nil || !info.Mode().IsRegular() {
-		return errors.New("所选目录中没有 .venv Python 环境，请先完成 IndexTTS 环境安装")
+		return errors.New("所选目录中没有 .venv Python 环境，请先完成 Qwen3-TTS 环境安装")
 	}
 	address, _ := url.Parse(cfg.BaseURL)
 	port := address.Port()
@@ -148,7 +148,7 @@ func (s *IndexTTSService) start(ctx context.Context) error {
 	}
 	listener, err := net.Listen("tcp", net.JoinHostPort(address.Hostname(), port))
 	if err != nil {
-		return fmt.Errorf("IndexTTS 端口 %s 已被占用，请检查服务状态", port)
+		return fmt.Errorf("Qwen3-TTS 端口 %s 已被占用，请检查服务状态", port)
 	}
 	listener.Close()
 	processCtx, cancel := context.WithCancel(context.Background())
@@ -163,14 +163,14 @@ func (s *IndexTTSService) start(ctx context.Context) error {
 	s.logMu.Unlock()
 	if err := cmd.Start(); err != nil {
 		cancel()
-		return fmt.Errorf("无法启动 IndexTTS Python 服务: %w", err)
+		return fmt.Errorf("无法启动 Qwen3-TTS Python 服务: %w", err)
 	}
 	run := &indexProcess{cancel: cancel, done: make(chan struct{}), config: cfg}
 	s.process = run
 	go func() {
 		err := cmd.Wait()
 		if err != nil && processCtx.Err() == nil {
-			_, _ = s.Write([]byte("\nIndexTTS 服务退出: " + err.Error()))
+			_, _ = s.Write([]byte("\nQwen3-TTS 服务退出: " + err.Error()))
 		}
 		cancel()
 		s.mu.Lock()
