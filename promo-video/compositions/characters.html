@@ -1,0 +1,133 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Studio CJK";
+      src: url("assets/fonts/noto-sans-sc.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #08070d;
+      color: #f8f7ff;
+      font-family: "Studio CJK", "Noto Sans JP", sans-serif;
+    }
+
+    .clip,
+    .shot-wrap,
+    .shot,
+    .shade {
+      position: absolute;
+      inset: 0;
+    }
+
+    .shot-wrap {
+      overflow: hidden;
+    }
+
+    .shot {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .shade {
+      background: linear-gradient(90deg, rgba(8, 7, 13, 0.08) 48%, rgba(8, 7, 13, 0.72) 72%, rgba(8, 7, 13, 0.9));
+    }
+
+    .copy {
+      position: absolute;
+      top: 216px;
+      right: 116px;
+      width: 500px;
+    }
+
+    .eyebrow {
+      margin-bottom: 18px;
+      color: #c4b5fd;
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 66px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.18;
+    }
+
+    .steps {
+      display: grid;
+      gap: 18px;
+      margin-top: 38px;
+      color: #ddd6fe;
+      font-size: 29px;
+      font-weight: 700;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .step i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #a78bfa;
+      box-shadow: 0 0 16px #8b5cf6;
+    }
+
+    .outline {
+      position: absolute;
+      left: 340px;
+      top: 226px;
+      width: 310px;
+      height: 404px;
+      border: 3px solid #a78bfa;
+      border-radius: 18px;
+      box-shadow: 0 0 0 8px rgba(139, 92, 246, 0.16), 0 0 36px rgba(167, 139, 250, 0.5);
+    }
+  </style>
+
+  <div id="root" data-composition-id="characters" data-width="1920" data-height="1080">
+    <div id="characters-visual" class="clip" data-start="0" data-duration="4" data-track-index="0">
+      <div id="characters-shot-wrap" class="shot-wrap">
+        <img id="characters-shot" class="shot" src="assets/characters.jpg" alt="Live2D Studio 角色库页面" />
+      </div>
+      <div class="shade"></div>
+    </div>
+    <div id="characters-outline-layer" class="clip" data-start="0" data-duration="4" data-track-index="1">
+      <div id="characters-outline" class="outline"></div>
+    </div>
+    <div id="characters-copy-layer" class="clip" data-start="0" data-duration="4" data-track-index="2">
+      <div id="characters-copy" class="copy">
+        <div class="eyebrow">角色库</div>
+        <h1>先把角色<br />带上舞台</h1>
+        <div class="steps">
+          <div id="characters-step-1" class="step"><i></i>导入模型</div>
+          <div id="characters-step-2" class="step"><i></i>挑选角色</div>
+          <div id="characters-step-3" class="step"><i></i>进入模型工作台</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#characters-shot-wrap", { scale: 1.08, x: -32 }, { scale: 1, x: 0, duration: 0.75, ease: "power2.out" }, 0);
+    tl.fromTo("#characters-copy", { opacity: 0, x: 46 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 0.25);
+    tl.fromTo("#characters-outline", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.3)" }, 0.72);
+    tl.fromTo("#characters-step-1", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out" }, 1.18);
+    tl.fromTo("#characters-step-2", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out" }, 1.48);
+    tl.fromTo("#characters-step-3", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out" }, 1.78);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.characters = tl;
+  </script>
+</template>

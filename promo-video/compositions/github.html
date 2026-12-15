@@ -1,0 +1,147 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Studio CJK";
+      src: url("assets/fonts/noto-sans-sc.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #100d19;
+      color: #f8f7ff;
+      font-family: "Studio CJK", "Noto Sans JP", sans-serif;
+    }
+
+    .clip,
+    .frame,
+    .frame img {
+      position: absolute;
+    }
+
+    .clip {
+      inset: 0;
+    }
+
+    .frame {
+      left: 72px;
+      top: 72px;
+      width: 1776px;
+      height: 936px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 30px 100px rgba(0, 0, 0, 0.44);
+    }
+
+    .frame img {
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .plate {
+      position: absolute;
+      left: 112px;
+      top: 112px;
+      padding: 18px 26px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      background: rgba(12, 10, 18, 0.88);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+    }
+
+    .plate strong {
+      display: block;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .plate span {
+      display: block;
+      margin-top: 5px;
+      color: #c4b5fd;
+      font-size: 29px;
+      letter-spacing: 0.08em;
+    }
+
+    .focus {
+      position: absolute;
+      left: 1125px;
+      top: 272px;
+      width: 120px;
+      height: 49px;
+      border: 3px solid #a78bfa;
+      border-radius: 12px;
+      box-shadow: 0 0 0 8px rgba(139, 92, 246, 0.2), 0 0 32px rgba(167, 139, 250, 0.62);
+    }
+
+    .arrow {
+      position: absolute;
+      left: 1184px;
+      top: 197px;
+      width: 3px;
+      height: 68px;
+      border-radius: 4px;
+      background: #a78bfa;
+      transform-origin: bottom;
+    }
+
+    .release-focus {
+      left: 1256px;
+      top: 573px;
+      width: 174px;
+      height: 90px;
+    }
+
+    .arrow::after {
+      position: absolute;
+      left: -8px;
+      bottom: -1px;
+      width: 15px;
+      height: 15px;
+      border-right: 3px solid #a78bfa;
+      border-bottom: 3px solid #a78bfa;
+      content: "";
+      transform: rotate(45deg);
+    }
+  </style>
+
+  <div id="root" data-composition-id="github" data-width="1920" data-height="1080">
+    <div id="github-visual" class="clip" data-start="0" data-duration="5" data-track-index="0">
+      <div id="github-frame" class="frame">
+        <img id="github-shot" data-layout-allow-overflow src="assets/github-repo.png" alt="Live2D Studio GitHub 仓库页面" />
+      </div>
+    </div>
+    <div id="github-label" class="clip" data-start="0" data-duration="5" data-track-index="1">
+      <div id="github-plate" class="plate">
+        <strong>从 GitHub 出发</strong>
+        <span>公开仓库</span>
+      </div>
+    </div>
+    <div id="github-focus-layer" class="clip" data-start="0" data-duration="5" data-track-index="2">
+      <div id="github-focus" class="focus"></div>
+      <div id="github-arrow" class="arrow"></div>
+      <div id="github-release-focus" class="focus release-focus"></div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#github-frame", { scale: 0.96, y: 32 }, { scale: 1, y: 0, duration: 0.55, ease: "expo.out" }, 0);
+    tl.fromTo("#github-shot", { scale: 1.05 }, { scale: 1, duration: 1.05, ease: "power2.out" }, 0);
+    tl.fromTo("#github-plate", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.45, ease: "power4.out" }, 0.28);
+    tl.fromTo("#github-focus", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.34, ease: "back.out(1.4)" }, 1.15);
+    tl.fromTo("#github-arrow", { opacity: 0, scaleY: 0.1 }, { opacity: 1, scaleY: 1, duration: 0.36, ease: "power3.out" }, 1.32);
+    tl.to("#github-focus, #github-arrow", { opacity: 0, duration: 0.25 }, 2.75);
+    tl.fromTo("#github-release-focus", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.36, ease: "back.out(1.3)" }, 2.95);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.github = tl;
+  </script>
+</template>

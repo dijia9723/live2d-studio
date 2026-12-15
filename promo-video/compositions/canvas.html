@@ -1,0 +1,124 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Studio CJK";
+      src: url("assets/fonts/noto-sans-sc.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #08070d;
+      color: #f8f7ff;
+      font-family: "Studio CJK", "Noto Sans JP", sans-serif;
+    }
+
+    .clip,
+    .shot-wrap,
+    .shot,
+    .shade {
+      position: absolute;
+      inset: 0;
+    }
+
+    .shot-wrap {
+      overflow: hidden;
+    }
+
+    .shot {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .shade {
+      background: linear-gradient(90deg, transparent 58%, rgba(8, 7, 13, 0.8) 76%, rgba(8, 7, 13, 0.95));
+    }
+
+    .copy {
+      position: absolute;
+      right: 90px;
+      top: 236px;
+      width: 570px;
+    }
+
+    .eyebrow {
+      margin-bottom: 18px;
+      color: #c4b5fd;
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 62px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 1.15;
+    }
+
+    .subline {
+      margin-top: 26px;
+      color: #ddd6fe;
+      font-size: 29px;
+      font-weight: 700;
+      line-height: 1.65;
+    }
+
+    .focus {
+      position: absolute;
+      left: 706px;
+      top: 236px;
+      width: 327px;
+      height: 192px;
+      border: 3px solid #c4b5fd;
+      border-radius: 14px;
+      box-shadow: 0 0 0 8px rgba(139, 92, 246, 0.16), 0 0 42px rgba(167, 139, 250, 0.46);
+    }
+
+    .callout {
+      position: absolute;
+      left: 1038px;
+      top: 314px;
+      width: 116px;
+      height: 2px;
+      background: #c4b5fd;
+      transform-origin: left center;
+    }
+  </style>
+
+  <div id="root" data-composition-id="canvas" data-width="1920" data-height="1080">
+    <div id="canvas-visual" class="clip" data-start="0" data-duration="5" data-track-index="0">
+      <div id="canvas-shot-wrap" class="shot-wrap">
+        <img id="canvas-shot" class="shot" src="assets/canvas-widgets.jpg" alt="Live2D Studio 自由画布组件截图" />
+      </div>
+      <div class="shade"></div>
+    </div>
+    <div id="canvas-highlight-layer" class="clip" data-start="0" data-duration="5" data-track-index="1">
+      <div id="canvas-focus" class="focus"></div>
+      <div id="canvas-callout" class="callout"></div>
+    </div>
+    <div id="canvas-copy-layer" class="clip" data-start="0" data-duration="5" data-track-index="2">
+      <div id="canvas-copy" class="copy">
+        <div class="eyebrow">自由画布</div>
+        <h1>直播画面<br />自己编排</h1>
+        <div id="canvas-subline" class="subline">标题 · 计数器<br />HTML / CSS 组件</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#canvas-shot-wrap", { scale: 1.08 }, { scale: 1, duration: 0.75, ease: "power2.out" }, 0);
+    tl.fromTo("#canvas-copy", { opacity: 0, x: 36 }, { opacity: 1, x: 0, duration: 0.48, ease: "expo.out" }, 0.22);
+    tl.fromTo("#canvas-focus", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.36, ease: "back.out(1.25)" }, 0.72);
+    tl.fromTo("#canvas-callout", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power3.out" }, 0.96);
+    tl.fromTo("#canvas-subline", { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: 0.36, ease: "power3.out" }, 2.05);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.canvas = tl;
+  </script>
+</template>

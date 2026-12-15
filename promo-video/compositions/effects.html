@@ -1,0 +1,83 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Studio CJK";
+      src: url("assets/fonts/noto-sans-sc.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #08070d;
+      color: #f8f7ff;
+      font-family: "Studio CJK", sans-serif;
+    }
+
+    .clip,
+    .shot-wrap,
+    .shot,
+    .shade {
+      position: absolute;
+      inset: 0;
+    }
+
+    .shot-wrap {
+      overflow: hidden;
+    }
+
+    .shot {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .shade {
+      background: linear-gradient(0deg, #0b0717 0, rgba(11, 7, 23, 0.64) 17%, transparent 38%);
+    }
+
+    .copy {
+      position: absolute;
+      right: 112px;
+      bottom: 96px;
+      max-width: 1120px;
+      text-align: right;
+    }
+
+    .eyebrow {
+      margin-bottom: 12px;
+      color: #ebbdff;
+      font-size: 30px;
+      font-weight: 750;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 78px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 1.15;
+    }
+  </style>
+
+  <div id="root" data-composition-id="effects" data-width="1920" data-height="1080">
+    <div id="effects-shot-wrap" class="shot-wrap">
+      <video id="effects-shot" class="clip shot" data-start="0" data-duration="5" data-track-index="0" src="assets/studio-effects.mp4" muted playsinline></video>
+    </div>
+    <div class="shade"></div>
+    <div id="effects-copy-layer" class="clip" data-start="0" data-duration="5" data-track-index="1">
+      <div id="effects-copy" class="copy">
+        <div class="eyebrow">舞台特效 · 浏览器实拍</div>
+        <h1>一键落樱</h1>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#effects-copy", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.52, ease: "expo.out" }, 0.98);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.effects = tl;
+  </script>
+</template>

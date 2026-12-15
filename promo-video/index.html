@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        margin: 0;
+        overflow: hidden;
+        background: #08070d;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #08070d;
+        color: #f8f7ff;
+        font-family: "Noto Sans JP", sans-serif;
+      }
+
+      .scene-host {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="36"
+      data-width="1920"
+      data-height="1080"
+      data-fps="30"
+      data-track-kind="graphics"
+    >
+      <div
+        id="hook"
+        class="clip scene-host"
+        data-composition-id="hook"
+        data-composition-src="compositions/hook.html"
+        data-start="0"
+        data-duration="3"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="github"
+        class="clip scene-host"
+        data-composition-id="github"
+        data-composition-src="compositions/github.html"
+        data-start="3"
+        data-duration="5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="build"
+        class="clip scene-host"
+        data-composition-id="build"
+        data-composition-src="compositions/build.html"
+        data-start="8"
+        data-duration="4"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="characters"
+        class="clip scene-host"
+        data-composition-id="characters"
+        data-composition-src="compositions/characters.html"
+        data-start="12"
+        data-duration="4"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="workbench"
+        class="clip scene-host"
+        data-composition-id="workbench"
+        data-composition-src="compositions/workbench.html"
+        data-start="16"
+        data-duration="5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="canvas"
+        class="clip scene-host"
+        data-composition-id="canvas"
+        data-composition-src="compositions/canvas.html"
+        data-start="21"
+        data-duration="5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="effects"
+        class="clip scene-host"
+        data-composition-id="effects"
+        data-composition-src="compositions/effects.html"
+        data-start="26"
+        data-duration="5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="outro"
+        class="clip scene-host"
+        data-composition-id="outro"
+        data-composition-src="compositions/outro.html"
+        data-start="31"
+        data-duration="5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <audio
+        id="music-bed"
+        class="clip"
+        data-start="0"
+        data-duration="36"
+        data-track-index="1"
+        data-volume="1.8"
+        data-fade-in="0.8"
+        data-fade-out="1.5"
+        src="assets/music-bed.wav"
+      ></audio>
+      <audio
+        id="whoosh-github"
+        class="clip"
+        data-start="3"
+        data-duration="0.9"
+        data-track-index="2"
+        data-volume="0.72"
+        src="assets/transition-whoosh.wav"
+      ></audio>
+      <audio
+        id="whoosh-build"
+        class="clip"
+        data-start="8"
+        data-duration="0.9"
+        data-track-index="2"
+        data-volume="0.62"
+        src="assets/transition-whoosh.wav"
+      ></audio>
+      <audio
+        id="whoosh-characters"
+        class="clip"
+        data-start="12"
+        data-duration="0.9"
+        data-track-index="2"
+        data-volume="0.58"
+        src="assets/transition-whoosh.wav"
+      ></audio>
+      <audio
+        id="whoosh-workbench"
+        class="clip"
+        data-start="16"
+        data-duration="0.9"
+        data-track-index="2"
+        data-volume="0.52"
+        src="assets/transition-whoosh.wav"
+      ></audio>
+      <audio
+        id="whoosh-canvas"
+        class="clip"
+        data-start="21"
+        data-duration="0.9"
+        data-track-index="2"
+        data-volume="0.5"
+        src="assets/transition-whoosh.wav"
+      ></audio>
+      <audio
+        id="whoosh-effects"
+        class="clip"
+        data-start="26"
+        data-duration="0.9"
+        data-track-index="2"
+        data-volume="0.55"
+        src="assets/transition-whoosh.wav"
+      ></audio>
+      <audio
+        id="whoosh-outro"
+        class="clip"
+        data-start="31"
+        data-duration="0.9"
+        data-track-index="2"
+        data-volume="0.7"
+        src="assets/transition-whoosh.wav"
+      ></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines.main = tl;
+    </script>
+  </body>
+</html>

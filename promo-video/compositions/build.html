@@ -1,0 +1,155 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Studio CJK";
+      src: url("assets/fonts/noto-sans-sc.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 76% 48%, #281b43 0, #100d19 42%, #08070d 78%);
+      color: #f8f7ff;
+      font-family: "Studio CJK", "Noto Sans JP", sans-serif;
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+    }
+
+    .eyebrow {
+      position: absolute;
+      left: 130px;
+      top: 176px;
+      color: #c4b5fd;
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    h1 {
+      position: absolute;
+      left: 124px;
+      top: 238px;
+      width: 700px;
+      margin: 0;
+      font-size: 84px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 1.14;
+    }
+
+    h1 span {
+      color: #c4b5fd;
+    }
+
+    .terminal {
+      position: absolute;
+      right: 124px;
+      top: 172px;
+      width: 940px;
+      padding: 32px 38px 34px;
+      border: 1px solid rgba(196, 181, 253, 0.3);
+      border-radius: 22px;
+      background: rgba(14, 11, 23, 0.82);
+      box-shadow: 0 28px 100px rgba(0, 0, 0, 0.42), 0 0 68px rgba(124, 58, 237, 0.16);
+    }
+
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+      color: #c4b5fd;
+      font-size: 29px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #a78bfa;
+    }
+
+    .command {
+      display: block;
+      margin: 17px 0;
+      color: #f4f0ff;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 29px;
+      line-height: 1.42;
+      white-space: pre-wrap;
+    }
+
+    .prompt {
+      color: #a78bfa;
+    }
+
+    .download {
+      position: absolute;
+      left: 132px;
+      bottom: 170px;
+      padding: 17px 22px;
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      border-radius: 12px;
+      color: #ddd6fe;
+      font-size: 29px;
+      font-weight: 700;
+    }
+
+    .browser-note {
+      position: absolute;
+      right: 132px;
+      bottom: 116px;
+      color: #c4b5fd;
+      font-size: 29px;
+      font-weight: 700;
+    }
+  </style>
+
+  <div id="root" data-composition-id="build" data-width="1920" data-height="1080">
+    <div id="build-copy-layer" class="clip" data-start="0" data-duration="4" data-track-index="0">
+      <div id="build-eyebrow" class="eyebrow">WINDOWS · SOURCE BUILD</div>
+      <h1 id="build-title">从源码出发<br /><span>把工作台跑起来</span></h1>
+      <div id="build-download" class="download">GitHub Releases · Windows ZIP</div>
+      <div id="build-browser-note" class="browser-note">浏览器也能操作舞台</div>
+    </div>
+    <div id="build-terminal-layer" class="clip" data-start="0" data-duration="4" data-track-index="1">
+      <div id="build-terminal" class="terminal">
+        <div class="terminal-head">
+          <span>LIVE2D STUDIO / BUILD</span>
+          <span class="dots"><i></i><i></i><i></i></span>
+        </div>
+        <code id="build-line-1" class="command"><span class="prompt">&gt;</span> git clone &#96;<br />  https://github.com/dijia9723/live2d-studio.git</code>
+        <code id="build-line-2" class="command"><span class="prompt">&gt;</span> cd live2d-studio</code>
+        <code id="build-line-3" class="command"><span class="prompt">&gt;</span> .\scripts\build.ps1</code>
+        <code id="build-line-4" class="command"><span class="prompt">&gt;</span> .\bin\Live2DStudio.exe</code>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#build-eyebrow", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.36, ease: "power4.out" }, 0.1);
+    tl.fromTo("#build-title", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.28);
+    tl.fromTo("#build-terminal", { opacity: 0, x: 64, scale: 0.96 }, { opacity: 1, x: 0, scale: 1, duration: 0.56, ease: "expo.out" }, 0.18);
+    tl.fromTo("#build-line-1", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, 0.7);
+    tl.fromTo("#build-line-2", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, 1.12);
+    tl.fromTo("#build-line-3", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, 1.54);
+    tl.fromTo("#build-line-4", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, 1.96);
+    tl.fromTo("#build-download", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 2.36);
+    tl.fromTo("#build-browser-note", { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.36, ease: "power3.out" }, 0.62);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.build = tl;
+  </script>
+</template>
