@@ -16,6 +16,12 @@
 | --- | --- |
 | ![キャラクターライブラリ](docs/screenshots/characters.jpg) | ![設定](docs/screenshots/settings.jpg) |
 
+## プロモーション映像
+
+[![Live2D Studio プロモーション映像](docs/screenshots/promo-video-poster.jpg)](promo-video/Live2D-Studio-宣传片-1080p.mp4)
+
+「キャラクターに自分で開幕させる」36 秒の中国語プロモーション映像です（1920×1080、30 fps）。ポスターをクリックすると MP4 が再生されます。編集プロジェクト、ショット表、音楽の説明は [映像ディレクトリ](promo-video/README.md) にあります。
+
 ## 製品サイト
 
 [MIMIKU · Live2D クリエイター依頼プラットフォーム](https://syhappy.top/)
@@ -24,6 +30,7 @@
 
 ## 目次
 
+- [プロモーション映像](#プロモーション映像)
 - [機能](#機能)
   - [コーディングモード](#コーディングモード)
   - [コーディングプラグイン](#コーディングプラグイン)
@@ -323,6 +330,7 @@ live2d-studio/
 │   └── go.mod
 ├── scripts/                   build.ps1、dev.ps1、install-tts.ps1
 ├── docs/                      要件、実装メモ、標準フォーマット、スクリーンショット
+├── promo-video/               プロモーション映像の HyperFrames プロジェクト、字幕、完成 MP4
 └── bin/                       ビルド成果物と配布用 configs/
 ```
 

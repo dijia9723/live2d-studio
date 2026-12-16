@@ -16,6 +16,12 @@
 | --- | --- |
 | ![角色库](docs/screenshots/characters.jpg) | ![设置页](docs/screenshots/settings.jpg) |
 
+## 宣传片
+
+[![Live2D Studio 宣传片封面](docs/screenshots/promo-video-poster.jpg)](promo-video/Live2D-Studio-宣传片-1080p.mp4)
+
+36 秒中文宣传片《让角色自己开场》，1920×1080、30 fps。点击封面播放 MP4，剪辑工程、镜头表与配乐说明见 [宣传片目录](promo-video/README.md)。
+
 ## 产品官网
 
 [MIMIKU · Live2D 创作者委托平台](https://syhappy.top/)
@@ -24,6 +30,7 @@
 
 ## 目录
 
+- [宣传片](#宣传片)
 - [功能](#功能)
   - [编码模式](#编码模式)
   - [编码插件](#编码插件)
@@ -331,6 +338,7 @@ live2d-studio/
 │   └── go.mod
 ├── scripts/                   build.ps1、dev.ps1、install-tts.ps1
 ├── docs/                      需求、实现说明、标准格式与截图
+├── promo-video/               宣传片 HyperFrames 工程、字幕与成片
 └── bin/                       构建产物与分发的 configs/
 ```
 

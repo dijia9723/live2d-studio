@@ -16,6 +16,12 @@ The workbench uses a dark three-column layout: characters and stage assets on th
 | --- | --- |
 | ![Character library](docs/screenshots/characters.jpg) | ![Settings](docs/screenshots/settings.jpg) |
 
+## Promo video
+
+[![Live2D Studio promo video](docs/screenshots/promo-video-poster.jpg)](promo-video/Live2D-Studio-宣传片-1080p.mp4)
+
+A 36-second Chinese promo video, "Let the character open the show", at 1920×1080 and 30 fps. Click the poster to play the MP4; the editing project, shot list and music notes are in the [promo video directory](promo-video/README.md).
+
 ## Product website
 
 [MIMIKU · Live2D creator commission platform](https://syhappy.top/)
@@ -24,6 +30,7 @@ The workbench uses a dark three-column layout: characters and stage assets on th
 
 ## Table of contents
 
+- [Promo video](#promo-video)
 - [Features](#features)
   - [Coding mode](#coding-mode)
   - [Coding plugins](#coding-plugins)
@@ -323,6 +330,7 @@ live2d-studio/
 │   └── go.mod
 ├── scripts/                   build.ps1, dev.ps1, install-tts.ps1
 ├── docs/                      Requirements, implementation notes, standard format and screenshots
+├── promo-video/               Promo video HyperFrames project, captions and rendered MP4
 └── bin/                       Build output and distributed configs/
 ```
 
