@@ -337,10 +337,19 @@ func upload(t *testing.T, app *bootstrap.App, data []byte) *httptest.ResponseRec
 // 内部路径逃逸与缺少 moc 文件等异常被拒绝。
 func TestModelImportAndZipTraversal(t *testing.T) {
 	app := newApp(t)
-	good := map[string]string{"sample/model.model3.json": `{"Version":3,"FileReferences":{"Moc":"model.moc3","Textures":["texture.png"]}}`, "sample/model.moc3": "moc", "sample/texture.png": "png"}
+	good := map[string]string{"sample/model.model3.json": `{"Version":3,"FileReferences":{"Moc":"model.moc3","Textures":["texture.png"]}}`, "sample/model.moc3": "moc", "sample/texture.png": "png", "sample/icon.png": "icon"}
 	result := decode[model.Character](t, upload(t, app, archive(t, good)))
 	if !strings.HasPrefix(result.ModelPath, "/models/") {
 		t.Fatal(result)
+	}
+	if !strings.HasSuffix(result.Thumbnail, "/sample/icon.png") {
+		t.Fatalf("import response did not include the model icon: %+v", result)
+	}
+	iconRequest := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:12393"+result.Thumbnail, nil)
+	iconResponse := httptest.NewRecorder()
+	app.Router.ServeHTTP(iconResponse, iconRequest)
+	if iconResponse.Code != http.StatusOK || iconResponse.Body.String() != "icon" {
+		t.Fatalf("imported model icon is not served: status=%d body=%q", iconResponse.Code, iconResponse.Body.String())
 	}
 	for _, bad := range []map[string]string{{"../escape.txt": "bad"}, {"folder/model.model3.json": `{"FileReferences":{"Moc":"../../escape.moc3"}}`}, {"model.model3.json": `{"FileReferences":{"Moc":"missing.moc3"}}`}} {
 		if upload(t, app, archive(t, bad)).Code != 400 {

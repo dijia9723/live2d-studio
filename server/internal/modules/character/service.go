@@ -273,6 +273,8 @@ func (s *Service) importArchive(z *zip.Reader, existingID string) (model.Charact
 			return result, err
 		}
 	}
+	// Import 的返回值会被前端直接加入当前角色列表，因此也要立即补全预览图。
+	result.Thumbnail = s.thumbnail(result.ModelPath)
 	success = true
 	return result, nil
 }
